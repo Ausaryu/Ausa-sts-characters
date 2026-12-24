@@ -26,7 +26,7 @@ Il requiert **BaseLib** (Workshop, 3.4.9 ou plus) et le jeu en 0.115.0 ou plus.
 | Compteur d'énergie, traînée, transition, images d'effets | feuille et bouclier de `mod/art/pack/` | `interface.py` |
 | Illustrations de cartes | `mod/art/cards/codex/`, puis `generated/` | `card_art.py` |
 | Icônes de pouvoirs, reliques, potions | `mod/art/icons/src/` | `icons.py` |
-| Sons (synthétisés, aucun échantillon) | aucune | `sounds.py` |
+| Sons (échantillons mixés) | banque Sonniss GDC, hors dépôt | `sounds.py`, `../scripts/sfx.py` |
 
 L'effet de chaque carte est choisi dans `mod/src/Core/CardEffects.cs`, avec les briques de `MapleVfx.cs`.
 Une image absente est remplacée par une ressource du jeu (`mod/src/Core/Art.cs`).

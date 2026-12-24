@@ -56,8 +56,11 @@ public static class VisualTests
         string[] sounds = [c.CharacterSelectSfx, c.CharacterTransitionSfx, c.AttackSfx, c.CastSfx, c.DeathSfx, c.PowerUpSfx];
         foreach (string sound in sounds)
         {
-            double length = ResourceLoader.Exists(sound) ? ResourceLoader.Load<AudioStream>(sound)?.GetLength() ?? 0 : 0;
-            Report.Check($"sound {sound}", length > 0.5, $"{length:0.00}s");
+            // Un AudioStreamRandomizer n'a pas de durée propre : on vérifie chacune de ses variantes.
+            AudioStreamRandomizer? random = ResourceLoader.Exists(sound) ? ResourceLoader.Load<AudioStream>(sound) as AudioStreamRandomizer : null;
+            double[] lengths = Enumerable.Range(0, random?.StreamsCount ?? 0).Select(i => random!.GetStream(i)?.GetLength() ?? 0).ToArray();
+            int expected = sound.EndsWith("/attack.tres") || sound.EndsWith("/cast.tres") ? 4 : 1;
+            Report.Check($"sound {sound}", lengths.Length == expected && lengths.All(l => l > 0.5), string.Join(", ", lengths.Select(l => $"{l:0.00}s")));
         }
         IEnumerable<string> paths = c.AssetPaths.Concat(c.AssetPathsCharacterSelect).Concat(sounds).Append(c.CardPool.EnergyIconPath).Append(c.TrailPath)
             .Append(MegaCrit.Sts2.Core.Helpers.EnergyIconHelper.GetPath(c.RelicPool.EnergyColorName)).Append(MegaCrit.Sts2.Core.Helpers.EnergyIconHelper.GetPath(c.PotionPool.EnergyColorName)).Distinct();
