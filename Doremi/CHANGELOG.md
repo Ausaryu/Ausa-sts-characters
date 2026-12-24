@@ -3,6 +3,12 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.1.2] — 2026-12-24
+### Changed
+- All of Doremy's sounds are new, mixed in stereo from real recordings: soft pillow hits, music box, harp, dream winds and a
+  deep nightmare rumble. They replace the synthetic beeps and sit closer to the game's own characters.
+- Her attack and cast sounds now have four variations each, picked at random.
+
 ## [0.1.1] — 2026-12-24
 ### Fixed
 - Doremy Sweet: fights got stuck on the first turn (no cards drawn, no End Turn button) when another mod, such as

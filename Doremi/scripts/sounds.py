@@ -1,147 +1,164 @@
 #!/usr/bin/env python3
-"""Synthétise les sons de Doremy (boîte à musique, souffle, bulles) dans mod/Doremi/sounds/*.tres. Aucun échantillon externe.
+"""Sons de Doremy (boîte à musique, coussin, souffle de rêve), mixés par ../../scripts/sfx.py.
 
-Avec un dossier en argument, écrit aussi des .wav pour les écouter.
+    python sounds.py --preview <dossier>            écoute de toutes les propositions
+    python sounds.py [--pick attack=B …]            écrit mod/Doremi/sounds/*.tres
+Tout est en si bémol mineur, la tonalité de la harpe et de la boîte à musique.
 """
-import base64
-import math
-import random
-import struct
 import sys
-import wave
+from functools import partial
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parent.parent / "mod/Doremi/sounds"
-RATE = 32000
-TAU = 2 * math.pi
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT.parent / "scripts"))
+from sfx import Mix, main  # noqa: E402
+
+BOX, BOX_LOW = "SBmb_Music Box A 013.wav", "SBmb_Music Box C 059.wav"     # si bémol 5, mi bémol 5
+WIND_UP = "SBmb_Music Box C Wind Up 006.wav"
+HARP, BELLS = "Harp_Glissando_10b.wav", "Granular Abstract Ambient Element (12).wav"
+CHIMES = "Bluezone_BC0273_eternity_synth_chimes_texture_001.wav"
+AIR, AIR_HIT, PUSH = "Magic_Spells_CastShort_Air_Whistling04.wav", "Magic_Spells_Impact_Air24.wav", "Magic_Spells_CastShort_Push14.wav"
+SPARK = "Magic_Spells_Impact_Creation20.wav"
+GLOVE, SWING = "Whoosh,Organic,Fabric,Glove,Airy,Breathy,Punchy.wav", "MeleeSwingsPack_96khz_Stereo_LowSwings31.wav"
+THUD = "SWSH_SWING IMPACTS Quick Heavy Weapon Swing To Thud Impact Var 01_DDUMAIS_MWP2.wav"
+THUDS = ((0, .75), (3, .75), (6, .7), (9.05, .65), (12.05, .6))
+BREATH, GHOST = "Ethereal Breaths - Long Rvb Whooshes.wav", "SFX_Ghost_Whoosh_Female_05.wav"
+DARK, BOOM = "Magic_Spells_CastLong_Combo_Dark02.wav", "Bluezone_BC0248_098_whoosh_hit.wav"
+FALL = "RL_bodyfall_Wood_Rustic_M2_Distant_Mono_Soft_Impact_07.wav"
+CREATE = "GAMEMisc_Magic Creation 23_CB Sounddesign_APPlicable Sounds.wav"
 
 
-def note(n):
-    return 440 * 2 ** ((n - 69) / 12)
+def box(m, start, notes, gain, step, wet=.6, **more):
+    """Phrase de boîte à musique ; notes en demi-tons depuis si bémol 5."""
+    for i, n in enumerate(notes):
+        m.add(BOX, start + i * step, gain - (i % 2), (0, 1.6), n - .2, wet=wet, pan=.25 * (-1) ** i, fade=(.001, .5), **more)
 
 
-class Sound:
-    def __init__(self, seconds):
-        self.data = [0.0] * int(seconds * RATE)
-        self.rng = random.Random(1999)
-
-    def add(self, start, length, wave_at):
-        first = int(start * RATE)
-        for i in range(min(int(length * RATE), len(self.data) - first)):
-            self.data[first + i] += wave_at(i / RATE)
-
-    def bell(self, start, midi, gain=.3, decay=.5):
-        """Lame de boîte à musique : partiels inharmoniques, les aigus s'éteignent plus vite."""
-        f = note(midi)
-        parts = [(m, g, k) for m, g, k in ((1, 1, 1), (2.01, .35, .6), (3.93, .22, .3), (6.8, .1, .12)) if f * m < RATE * .45]
-        self.add(start, decay * 5, lambda t: gain * min(t / .002, 1) * sum(
-            g * math.sin(TAU * f * m * t) * math.exp(-t / (decay * k)) for m, g, k in parts))
-
-    def bubble(self, start, low, high, length=.14, gain=.25):
-        phase = [0.0]
-
-        def at(t):
-            x = t / length
-            phase[0] += TAU * low * (high / low) ** x / RATE
-            return gain * math.sin(math.pi * x) ** 1.5 * math.sin(phase[0])
-        self.add(start, length, at)
-
-    def wind(self, start, length, low, high, gain, peak=.4, width=.5):
-        """Souffle : bruit blanc dans un filtre passe-bande (Chamberlin) dont la fréquence glisse."""
-        state = [0.0, 0.0]
-
-        def at(t):
-            x = t / length
-            f = 2 * math.sin(math.pi * min(low * (high / low) ** x, RATE / 7) / RATE)
-            state[0] += f * state[1]
-            state[1] += f * (self.rng.uniform(-1, 1) - state[0] - width * state[1])
-            return gain * (x / peak if x < peak else (1 - x) / (1 - peak)) ** 1.6 * state[1]
-        self.add(start, length, at)
-
-    def thump(self, start, high, low, length, gain):
-        phase = [0.0]
-
-        def at(t):
-            phase[0] += TAU * (low + (high - low) * math.exp(-t * 28)) / RATE
-            return gain * min(t / .003, 1) * (1 - t / length) * math.exp(-t / (length / 4)) * math.sin(phase[0])
-        self.add(start, length, at)
-
-    def pcm(self, level):
-        wet = self.data[:]
-        for delay, gain in ((.031, .30), (.047, .24), (.071, .2), (.113, .14)):     # petite réverbération
-            d = int(delay * RATE)
-            for i in range(d, len(wet)):
-                wet[i] += gain * .5 * wet[i - d]
-        peak = max(map(abs, wet))
-        fade = int(.05 * RATE)
-        return b"".join(struct.pack("<h", int(32767 * level * v / peak * min(1, (len(wet) - i) / fade)))
-                        for i, v in enumerate(wet))
+def attack_a(k):
+    """Coup d'oreiller : souffle de tissu, choc mat, un éclat de boîte à musique."""
+    m = Mix(1.15, k)
+    m.add(SWING, .11, -9, (0, 1.4), (3, 5, 2, 4)[k], low=120, high=5000, fade=(.02, .4), wet=.15)
+    m.add(GLOVE, .13, -7, (0, .5), (-2, 0, -4, 1)[k], low=200, wet=.2)
+    m.add(THUD, .17, -2, THUDS[k], (-1, 0, 1, -2)[k], high=2600, fade=(.02, .2), wet=.15)
+    m.add(SPARK, .19, -15, (0, 1.1), (0, 2, -2, 3)[k], low=1500, fade=(.005, .5), wet=.4)
+    m.add(BOX, .2, -16, (0, 1.2), (7, 3, 12, 5)[k] - .2, fade=(.001, .5), wet=.7)
+    return m.render(-13, .7, .45)
 
 
-def select():
-    s = Sound(2.2)
-    s.wind(0, 1.1, 500, 2400, .12)
-    for i, n in enumerate((76, 80, 83, 87, 92)):
-        s.bell(.05 + i * .11, n, .32, .45)
-    s.bell(.68, 64, .22, .6)
-    s.bubble(.72, 380, 900)
-    return s
+def attack_b(k):
+    """Cauchemar : impact d'air magique, basse, souffle fantôme."""
+    m = Mix(1.35, k)
+    m.add(SWING, .12, -8, (0, 1.4), (2, 0, 3, 1)[k], fade=(.02, .4), wet=.1)
+    m.add(AIR_HIT, .18, -3, (0, 1.5), (-3, -1, -5, -2)[k], fade=(.01, .5), wet=.25)
+    m.add(THUD, .18, -5, THUDS[k + 1], -3, high=1500, wet=.1)
+    m.add(GHOST, .26, -15, (.4, 2.1), (4, 2, 5, 3)[k], low=500, fade=(.1, .6), wet=.6)
+    return m.render(-13, .9, .4)
 
 
-def attack():
-    s = Sound(.75)
-    s.wind(0, .26, 700, 3600, .55, .7)
-    s.thump(.13, 260, 62, .4, .9)
-    s.wind(.14, .22, 2400, 500, .4, .05)
-    s.bell(.15, 88, .16, .16)
-    s.bell(.19, 95, .10, .12)
-    return s
+def cast_a(k):
+    """Bulle de rêve : souffle doux, scintillement, deux ou trois notes de boîte à musique."""
+    m = Mix(2.0, k)
+    m.add(AIR, .34, -7, (0, 1.8), (2, 4, 0, 3)[k], low=160, fade=(.08, .7), wet=.35)
+    m.add(BREATH, .4, -9, ((.3, 1.8), (26.3, 1.9), (9.7, 1.9), (34, 1.4))[k], 1, low=300, high=7000, fade=(.15, .7), wet=.4)
+    m.add(CHIMES, .5, -15, ((.5, 1.4), (2.6, 1.4), (4, 1.4), (5.2, 1.4))[k], -.9, fade=(.3, .8), wet=.5)
+    box(m, .3, ((0, 7, 12), (3, 7, 10), (5, 12), (0, 3, 7))[k], -7, .11)
+    return m.render(-18, 1.3, .6)
 
 
-def cast():
-    s = Sound(1.2)
-    s.wind(0, .8, 600, 3000, .14)
-    for i, (low, high) in enumerate(((300, 620), (420, 840), (560, 1200))):
-        s.bubble(i * .075, low, high, .15, .26)
-    for i, n in enumerate((80, 85, 87, 92)):
-        s.bell(.14 + i * .055, n, .2, .3)
-    return s
+def cast_b(k):
+    """Sable du marchand : poussée d'air, texture granulaire, harpe étouffée."""
+    m = Mix(2.0, k)
+    m.add(PUSH, .33, -7, (0, 1.3), (3, 5, 2, 4)[k], low=90, fade=(.05, .5), wet=.25)
+    m.add(CREATE, .45, -8, (.1, 1.8), (-3, -1, -5, 0)[k], low=400, high=7500, fade=(.15, .8), wet=.35)
+    m.add(BELLS, .42, -8, ((0, 1.6), (1.2, 1.6), (2.6, 1.6), (3.8, 1.6))[k], -.2, fade=(.12, .8), wet=.5)
+    m.add(HARP, .36, -7, ((0, 1.2), (.5, 1.2), (1.2, 1.2), (2, 1.2))[k], 12, fade=(.04, .7), wet=.5)
+    return m.render(-18, 1.2, .55)
 
 
-def die():
-    s = Sound(3.2)
-    start = 0
-    for i, n in enumerate((87, 83, 80, 76, 75, 68)):      # la boîte à musique ralentit, puis s'arrête
-        s.bell(start, n, .32, .5 + i * .06)
-        start += .16 * 1.32 ** i
-    s.wind(.3, 2.4, 1500, 260, .2)
-    s.thump(.02, 170, 48, .7, .3)
-    return s
+def select_a():
+    """Impact doux et profond, puis la berceuse s'ouvre sur la harpe."""
+    m = Mix(3.9)
+    m.add(BOOM, .3, -1, (0, 3.2), 0, high=3500, fade=(.02, 1.5), wet=.15)
+    m.add(THUD, .3, -7, THUDS[1], -4, high=900, wet=.2)
+    m.add(HARP, .62, -6, (0, 3), 0, fade=(.02, 1.6), wet=.4)
+    m.add(BREATH, .5, -11, (9.7, 1.9), 0, low=400, fade=(.2, .8), wet=.5)
+    box(m, .42, (0, 7, 3, 12, 10, 7), -7, .19)
+    return m.render(-11, 1.9, .5)
 
 
-def transition():
-    s = Sound(1.9)
-    s.wind(0, 1.7, 260, 2800, .6, .5)
-    s.wind(.1, 1.5, 180, 900, .35, .5)
-    for i, n in enumerate((68, 75, 80, 83, 87, 92, 95)):
-        s.bell(.2 + i * .09, n, .12, .4)
-    return s
+def select_b():
+    """Réveil du Baku : magie sombre, grave, boîte à musique ralentie une octave plus bas."""
+    m = Mix(3.9)
+    m.add(DARK, .34, -2, (0, 4), -1, fade=(.03, 1.8), wet=.25)
+    m.add(BOOM, .34, -3, (0, 3.2), -3, high=1500, fade=(.02, 1.4), wet=.1)
+    m.add(GHOST, .8, -11, (.3, 2.3), -1, fade=(.2, 1), wet=.6)
+    box(m, .5, (-12, -5, -9, 0), -7, .27)
+    return m.render(-11, 2.1, .5)
 
 
-def main():
-    OUT.mkdir(parents=True, exist_ok=True)
-    for make, level in ((select, .6), (attack, .7), (cast, .5), (die, .65), (transition, .6)):
-        pcm = make().pcm(level)
-        (OUT / f"{make.__name__}.tres").write_text(
-            '[gd_resource type="AudioStreamWAV" format=4]\n\n[resource]\n'
-            f'data = PackedByteArray("{base64.b64encode(pcm).decode()}")\nformat = 1\nmix_rate = {RATE}\n')
-        if len(sys.argv) > 1:
-            Path(sys.argv[1]).mkdir(parents=True, exist_ok=True)
-            with wave.open(f"{sys.argv[1]}/{make.__name__}.wav", "wb") as f:
-                f.setparams((1, 2, RATE, 0, "NONE", ""))
-                f.writeframes(pcm)
-        print(f"{make.__name__} : {len(pcm) / 2 / RATE:.1f} s")
+def transition_a():
+    """Le rideau de rêve se ferme : aspiration, grand souffle, scintillement."""
+    m = Mix(2.6)
+    m.add(BREATH, .75, -5, (9.7, 1.9), -2, reverse=True, fade=(.3, .3), wet=.4)
+    m.add("W_a_P_Cinematic_Whoosh_Hit_8.wav", .95, -1, (0, 5), 2, high=6000, fade=(.3, 1), wet=.2)
+    m.add(AIR, .9, -5, (0, 2), -2, fade=(.1, .8), wet=.3)
+    m.add(CHIMES, 1.1, -11, (2, 2), -.9, fade=(.4, 1), wet=.5)
+    box(m, .95, (0, 7, 12, 15), -10, .1)
+    return m.render(-12, 1.6, .5)
 
+
+def transition_b():
+    """Glissando de harpe porté par un souffle grave."""
+    m = Mix(2.6)
+    m.add(PUSH, .8, -3, (0, 1.3), -5, fade=(.2, .6), wet=.2)
+    m.add("WHSH_Whoosh Low 07_JSE_TW1.wav", .85, -3, (6.9, 1.9), 2, fade=(.3, .6), wet=.1)
+    m.add(HARP, .75, -4, (0, 2.6), 0, fade=(.02, 1.2), wet=.5)
+    m.add(BREATH, .95, -8, (26.3, 1.9), 0, low=300, fade=(.3, .8), wet=.5)
+    return m.render(-12, 1.6, .5)
+
+
+def die_a():
+    """Chute feutrée, puis la boîte à musique ralentit et son ressort lâche."""
+    m = Mix(5.0)
+    m.add(THUD, .16, -2, THUDS[0], -3, high=1800, wet=.25)
+    m.add(BREATH, .7, -8, (.3, 1.8), -4, low=200, fade=(.2, .9), wet=.5)
+    start = .45
+    for i, n in enumerate((12, 10, 7, 3, 2, 0)):
+        m.add(BOX, start, -5 - i * .6, (0, 1.6), n - .2 - i * .06, fade=(.001, .5), wet=.6, pan=.2 * (-1) ** i)
+        start += .19 * 1.27 ** i
+    m.add(FALL, 1.35, -3, (0, 1), -2, wet=.3)
+    m.add(SWING, 1.3, -10, (0, 1.4), -4, fade=(.1, .6), wet=.2)
+    m.add(WIND_UP, 3.0, -17, (0, 1.2), -5, high=6000, wet=.4)
+    m.add(BELLS, 1.7, -11, (0, 4), -12.2, fade=(.5, 2), wet=.6)
+    return m.render(-13.5, 2.2, .5)
+
+
+def die_b():
+    """Engloutie par le cauchemar : souffle fantôme, impact, grave qui descend."""
+    m = Mix(5.0)
+    m.add(AIR_HIT, .2, -5, (0, 1.6), -4, fade=(.01, .7), wet=.4)
+    m.add(GHOST, .75, -5, (.3, 2.6), -4, fade=(.2, 1), wet=.6)
+    m.add(BOOM, 1.35, -2, (0, 3.3), -4, high=2200, fade=(.3, 1.8), wet=.2)
+    m.add(FALL, 1.38, -4, (0, 1), 0, wet=.3)
+    m.add(DARK, 1.6, -9, (.2, 4), -5, fade=(.4, 2), wet=.5)
+    m.add(BOX_LOW, 2.5, -9, (0, 1.6), -5, fade=(.001, .6), wet=.8)
+    m.add(BOX_LOW, 3.1, -11, (0, 1.6), -17, fade=(.001, .6), wet=.8)
+    return m.render(-13.5, 2.4, .5)
+
+
+def four(make):
+    return [partial(make, k) for k in range(4)]
+
+
+RECIPES = {
+    "attack": {"A": four(attack_a), "B": four(attack_b)},
+    "cast": {"A": four(cast_a), "B": four(cast_b)},
+    "select": {"A": [select_a], "B": [select_b]},
+    "transition": {"A": [transition_a], "B": [transition_b]},
+    "die": {"A": [die_a], "B": [die_b]},
+}
+
+CHOSEN = {"attack": "A", "cast": "A", "select": "B", "transition": "A", "die": "B"}     # choix du 2026-12-24
 
 if __name__ == "__main__":
-    main()
+    main(RECIPES, ROOT / "mod/Doremi/sounds", CHOSEN)

@@ -33,7 +33,8 @@ Les icônes des 26 pouvoirs, 9 reliques et 3 potions sont générées : `python3
 planches de `mod/art/icons/`.
 
 Rien n'est emprunté à un autre personnage : `python3 scripts/night.py` crée le compteur d'énergie étoilé, les icônes
-d'énergie, la traînée des cartes et la transition ; `python3 scripts/sounds.py` synthétise les sons.
+d'énergie, la traînée des cartes et la transition ; `scripts/sounds.py` mixe les sons depuis la banque Sonniss GDC
+(`../scripts/sfx.py` : numpy, scipy et ffmpeg requis, `SONNISS_DIR` pour l'emplacement de la banque).
 
 Les effets de combat viennent tous de la planche : `python3 scripts/vfx.py` la découpe en bandes, `DreamVfx.cs` les anime
 et `CardEffects.cs` donne à chaque carte sa pose et son effet. Ils suivent la vitesse du jeu et disparaissent en mode instantané.

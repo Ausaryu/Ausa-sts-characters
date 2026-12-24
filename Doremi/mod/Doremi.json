@@ -3,10 +3,15 @@
   "name": "Doremy Sweet",
   "author": "ausa",
   "description": "Adds Doremy Sweet (Touhou Project), the ruler of dreams, as a playable character: Dreamscape pile, Devour, Drowsy and Night Terror.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "has_pck": true,
   "has_dll": true,
-  "dependencies": [ { "id": "BaseLib", "min_version": "3.4.9" } ],
+  "dependencies": [
+    {
+      "id": "BaseLib",
+      "min_version": "3.4.9"
+    }
+  ],
   "affects_gameplay": true,
   "min_game_version": "0.115.0"
 }
