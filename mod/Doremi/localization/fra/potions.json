@@ -1,0 +1,8 @@
+{
+  "DOREMI-SLEEPING_DRAUGHT.title": "Potion soporifique",
+  "DOREMI-SLEEPING_DRAUGHT.description": "Appliquez [blue]{DrowsyPower}[/blue] de [gold]Somnolence[/gold].",
+  "DOREMI-WARM_MILK.title": "Lait chaud",
+  "DOREMI-WARM_MILK.description": "Ajoutez [blue]{Cards}[/blue] [gold]{Cards:plural:Mouton Amélioré|Moutons Améliorés}[/gold] à votre [gold]Main[/gold].",
+  "DOREMI-BOTTLED_NIGHTMARE.title": "Cauchemar en bouteille",
+  "DOREMI-BOTTLED_NIGHTMARE.description": "Appliquez [blue]{NightTerrorPower}[/blue] de [gold]Terreur nocturne[/gold] à TOUS les ennemis."
+}

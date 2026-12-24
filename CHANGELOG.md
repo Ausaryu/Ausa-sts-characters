@@ -1,0 +1,17 @@
+# Doremi changelog
+
+Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
+player sees.
+
+## [0.1.1] — 2026-12-24
+### Fixed
+- Doremy Sweet: fights got stuck on the first turn (no cards drawn, no End Turn button) when another mod, such as
+  Newcomer, replaced the list of card piles. The Dreamscape is now put back when it is missing.
+
+## [0.1.0] — 2026-12-24
+### Added
+- New character: Doremy Sweet (Touhou Project), with her own cards, relics, potions, powers and animations. Her
+  mechanics: the Dreamscape pile, Devour, Sheep, Drowsy and Night Terror.
+### Changed
+- Strong balance pass: 75 HP instead of 72, Nightcap gives 3 Sheep instead of 2, Sheep give 4 Block instead of 3, and
+  most Common and many Uncommon cards have higher numbers.

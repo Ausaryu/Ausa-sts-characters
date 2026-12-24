@@ -1,0 +1,66 @@
+{
+ "_style": "video game status icon, hand-painted, one bold simple object with a thick dark outline, strong readable silhouette at 48 pixels, saturated colors, dream theme with violet, indigo, pink, cream and gold, no text, no letters, no numbers, no people",
+ "powers_1": {
+  "cols": 3,
+  "rows": 3,
+  "items": {
+   "drowsy_power": "a heavy half-closed violet eyelid with a small tear-shaped sleep bubble",
+   "dozing_power": "a sleeping crescent moon with closed eye, and a sleep bubble",
+   "night_terror_power": "a crimson screaming shadow ghost face",
+   "dreamscape_power": "a pink dream cloud with a stack of three blank glowing cards inside",
+   "baku_appetite_power": "an open tapir-beast mouth with tusks biting a pink dream orb",
+   "nightmare_fuel_power": "a round flask of burning red flame oil",
+   "sheep_dog_power": "the head of a shaggy white sheepdog",
+   "sweet_slumber_power": "a violet pillow with small gold stars",
+   "fluffy_wool_power": "a fluffy ball of cream wool"
+  }
+ },
+ "powers_2": {
+  "cols": 3,
+  "rows": 3,
+  "items": {
+   "light_sleeper_power": "one wide open alert blue eye with a gold spark",
+   "dreamweaver_power": "a spool of glowing pink thread with a gold needle",
+   "creeping_dread_power": "black shadow claws reaching upward with a violet glow",
+   "pleasant_dreams_power": "a rounded shield decorated with a gold crescent moon",
+   "collective_unconscious_power": "three glowing dream orbs linked by a ring of light",
+   "heavy_eyelids_power": "a gold iron weight hanging from a closed eyelid with lashes",
+   "dream_form_power": "a radiant pink butterfly made of light",
+   "lucid_dream_power": "a gold key inside a clear blue bubble",
+   "pavor_power": "a cracked black clock without numerals, with red glowing hands"
+  }
+ },
+ "powers_3": {
+  "cols": 3,
+  "rows": 3,
+  "items": {
+   "sleep_debt_power": "an hourglass with violet sand nearly run out",
+   "golden_fleece_power": "a shining golden ram fleece with curled horns",
+   "insatiable_baku_power": "a flexed striped beast paw with claws and red energy",
+   "deep_dreamer_power": "a blue whale tail diving into a pink cloud",
+   "dream_self_power": "two identical overlapping theater masks, one violet, one pink",
+   "reverie_power": "an open blue book with pink mist rising out of it",
+   "haunted_nights_power": "a crooked haunted house silhouette under a red moon",
+   "dream_world_power": "a small planet made of pink clouds with a gold ring",
+   "spare": "a plain gold star"
+  }
+ },
+ "items": {
+  "cols": 4,
+  "rows": 3,
+  "items": {
+   "relics/nightcap": "a floppy red nightcap with white fluffy trim and a white pompom",
+   "relics/rulers_nightcap": "a floppy red nightcap with white trim and pompom, wearing a small jeweled gold crown",
+   "relics/wool_socks": "a pair of thick cream knitted wool socks with violet stripes",
+   "relics/feather_pillow": "a plump white pillow with a few loose feathers",
+   "relics/dream_jar": "a corked glass jar holding a swirling pink dream cloud",
+   "relics/old_alarm_clock": "an old brass twin-bell alarm clock, face without numerals",
+   "relics/baku_tail": "a thin cream tail ending in a dark violet tuft, tied with a gold ribbon",
+   "relics/nightmare_lantern": "an old black iron lantern with a crimson flame",
+   "relics/ultramarine_elixir": "a slender ornate vial of deep ultramarine blue liquid",
+   "potions/sleeping_draught": "a round potion bottle of violet liquid with a crescent moon shaped stopper",
+   "potions/warm_milk": "a stout glass bottle of cream-white milk with a small pink ribbon",
+   "potions/bottled_nightmare": "a jagged black glass potion bottle with a red glowing liquid and smoke inside"
+  }
+ }
+}

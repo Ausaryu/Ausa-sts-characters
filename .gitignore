@@ -1,0 +1,9 @@
+reference/
+mod/.godot/
+mod/bin/
+mod/obj/
+build/
+test/**/.godot/
+test/**/bin/
+test/**/obj/
+__pycache__/

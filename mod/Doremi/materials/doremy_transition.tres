@@ -1,0 +1,22 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://Doremi/images/night/transition.png" id="mask"]
+
+[sub_resource type="Shader" id="shader"]
+code = "shader_type canvas_item;
+
+uniform sampler2D mask;
+uniform float threshold : hint_range(0, 1);
+
+void fragment() {
+    float night = mix(-0.12, 1.12, threshold);
+    float order = 1.0 - texture(mask, UV).r;
+    COLOR.a = smoothstep(order - 0.01, order + 0.01, night);
+}
+"
+
+[resource]
+resource_local_to_scene = true
+shader = SubResource("shader")
+shader_parameter/threshold = 0.0
+shader_parameter/mask = ExtResource("mask")

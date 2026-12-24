@@ -1,0 +1,19 @@
+{
+  "DOREMI-DOREMY_SWEET.title": "Doremy Sweet",
+  "DOREMI-DOREMY_SWEET.titleObject": "Doremy Sweet",
+  "DOREMI-DOREMY_SWEET.shortTitle": "Doremy",
+  "DOREMI-DOREMY_SWEET.description": "A baku who rules over the world of dreams.\nLulls her foes to sleep, then devours what they dream.",
+  "DOREMI-DOREMY_SWEET.possessiveAdjective": "her",
+  "DOREMI-DOREMY_SWEET.pronounObject": "her",
+  "DOREMI-DOREMY_SWEET.pronounPossessive": "hers",
+  "DOREMI-DOREMY_SWEET.pronounSubject": "she",
+  "DOREMI-DOREMY_SWEET.cardsModifierTitle": "Doremy Cards",
+  "DOREMI-DOREMY_SWEET.cardsModifierDescription": "Doremy cards will now appear in rewards and shops.",
+  "DOREMI-DOREMY_SWEET.unlockText": "Play a single run to unlock this character.",
+  "DOREMI-DOREMY_SWEET.eventDeathPrevention": "Not yet. Someone has to tuck the dreamers in...",
+  "DOREMI-DOREMY_SWEET.bestiaryQuote": "I have yet to taste what this one dreams of.",
+  "DOREMI-DOREMY_SWEET.goldMonologue": "[sine]So this is what they all dream about... It has no flavor at all.[/sine]",
+  "DOREMI-DOREMY_SWEET.aromaPrinciple": "[sine][purple]Close your eyes... I will keep watch over the rest...[/purple][/sine]",
+  "DOREMI-DOREMY_SWEET.banter.alive.endTurnPing": "[sine]You may yawn, but do hurry...[/sine]",
+  "DOREMI-DOREMY_SWEET.banter.dead.endTurnPing": "Zzz..."
+}

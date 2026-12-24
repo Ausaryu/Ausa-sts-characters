@@ -1,0 +1,29 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="SpriteFrames" path="res://Doremi/doremy_frames.tres" id="frames"]
+
+[node name="DoremyRestSite" type="Node2D"]
+
+[node name="ControlRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Visuals" type="AnimatedSprite2D" parent="ControlRoot"]
+unique_name_in_owner = true
+texture_filter = 1
+scale = Vector2(1.8, 1.8)
+offset = Vector2(40, -120)
+sprite_frames = ExtResource("frames")
+animation = &"Sleep"
+autoplay = "Sleep"
+position = Vector2(0, 60)
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -130.0
+offset_top = -130.0
+offset_right = 130.0
+offset_bottom = 70.0

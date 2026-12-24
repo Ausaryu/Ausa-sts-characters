@@ -1,0 +1,5 @@
+{
+  "DOREMI-TO_DREAM": "Choisissez {Amount:plural:une carte|[blue]{}[/blue] cartes} à [gold]Rêver[/gold].",
+  "DOREMI-TO_DREAM_UP_TO": "Choisissez jusqu'à [blue]{Amount}[/blue] {Amount:plural:carte|cartes} à [gold]Rêver[/gold].",
+  "DOREMI-TO_DEVOUR": "Choisissez jusqu'à [blue]{Amount}[/blue] {Amount:plural:carte|cartes} à [gold]Dévorer[/gold]."
+}
