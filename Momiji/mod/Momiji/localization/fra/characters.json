@@ -1,0 +1,19 @@
+{
+  "MOMIJI-MOMIJI_INUBASHIRI.title": "Momiji Inubashiri",
+  "MOMIJI-MOMIJI_INUBASHIRI.titleObject": "de Momiji Inubashiri",
+  "MOMIJI-MOMIJI_INUBASHIRI.shortTitle": "Momiji",
+  "MOMIJI-MOMIJI_INUBASHIRI.description": "La sentinelle de la montagne, armée d'un sabre et d'un bouclier.\nElle guette, piste sa proie et prévoit plusieurs coups d'avance.",
+  "MOMIJI-MOMIJI_INUBASHIRI.possessiveAdjective": "son/sa/ses",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounObject": "elle",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounPossessive": "le sien/la sienne/les siens/les siennes",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounSubject": "elle",
+  "MOMIJI-MOMIJI_INUBASHIRI.cardsModifierTitle": "Cartes de Momiji",
+  "MOMIJI-MOMIJI_INUBASHIRI.cardsModifierDescription": "Les cartes de Momiji peuvent apparaître dans les récompenses et dans la boutique.",
+  "MOMIJI-MOMIJI_INUBASHIRI.unlockText": "Jouez une partie pour débloquer ce personnage.",
+  "MOMIJI-MOMIJI_INUBASHIRI.eventDeathPrevention": "Mon tour de garde n'est pas fini...",
+  "MOMIJI-MOMIJI_INUBASHIRI.bestiaryQuote": "Celui-ci, je l'ai vu venir depuis l'autre bout de la vallée.",
+  "MOMIJI-MOMIJI_INUBASHIRI.goldMonologue": "[sine]L'or n'a pas d'odeur... Dur à pister, facile à perdre.[/sine]",
+  "MOMIJI-MOMIJI_INUBASHIRI.aromaPrinciple": "[sine][purple]Trop d'odeurs à la fois... Je n'en suivrai qu'une...[/purple][/sine]",
+  "MOMIJI-MOMIJI_INUBASHIRI.banter.alive.endTurnPing": "À toi de jouer. Je surveille.",
+  "MOMIJI-MOMIJI_INUBASHIRI.banter.dead.endTurnPing": "..."
+}

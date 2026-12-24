@@ -1,0 +1,8 @@
+{
+  "MOMIJI-SCOUT.title": "Scout",
+  "MOMIJI-SCOUT.description": "Look at that many cards from the top of your *Draw Pile*. *Discard* any of them. The rest become *Spotted*.",
+  "MOMIJI-PROMOTE.title": "Promote",
+  "MOMIJI-PROMOTE.description": "Once played enough times, a Piece transforms into its stronger form for the rest of combat.",
+  "MOMIJI-ADVANCE.title": "Advance",
+  "MOMIJI-ADVANCE.description": "Lowers the number of plays a Piece needs before it is *Promoted*."
+}

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Momiji/scenes/momiji_rig.tscn" id="rig"]
+
+[node name="MomijiMerchant" type="Node2D"]
+
+[node name="Visuals" parent="." instance=ExtResource("rig")]
+unique_name_in_owner = true
+position = Vector2(0, 0)
+scale = Vector2(0.42, 0.42)

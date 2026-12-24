@@ -1,0 +1,11 @@
+{
+  "id": "MomijiTest",
+  "name": "Momiji test bench",
+  "author": "ausa",
+  "description": "Automated in-game tests. Sandbox only.",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [ { "id": "BaseLib" }, { "id": "Momiji" } ],
+  "affects_gameplay": true
+}
