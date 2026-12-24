@@ -1,0 +1,11 @@
+{
+  "id": "DoremiTest",
+  "name": "Doremi test bench",
+  "author": "ausa",
+  "description": "Automated in-game tests. Sandbox only.",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [ { "id": "BaseLib" }, { "id": "Doremi" } ],
+  "affects_gameplay": true
+}

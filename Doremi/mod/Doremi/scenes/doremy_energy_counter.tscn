@@ -1,0 +1,198 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Doremi/images/night/sky.png" id="sky"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/stars_1.png" id="stars_1"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/stars_2.png" id="stars_2"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/glass.png" id="glass"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/frame.png" id="frame"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/glow.png" id="glow"]
+[ext_resource type="Texture2D" path="res://Doremi/images/night/star.png" id="star"]
+[ext_resource type="FontVariation" path="res://themes/kreon_bold_shared.tres" id="font"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="fade_c"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.5, 0.8), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="fade"]
+curve = SubResource("fade_c")
+
+[sub_resource type="Curve" id="grow_c"]
+_data = [Vector2(0, 0.3), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="grow"]
+curve = SubResource("grow_c")
+
+[sub_resource type="ParticleProcessMaterial" id="glow"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+scale_min = 1.0
+scale_max = 1.0
+scale_curve = SubResource("grow")
+alpha_curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="burst"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 30.0
+angle_min = -30.0
+angle_max = 30.0
+direction = Vector3(0, -1, 0)
+spread = 180.0
+initial_velocity_min = 90.0
+initial_velocity_max = 260.0
+gravity = Vector3(0, 60, 0)
+damping_min = 120.0
+damping_max = 200.0
+scale_min = 0.25
+scale_max = 0.8
+alpha_curve = SubResource("fade")
+
+[node name="DoremyEnergyCounter" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 128.0
+offset_bottom = 128.0
+pivot_offset = Vector2(64, 64)
+
+[node name="EnergyVfxBack" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(64, 64)
+
+[node name="Glow" type="GPUParticles2D" parent="EnergyVfxBack"]
+material = SubResource("add")
+emitting = false
+amount = 1
+texture = ExtResource("glow")
+lifetime = 0.5
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("glow")
+
+[node name="Layers" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+
+[node name="sky" type="TextureRect" parent="Layers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("sky")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="RotationLayers" type="Control" parent="Layers"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+
+[node name="stars_1" type="TextureRect" parent="Layers/RotationLayers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("stars_1")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="stars_2" type="TextureRect" parent="Layers/RotationLayers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("stars_2")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="glass" type="TextureRect" parent="Layers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("glass")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="frame" type="TextureRect" parent="Layers"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+texture = ExtResource("frame")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnergyVfxFront" type="Node2D" parent="."]
+unique_name_in_owner = true
+position = Vector2(64, 64)
+
+[node name="Stars" type="GPUParticles2D" parent="EnergyVfxFront"]
+material = SubResource("add")
+emitting = false
+amount = 14
+texture = ExtResource("star")
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("burst")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -29.0
+offset_right = -16.0
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.964706, 0.886275, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.19)
+theme_override_colors/font_outline_color = Color(0.07, 0.08, 0.27, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 16
+theme_override_constants/shadow_outline_size = 16
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 36
+text = "3/3"
+horizontal_alignment = 1
+vertical_alignment = 1

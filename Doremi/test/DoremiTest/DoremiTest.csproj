@@ -1,0 +1,24 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <!-- Mod de test seulement : jamais distribué. DoremiDll est fourni par scripts/test_game.sh. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>DoremiTest</AssemblyName>
+    <RootNamespace>DoremiTest</RootNamespace>
+    <Version>0.1.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <DoremiDll Condition="'$(DoremiDll)' == ''">../../mod/.godot/mono/temp/bin/Release/Doremi.dll</DoremiDll>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Sts2Data>$(Sts2Dir)/data_sts2_linuxbsd_x86_64</Sts2Data>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2Data)/sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2Data)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="BaseLib"><HintPath>$(BaseLibDir)/BaseLib.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Doremi"><HintPath>$(DoremiDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

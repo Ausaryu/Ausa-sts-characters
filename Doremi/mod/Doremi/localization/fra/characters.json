@@ -1,0 +1,19 @@
+{
+  "DOREMI-DOREMY_SWEET.title": "Doremy Sweet",
+  "DOREMI-DOREMY_SWEET.titleObject": "de Doremy Sweet",
+  "DOREMI-DOREMY_SWEET.shortTitle": "Doremy",
+  "DOREMI-DOREMY_SWEET.description": "Une baku qui règne sur le monde des rêves.\nElle endort ses ennemis, puis dévore leurs songes.",
+  "DOREMI-DOREMY_SWEET.possessiveAdjective": "son/sa/ses",
+  "DOREMI-DOREMY_SWEET.pronounObject": "elle",
+  "DOREMI-DOREMY_SWEET.pronounPossessive": "le sien/la sienne/les siens/les siennes",
+  "DOREMI-DOREMY_SWEET.pronounSubject": "elle",
+  "DOREMI-DOREMY_SWEET.cardsModifierTitle": "Cartes de Doremy",
+  "DOREMI-DOREMY_SWEET.cardsModifierDescription": "Les cartes de Doremy peuvent apparaître dans les récompenses et dans la boutique.",
+  "DOREMI-DOREMY_SWEET.unlockText": "Jouez une partie pour débloquer ce personnage.",
+  "DOREMI-DOREMY_SWEET.eventDeathPrevention": "Pas encore. Il faut bien que quelqu'un borde les rêveurs...",
+  "DOREMI-DOREMY_SWEET.bestiaryQuote": "J'ignore encore quel goût ont les rêves de celui-ci.",
+  "DOREMI-DOREMY_SWEET.goldMonologue": "[sine]Voilà donc de quoi ils rêvent tous... Ça n'a aucun goût.[/sine]",
+  "DOREMI-DOREMY_SWEET.aromaPrinciple": "[sine][purple]Ferme les yeux... Je veille sur le reste...[/purple][/sine]",
+  "DOREMI-DOREMY_SWEET.banter.alive.endTurnPing": "[sine]Bâille si tu veux, mais presse-toi...[/sine]",
+  "DOREMI-DOREMY_SWEET.banter.dead.endTurnPing": "Zzz..."
+}
