@@ -78,25 +78,89 @@ class Mix:
         self.send[at:at + n] += x[:n] * wet
         return self
 
-    def render(self, loud, room=.9, wet=.5, ceiling=-1.5):
-        """Réverbération, compression légère, puis niveau : `loud` = RMS maximal visé, en dB."""
+    def echo(self, start, period=.29, repeat=.74, count=12, high=3200, low=140):
+        """Écho rythmé qui s'assourdit, comme à la mort des personnages du jeu."""
+        n, a = int(period * RATE), int(start * RATE)
+        tap = np.zeros_like(self.dry)
+        tap[a:] = self.dry[a:]
+        for i in range(1, count):
+            tap = np.roll(band(tap, low, high), n, axis=0) * repeat
+            tap[:n] = 0
+            self.dry += tap
+        return self
+
+    def master(self, like, room=.5, wet=.3):
+        """Réverbération courte, puis alignement sur la sortie mesurée du jeu : spectre, chute, largeur et niveau."""
+        lufs, bands, t20, t40, side = LIKE[like]
         t = np.arange(int(room * 1.6 * RATE)) / RATE
         noise = self.rng.standard_normal((len(t), 2)) * np.exp(-6.9 * t / room)[:, None]
-        noise[:int(.012 * RATE)] = 0
-        ir = band(noise, 180, 5200)
+        noise[:int(.008 * RATE)] = 0
+        ir = band(noise, 200, 6000)
         ir /= np.sqrt((ir ** 2).sum(0))
-        x = self.dry + wet * signal.fftconvolve(self.send, ir, axes=0)[:len(self.dry)]
-        x = band(x, 28, 0)
-        env = level(x, .03)
-        x *= (np.maximum(env / env.max(), .25) ** -.22)[:, None]        # remonte un peu les queues
-        x *= 10 ** (loud / 20) / level(x).max()
-        top = 10 ** (ceiling / 20)
-        knee = top * .7
-        over = np.abs(x) > knee
-        x[over] = np.sign(x[over]) * (knee + (top - knee) * np.tanh((np.abs(x[over]) - knee) / (top - knee)))
-        n = int(min(.25, len(x) / RATE / 4) * RATE)
+        x = band(self.dry + wet * signal.fftconvolve(self.send, ir, axes=0)[:len(self.dry)], 28, 0)
+        for _ in range(3):
+            x = tilt(x, bands)
+            x = fall(x, t20, t40)
+        mid, diff = x.mean(1, keepdims=True), (x[:, :1] - x[:, 1:]) / 2
+        ratio = 10 * np.log10((diff ** 2).sum() / (mid ** 2).sum() + 1e-9)
+        x = mid + diff * 10 ** (min(side - ratio, 6) / 20) * [1, -1]
+        for _ in range(3):      # le limiteur baisse un peu le niveau : on le rattrape
+            x *= 10 ** ((lufs - loudness(x)) / 20)
+            top, over = 10 ** (-2 / 20), np.abs(x) > 10 ** (-5 / 20)
+            knee = 10 ** (-5 / 20)
+            x[over] = np.sign(x[over]) * (knee + (top - knee) * np.tanh((np.abs(x[over]) - knee) / (top - knee)))
+        n = int(.12 * RATE)
         x[-n:] *= np.linspace(1, 0, n)[:, None] ** 2
         return x
+
+
+# Sortie réelle des événements FMOD du jeu, mesurée le 2026-12-24 (réglages de volume à 100 %) :
+# sonie momentanée maximale (LUFS), part de chaque bande EDGES (dB), secondes entre le début et -20 puis -40 dB, côtés / centre (dB).
+EDGES = (20, 80, 150, 300, 600, 1200, 2500, 5000, 10000, 20000)
+LIKE = {
+    "attack_blade": (-17.8, (-8, -10, -10, -10, -9, -9, -9, -9, -14), .32, .50, -11),       # ironclad, silent
+    "attack_magic": (-17.0, (-9, -8, -11, -10, -9, -7, -9, -11, -15), .48, .95, -9),        # necrobinder, defect
+    "cast_soft": (-26.5, (-28, -19, -15, -9, -4, -5, -13, -19, -28), .95, 1.5, -6),         # necrobinder, silent
+    "cast_body": (-25.0, (-17, -10, -9, -9, -6, -7, -11, -14, -20), .90, 1.3, -9),          # ironclad, regent
+    "select": (-13.8, (-8, -10, -11, -8, -7, -10, -13, -15, -20), 1.05, 1.75, -7.5),
+    "transition": (-20.5, (-10, -8, -8, -7, -7, -13, -17, -18, -21), 1.35, 2.4, -10),
+    "die": (-18.5, (-9, -9, -9, -8, -7, -9, -13, -17, -23), 2.7, 3.9, -11),
+}
+
+
+def loudness(x):
+    """Sonie momentanée maximale (fenêtre de 400 ms, pondération K de la norme BS.1770)."""
+    x = signal.lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], [1, -1.69065929318241, .73248077421585], x, axis=0)
+    x = signal.lfilter([1, -2, 1], [1, -1.99004745483398, .99007225036621], x, axis=0)
+    n = int(.4 * RATE)
+    total = np.cumsum(np.pad((x ** 2).sum(1), (n, n)))
+    return -.691 + 10 * np.log10((total[n:] - total[:-n]).max() / n + 1e-14)
+
+
+def tilt(x, target):
+    """Égalisation douce vers la répartition par bande `target`."""
+    size = 2 ** int(np.ceil(np.log2(len(x) + RATE // 2)))
+    spec, f = np.fft.rfft(x, size, axis=0), np.fft.rfftfreq(size, 1 / RATE)
+    power = (np.abs(spec) ** 2).sum(1)
+    now = np.array([power[(f >= a) & (f < b)].sum() for a, b in zip(EDGES, EDGES[1:])])
+    gain = np.clip(np.array(target) - 10 * np.log10(now / now.sum() + 1e-9), -12, 9)
+    centers = np.sqrt(np.array(EDGES[:-1], float) * EDGES[1:])
+    curve = np.interp(np.log(np.maximum(f, 1)), np.log(centers), gain)
+    return np.fft.irfft(spec * 10 ** (curve / 20)[:, None], size, axis=0)[:len(x)]
+
+
+def fall(x, t20, t40):
+    """Un seul geste : après le sommet, l'enveloppe ne dépasse pas la chute mesurée dans le jeu."""
+    e = 20 * np.log10(level(x))
+    peak = int(e.argmax())
+    first = int(np.argmax(e > e.max() - 40))
+    t = (np.arange(len(x)) - first) / RATE
+    p = (peak - first) / RATE
+    slope = 20 / max(t40 - t20, .05)
+    limit = np.interp(t, (p, max(t20, p + .05), max(t40, p + .1)), (0, -20, -40)) - np.maximum(t - max(t40, p + .1), 0) * slope
+    cut = np.where(t > p, np.minimum(limit - (e - e.max()), 0), 0)
+    n = int(.03 * RATE)
+    return x * 10 ** (signal.fftconvolve(np.pad(cut, n, "edge"), np.ones(n) / n, "same")[n:-n] / 20)[:, None]
 
 
 def mp3(x):
@@ -114,21 +178,17 @@ def resource(files):
     return "\n".join(out) + "\n"
 
 
-def main(recipes, sounds, chosen):
-    """recipes : {"attack": {"A": [fonction, …variantes], "B": […]}, …} ; chosen : la proposition installée pour chaque son."""
+def main(recipes, sounds):
+    """recipes : {"attack": [fonction, …variantes], …}"""
     p = argparse.ArgumentParser()
-    p.add_argument("--preview", type=Path, help="écrit toutes les propositions en .mp3 dans ce dossier, sans toucher au mod")
-    p.add_argument("--pick", nargs="*", default=[], metavar="son=A", help="remplace une proposition choisie")
+    p.add_argument("--preview", type=Path, help="écrit les sons en .mp3 dans ce dossier, sans toucher au mod")
     args = p.parse_args()
-    picks = chosen | dict(s.split("=") for s in args.pick)
-    for name, choices in recipes.items():
-        wanted = choices if args.preview else {picks[name]: choices[picks[name]]}
-        for letter, variants in wanted.items():
-            files = [mp3(make()) for make in variants]
-            if args.preview:
-                args.preview.mkdir(parents=True, exist_ok=True)
-                for i, data in enumerate(files, 1):
-                    (args.preview / f"{name}_{letter}{i}.mp3").write_bytes(data)
-            else:
-                (sounds / f"{name}.tres").write_text(resource(files))
-            print(f"{name} {letter} : {len(files)} variante(s), {sum(map(len, files)) // 1024} Ko")
+    for name, variants in recipes.items():
+        files = [mp3(make()) for make in variants]
+        if args.preview:
+            args.preview.mkdir(parents=True, exist_ok=True)
+            for i, data in enumerate(files, 1):
+                (args.preview / f"{name}{i}.mp3").write_bytes(data)
+        else:
+            (sounds / f"{name}.tres").write_text(resource(files))
+        print(f"{name} : {len(files)} variante(s), {sum(map(len, files)) // 1024} Ko")

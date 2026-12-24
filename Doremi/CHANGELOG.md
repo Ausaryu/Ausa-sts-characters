@@ -3,6 +3,14 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.3.1] — 2026-12-24
+### Changed
+- Doremy's sounds are remade to blend in with the game's own characters: each one is now a single short gesture, with no melody
+  (soft pillow hits, a breath of dream wind, and only a hint of music box).
+### Fixed
+- Her sounds were much louder than the rest of the game. They now have the same loudness as the original characters' and
+  follow the effects volume slider the same way.
+
 ## [0.3.0] — 2026-12-24
 ### Added
 - Dreamscape button on the left, above your energy: it shows how many cards are in the Dreamscape. Click it to see them all,
