@@ -5,20 +5,18 @@ public static class SleepCmd
 {
     public const int BaseThreshold = 10;
     private const int MinThreshold = 4;
-    private const int ThresholdPerExtraPlayer = 5;
 
     public static bool IsDozing(Creature? creature) => creature != null && creature.HasPower<DozingPower>();
 
-    /// <summary>Somnolence nécessaire pour assoupir un ennemi : 10, +5 par joueur supplémentaire, réduit par Dette de sommeil.</summary>
+    /// <summary>Somnolence nécessaire pour assoupir un ennemi : 10, quel que soit le nombre de joueurs, réduit par Dette de sommeil.</summary>
     public static int Threshold(ICombatState? combat)
     {
         if (combat == null)
         {
             return BaseThreshold;
         }
-        int extra = ThresholdPerExtraPlayer * Math.Max(0, combat.Players.Count - 1);
         int debt = combat.Players.Sum(p => p.Creature.GetPowerAmount<SleepDebtPower>());
-        return Math.Max(MinThreshold, BaseThreshold + extra - debt);
+        return Math.Max(MinThreshold, BaseThreshold - debt);
     }
 
     /// <summary>Assoupit l'ennemi si sa Somnolence atteint le seuil. Sans effet s'il dort déjà : le surplus est conservé.</summary>

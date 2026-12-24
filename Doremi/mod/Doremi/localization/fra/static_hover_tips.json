@@ -2,5 +2,9 @@
   "DOREMI-DREAM.title": "Rêver",
   "DOREMI-DREAM.description": "Placez une carte de votre [gold]Main[/gold] dans le [gold]Songe[/gold]. Au début de votre tour, la plus ancienne carte du [gold]Songe[/gold] se [gold]Réveille[/gold] : elle va dans votre [gold]Main[/gold] et coûte 1 de moins ce tour.",
   "DOREMI-DEVOUR.title": "Dévorer",
-  "DOREMI-DEVOUR.description": "[gold]Épuisez[/gold] jusqu'à ce nombre de cartes du [gold]Songe[/gold], au choix."
+  "DOREMI-DEVOUR.description": "[gold]Épuisez[/gold] jusqu'à ce nombre de cartes du [gold]Songe[/gold], au choix.",
+  "DOREMI-DREAMSCAPE.title": "Songe",
+  "DOREMI-DREAMSCAPE.description": "Cliquez pour voir les cartes du [gold]Songe[/gold]. La plus ancienne, affichée en premier, se [gold]Réveille[/gold] au début de votre tour.",
+  "DOREMI-DREAMSCAPE_EMPTY.title": "Songe",
+  "DOREMI-DREAMSCAPE_EMPTY.description": "Le [gold]Songe[/gold] est vide."
 }

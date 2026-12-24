@@ -38,7 +38,7 @@ public sealed class DrowsyPower : DoremiPower
         return Task.CompletedTask;
     }
 
-    /// <summary>Met à jour le seuil affiché dans la bulle d'aide (joueurs supplémentaires, Dette de sommeil).</summary>
+    /// <summary>Met à jour le seuil affiché dans la bulle d'aide (Dette de sommeil).</summary>
     public void RefreshThreshold() => DynamicVars["Threshold"].BaseValue = SleepCmd.Threshold(CombatState);
 
     public override async Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)

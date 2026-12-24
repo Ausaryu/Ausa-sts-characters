@@ -2,5 +2,9 @@
   "DOREMI-DREAM.title": "Dream",
   "DOREMI-DREAM.description": "Put a card from your [gold]Hand[/gold] into the [gold]Dreamscape[/gold]. At the start of your turn, the oldest card there [gold]Awakens[/gold]: it goes to your [gold]Hand[/gold] and costs 1 less this turn.",
   "DOREMI-DEVOUR.title": "Devour",
-  "DOREMI-DEVOUR.description": "[gold]Exhaust[/gold] up to that many cards of your choice from the [gold]Dreamscape[/gold]."
+  "DOREMI-DEVOUR.description": "[gold]Exhaust[/gold] up to that many cards of your choice from the [gold]Dreamscape[/gold].",
+  "DOREMI-DREAMSCAPE.title": "Dreamscape",
+  "DOREMI-DREAMSCAPE.description": "Click to view the cards in the [gold]Dreamscape[/gold]. The oldest one, shown first, [gold]Awakens[/gold] at the start of your turn.",
+  "DOREMI-DREAMSCAPE_EMPTY.title": "Dreamscape",
+  "DOREMI-DREAMSCAPE_EMPTY.description": "The [gold]Dreamscape[/gold] is empty."
 }

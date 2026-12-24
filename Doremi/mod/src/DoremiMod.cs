@@ -16,6 +16,7 @@ public static class DoremiMod
     public static void Initialize()
     {
         new Harmony(Id).PatchAll(Assembly.GetExecutingAssembly());
+        Core.DreamPileButton.Register();
         Log.Info($"[{Id}] loaded");
     }
 }

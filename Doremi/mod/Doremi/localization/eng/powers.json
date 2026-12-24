@@ -66,7 +66,7 @@
   "DOREMI-DREAM_WORLD_POWER.description": "Cards you play go to the [gold]Dreamscape[/gold] instead of your [gold]Discard Pile[/gold], unless they [gold]Awakened[/gold] this turn.\nAt the start of your turn, [gold]Awaken[/gold] [blue]2[/blue] additional cards.",
   "DOREMI-DREAM_WORLD_POWER.smartDescription": "Cards you play go to the [gold]Dreamscape[/gold] instead of your [gold]Discard Pile[/gold], unless they [gold]Awakened[/gold] this turn.\nAt the start of your turn, [gold]Awaken[/gold] [blue]{Amount}[/blue] additional {Amount:plural:card|cards}.",
   "DOREMI-DROWSY_POWER.title": "Drowsy",
-  "DOREMI-DROWSY_POWER.description": "At [blue]10[/blue] [gold]Drowsy[/gold] (more in multiplayer), the enemy spends it and starts [gold]Dozing[/gold].",
+  "DOREMI-DROWSY_POWER.description": "At [blue]10[/blue] [gold]Drowsy[/gold], the enemy spends it and starts [gold]Dozing[/gold].",
   "DOREMI-DROWSY_POWER.smartDescription": "At [blue]{Threshold}[/blue] [gold]Drowsy[/gold], this enemy spends it and starts [gold]Dozing[/gold].",
   "DOREMI-DOZING_POWER.title": "Dozing",
   "DOREMI-DOZING_POWER.description": "Deals [blue]50%[/blue] less attack damage. The next Attack hit it takes deals double damage and wakes it up. Otherwise, it wakes up at the end of its turn.",

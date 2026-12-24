@@ -3,6 +3,13 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.3.0] — 2026-12-24
+### Added
+- Dreamscape button on the left, above your energy: it shows how many cards are in the Dreamscape. Click it to see them all,
+  in the order they will Awaken.
+### Changed
+- Enemies now start Dozing at 10 Drowsy in multiplayer too. It no longer goes up with the number of players.
+
 ## [0.2.0] — 2026-12-24
 ### Changed
 - Doremy wears a long pink skirt with purple and white pompoms and a flowing cape in combat, at the merchant and at rest sites.

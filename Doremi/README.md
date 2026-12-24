@@ -10,7 +10,7 @@ Il requiert **BaseLib** (Workshop, 3.4.9 ou plus) et le jeu en 0.115.0 ou plus.
 | **Songe** | Une pile de cartes en file d'attente. *Rêver* une carte l'y place. Au début du tour, la plus ancienne se *Réveille* : elle va en main et coûte 1 de moins ce tour. |
 | **Dévorer N** | Épuise jusqu'à N cartes du Songe, au choix, pour déclencher un bonus. |
 | **Mouton** | Jeton gratuit (Armure et Somnolence). Il ralentit la file du Songe, mais se Dévore bien. |
-| **Somnolence** | À 10 (+5 par joueur supplémentaire), l'ennemi s'**Assoupit** : il inflige 50 % de dégâts en moins, et la prochaine Attaque reçue fait le double puis le réveille. |
+| **Somnolence** | À 10, l'ennemi s'**Assoupit** : il inflige 50 % de dégâts en moins, et la prochaine Attaque reçue fait le double puis le réveille. |
 | **Terreur nocturne** | Quand l'ennemi se réveille, il perd autant de PV, puis la Terreur diminue de moitié. |
 
 ## Contenu

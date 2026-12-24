@@ -66,7 +66,7 @@
   "DOREMI-DREAM_WORLD_POWER.description": "Les cartes que vous jouez vont dans le [gold]Songe[/gold] au lieu de votre [gold]Défausse[/gold], sauf si elles se sont [gold]Réveillées[/gold] ce tour.\nAu début de votre tour, [gold]Réveillez[/gold] [blue]2[/blue] cartes supplémentaires.",
   "DOREMI-DREAM_WORLD_POWER.smartDescription": "Les cartes que vous jouez vont dans le [gold]Songe[/gold] au lieu de votre [gold]Défausse[/gold], sauf si elles se sont [gold]Réveillées[/gold] ce tour.\nAu début de votre tour, [gold]Réveillez[/gold] [blue]{Amount}[/blue] {Amount:plural:carte supplémentaire|cartes supplémentaires}.",
   "DOREMI-DROWSY_POWER.title": "Somnolence",
-  "DOREMI-DROWSY_POWER.description": "À [blue]10[/blue] de [gold]Somnolence[/gold] (plus en multijoueur), l'ennemi la dépense et devient [gold]Assoupi[/gold].",
+  "DOREMI-DROWSY_POWER.description": "À [blue]10[/blue] de [gold]Somnolence[/gold], l'ennemi la dépense et devient [gold]Assoupi[/gold].",
   "DOREMI-DROWSY_POWER.smartDescription": "À [blue]{Threshold}[/blue] de [gold]Somnolence[/gold], cet ennemi la dépense et devient [gold]Assoupi[/gold].",
   "DOREMI-DOZING_POWER.title": "Assoupi",
   "DOREMI-DOZING_POWER.description": "Inflige [blue]50%[/blue] de dégâts d'attaque en moins. Le prochain coup d'Attaque reçu inflige le double de dégâts et le réveille. Sinon, il se réveille à la fin de son tour.",

@@ -1,3 +1,5 @@
+using MegaCrit.Sts2.Core.Nodes.Screens.Capstones;
+using MegaCrit.Sts2.Core.Nodes.Screens;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using Godot;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
@@ -118,6 +120,15 @@ public static class VisualTests
         await SleepCmd.DozeOff(Bench.Ctx, Bench.Enemies[0], Bench.Doremy, null);
         await Task.Delay(1200);
         await Bench.Shot("combat_idle");
+        await Bench.Give<Sheep>(DreamPile.Dream);
+        TextureButton dream = UiHelper.FindAll<TextureButton>(NCombatRoom.Instance!).First(b => b.Name == DreamPileButton.NodeName);
+        Report.Check("Dreamscape button shown", dream.IsVisibleInTree(), dream.GetGlobalRect().ToString());
+        dream.EmitSignal(BaseButton.SignalName.Pressed);
+        await Task.Delay(900);
+        Report.Check("Dreamscape button opens the pile", NCapstoneContainer.Instance!.CurrentCapstoneScreen is NCardPileScreen { Pile.Type: var type } && type == DreamPile.Dream);
+        await Bench.Shot("dreamscape_open");
+        NCapstoneContainer.Instance.Close();
+        await Task.Delay(400);
         foreach (string trigger in new[] { "Attack", "Cast", "Hit" })
         {
             await CreatureCmd.TriggerAnim(Bench.Doremy, trigger, 0f);

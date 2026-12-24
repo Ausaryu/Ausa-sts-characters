@@ -18,7 +18,7 @@ public enum Tip
 /// <summary>Bulles d'aide des mécaniques de Doremy.</summary>
 public static class Tips
 {
-    private static HoverTip Text(string key) =>
+    public static HoverTip Text(string key) =>
         new(new LocString("static_hover_tips", $"{DoremiMod.Prefix}{key}.title"), new LocString("static_hover_tips", $"{DoremiMod.Prefix}{key}.description"));
 
     public static IEnumerable<IHoverTip> For(Tip tips)
