@@ -1,0 +1,6 @@
+# Ausa STS characters
+
+- Un dossier par personnage, chacun avec son `CLAUDE.md`, son `CHANGELOG.md` détaillé et sa version (`docs/versionnage.md`).
+- Le `CHANGELOG.md` racine ne reçoit qu'une ligne par personnage ajouté (`- AAAA-MM-JJ: added <nom>`), en anglais,
+  la plus récente en haut. Les mises à jour d'un personnage vont uniquement dans son propre changelog.
+- Tags préfixés par le personnage : `doremi-vX.Y.Z`, `momiji-vX.Y.Z`.

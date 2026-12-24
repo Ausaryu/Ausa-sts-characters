@@ -34,7 +34,7 @@ Première version complète, validée par l'utilisateur en solo et en multijoueu
 3. Lancer les tests : `bash scripts/test_game.sh`.
 4. Installer, jeu fermé : `bash scripts/install.sh`.
 5. Commiter avec le message `Doremi vX.Y.Z : <résumé>`.
-6. Poser le tag annoté : `bash scripts/version.sh tag`. Il n'est poussé que s'il existe un dépôt distant `origin`.
+6. Poser le tag annoté `doremi-vX.Y.Z` : `bash scripts/version.sh tag`. Il n'est poussé que s'il existe un dépôt distant `origin`.
 
 Règles associées :
 - **Un numéro publié ne change plus.** Toute modification ultérieure, même d'une ligne, prend un nouveau numéro.

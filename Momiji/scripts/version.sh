@@ -3,7 +3,7 @@
 #   version.sh              affiche la version (csproj)
 #   version.sh set X.Y.Z    fixe la version dans le csproj et le manifeste Momiji.json
 #   version.sh check        vérifie csproj = manifeste et la présence d'une entrée CHANGELOG
-#   version.sh tag          pose le tag annoté vX.Y.Z sur HEAD (arbre propre exigé), et le pousse s'il y a un dépôt distant
+#   version.sh tag          pose le tag annoté momiji-vX.Y.Z sur HEAD (dossier Momiji propre exigé), et le pousse s'il y a un dépôt distant
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CSPROJ="$ROOT/mod/Momiji.csproj"
@@ -27,7 +27,7 @@ case "${1:-}" in
   set)
     v="${2:?usage: version.sh set X.Y.Z}"
     [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Format attendu : X.Y.Z" >&2; exit 1; }
-    if git -C "$ROOT" rev-parse -q --verify "refs/tags/v$v" >/dev/null; then
+    if git -C "$ROOT" rev-parse -q --verify "refs/tags/momiji-v$v" >/dev/null; then
       echo "v$v est déjà publiée : un numéro publié ne change plus" >&2; exit 1
     fi
     sed -i "s:<Version>[^<]*</Version>:<Version>$v</Version>:" "$CSPROJ"
@@ -44,12 +44,12 @@ PY
   tag)
     check_consistency; check_changelog
     v="$(current)"
-    [[ -z "$(git -C "$ROOT" status --porcelain)" ]] || { echo "Arbre de travail non propre : commiter d'abord" >&2; exit 1; }
-    git -C "$ROOT" tag -a "v$v" -m "Momiji v$v"
+    [[ -z "$(git -C "$ROOT" status --porcelain -- .)" ]] || { echo "Dossier Momiji non propre : commiter d'abord" >&2; exit 1; }
+    git -C "$ROOT" tag -a "momiji-v$v" -m "Momiji v$v"
     if git -C "$ROOT" remote get-url origin >/dev/null 2>&1; then
-      git -C "$ROOT" push -q origin "v$v"; echo "Tag v$v posé et poussé"
+      git -C "$ROOT" push -q origin "momiji-v$v"; echo "Tag momiji-v$v posé et poussé"
     else
-      echo "Tag v$v posé (aucun dépôt distant)"
+      echo "Tag momiji-v$v posé (aucun dépôt distant)"
     fi
     ;;
   *) echo "usage: version.sh [set X.Y.Z | check | tag]" >&2; exit 2 ;;
