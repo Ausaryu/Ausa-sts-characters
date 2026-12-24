@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Momiji</AssemblyName>
     <RootNamespace>Momiji</RootNamespace>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
     <EnableDynamicLoading>true</EnableDynamicLoading>

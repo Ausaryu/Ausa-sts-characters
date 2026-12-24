@@ -23,6 +23,7 @@ public static class VisualTests
         await Bench.StartRun();
         SaveManager.Instance.PrefsSave.FastMode = FastModeType.Normal;
         await Step("own assets", OwnAssets);
+        await Step("sound volume", SoundVolume);
         await Step("map drawing", MapDrawing);
         await Step("combat", Combat);
         await Step("card trail", CardTrail);
@@ -50,6 +51,32 @@ public static class VisualTests
     }
 
     /// <summary>Rien n'est emprunté à un autre personnage, et chaque ressource existe.</summary>
+    /// <summary>Nos sons doivent suivre le curseur « effets » comme ceux du jeu : au carré.</summary>
+    private static async Task SoundVolume()
+    {
+        MegaCrit.Sts2.Core.Saves.SettingsSave settings = MegaCrit.Sts2.Core.Saves.SaveManager.Instance.SettingsSave;
+        (float master, float sfx) = (settings.VolumeMaster, settings.VolumeSfx);
+        string path = ModelDb.Character<MomijiInubashiri>().DeathSfx;
+        try
+        {
+            foreach (float slider in new[] { 1f, 0.5f })
+            {
+                (settings.VolumeMaster, settings.VolumeSfx) = (1f, slider);
+                HashSet<ulong> before = Players().Select(p => p.GetInstanceId()).ToHashSet();
+                MegaCrit.Sts2.Core.Nodes.Audio.NAudioManager.Instance!.PlayOneShot(path);
+                await Task.Delay(200);
+                AudioStreamPlayer? player = Players().FirstOrDefault(p => !before.Contains(p.GetInstanceId()));
+                Report.Check($"sound volume with the slider at {slider:0.0}", player != null && Mathf.Abs(player.VolumeLinear - slider * slider) < 0.01f, $"{player?.VolumeLinear}");
+            }
+        }
+        finally
+        {
+            (settings.VolumeMaster, settings.VolumeSfx) = (master, sfx);
+        }
+
+        List<AudioStreamPlayer> Players() => UiHelper.FindAll<AudioStreamPlayer>(((SceneTree)Engine.GetMainLoop()).Root).Where(p => p.Stream?.ResourcePath == path).ToList();
+    }
+
     private static Task OwnAssets()
     {
         MomijiInubashiri c = ModelDb.Character<MomijiInubashiri>();
