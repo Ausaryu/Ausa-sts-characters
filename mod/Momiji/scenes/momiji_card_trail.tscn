@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Vfx/NCardTrailVfx.cs" id="vfx"]
+[ext_resource type="Script" path="res://src/Core/Nodes/Vfx/NCardTrail.cs" id="line"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/trail.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/trail2.png" id="ribbon2"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/small_card_silhouette.png" id="card"]
+[ext_resource type="Texture2D" path="res://Momiji/images/maple/leaf.png" id="leaf"]
+[ext_resource type="Texture2D" path="res://Momiji/images/maple/glow.png" id="glow"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="width"]
+_data = [Vector2(0, 0.05), 0.0, 1.2, 0, 0, Vector2(0.9, 0.95), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="tail"]
+offsets = PackedFloat32Array(0, 0.3, 0.8)
+colors = PackedColorArray(0, 0, 0, 0, 0.4, 0.3, 0.3, 0.4, 1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="leaf_fade"]
+offsets = PackedFloat32Array(0, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.9, 0.8, 0.9, 0.8, 0.5, 0.4, 0)
+
+[sub_resource type="Gradient" id="ember_fade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(0.9, 0.3, 0.12, 0.3, 0.6, 0.1, 0.1, 0)
+
+[node name="MomijiCardTrail" type="Node2D"]
+show_behind_parent = true
+script = ExtResource("vfx")
+
+[node name="Trails" type="Node2D" parent="."]
+
+[node name="OuterTrail" type="Line2D" parent="Trails"]
+modulate = Color(0.85, 0.16, 0.1, 0.8)
+material = SubResource("add")
+width = 92.0
+width_curve = SubResource("width")
+gradient = SubResource("tail")
+texture = ExtResource("ribbon")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("line")
+
+[node name="InnerTrail" type="Line2D" parent="Trails"]
+modulate = Color(1, 0.72, 0.4, 0.55)
+material = SubResource("add")
+width = 48.0
+width_curve = SubResource("width")
+gradient = SubResource("tail")
+texture = ExtResource("ribbon2")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("line")
+
+[node name="Sprites" type="Node2D" parent="."]
+
+[node name="Embers" type="CPUParticles2D" parent="Sprites"]
+material = SubResource("add")
+amount = 20
+lifetime = 0.9
+randomness = 0.6
+lifetime_randomness = 0.6
+local_coords = false
+texture = ExtResource("glow")
+emission_shape = 3
+emission_rect_extents = Vector2(26, 32)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 30.0
+angular_velocity_min = -0.0
+angular_velocity_max = 0.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.15
+scale_amount_max = 0.4
+color_ramp = SubResource("ember_fade")
+
+[node name="Leaves" type="CPUParticles2D" parent="Sprites"]
+amount = 26
+lifetime = 1.1
+randomness = 0.6
+lifetime_randomness = 0.6
+local_coords = false
+texture = ExtResource("leaf")
+emission_shape = 3
+emission_rect_extents = Vector2(26, 32)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 150)
+initial_velocity_min = 36.7
+initial_velocity_max = 110.0
+angular_velocity_min = -240.0
+angular_velocity_max = 240.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.2
+scale_amount_max = 0.55
+color_ramp = SubResource("leaf_fade")
+
+[node name="CardGlow" type="Sprite2D" parent="Sprites"]
+modulate = Color(0.95, 0.22, 0.12, 0.75)
+material = SubResource("add")
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("card")
+
+[node name="CardCore" type="Sprite2D" parent="Sprites"]
+modulate = Color(1, 0.7, 0.45, 0.5)
+material = SubResource("add")
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("card")
+

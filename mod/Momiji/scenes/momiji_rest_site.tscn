@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Momiji/scenes/momiji_rig.tscn" id="rig"]
+
+[node name="MomijiRestSite" type="Node2D"]
+
+[node name="ControlRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Visuals" parent="ControlRoot" instance=ExtResource("rig")]
+unique_name_in_owner = true
+position = Vector2(44, 110)
+scale = Vector2(0.48299999999999993, 0.48299999999999993)
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -80.0
+offset_top = -155.0
+offset_right = 165.0
+offset_bottom = 115.0
+
+[node name="AnimationPlayer" parent="ControlRoot/Visuals"]
+autoplay = "Rest"

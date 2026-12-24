@@ -1,0 +1,19 @@
+{
+  "MOMIJI-MOMIJI_INUBASHIRI.title": "Momiji Inubashiri",
+  "MOMIJI-MOMIJI_INUBASHIRI.titleObject": "Momiji Inubashiri",
+  "MOMIJI-MOMIJI_INUBASHIRI.shortTitle": "Momiji",
+  "MOMIJI-MOMIJI_INUBASHIRI.description": "The mountain's sentinel, armed with sword and shield.\nShe scouts ahead, tracks her prey and plays the long game.",
+  "MOMIJI-MOMIJI_INUBASHIRI.possessiveAdjective": "her",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounObject": "her",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounPossessive": "hers",
+  "MOMIJI-MOMIJI_INUBASHIRI.pronounSubject": "she",
+  "MOMIJI-MOMIJI_INUBASHIRI.cardsModifierTitle": "Momiji Cards",
+  "MOMIJI-MOMIJI_INUBASHIRI.cardsModifierDescription": "Momiji cards will now appear in rewards and shops.",
+  "MOMIJI-MOMIJI_INUBASHIRI.unlockText": "Play a single run to unlock this character.",
+  "MOMIJI-MOMIJI_INUBASHIRI.eventDeathPrevention": "My watch is not over yet...",
+  "MOMIJI-MOMIJI_INUBASHIRI.bestiaryQuote": "I saw this one coming from the other side of the valley.",
+  "MOMIJI-MOMIJI_INUBASHIRI.goldMonologue": "[sine]Gold has no scent... Hard to track, easy to lose.[/sine]",
+  "MOMIJI-MOMIJI_INUBASHIRI.aromaPrinciple": "[sine][purple]Too many scents at once... I will follow just one...[/purple][/sine]",
+  "MOMIJI-MOMIJI_INUBASHIRI.banter.alive.endTurnPing": "Your move. I am watching.",
+  "MOMIJI-MOMIJI_INUBASHIRI.banter.dead.endTurnPing": "..."
+}
