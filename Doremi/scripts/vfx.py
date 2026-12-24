@@ -14,7 +14,7 @@ STRIPS = {
     "bubbles": cells(12, 3, 3), "orb": cells(14, 0, 2), "swirl": cells(16, 13, 13), "blade": cells(12, 0, 0),
     "dot": cells(10, 15, 15), "sphere": cells(0, 2, 3), "flash": cells(0, 4, 4),
     "pillow": cells(16, 12, 12), "balloon": cells(18, 8, 8), "balloons": cells(18, 6, 6), "sheep": cells(24, 4, 4),
-    "ram": cells(3, 5, 9), "ram_ride": cells(3, 0, 4), "moon_ride": cells(11, 1, 2), "beast": cells(23, 7, 11),
+    "ram": cells(3, 5, 9), "beast": cells(23, 7, 11),
 }
 TINTED = ("burst", "ground", "splat", "rings", "orb", "blade", "dot", "swirl")
 # Morceaux d'une case composite : (case, zone).

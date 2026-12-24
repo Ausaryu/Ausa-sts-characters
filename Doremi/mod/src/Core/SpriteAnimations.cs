@@ -6,7 +6,7 @@ using MegaCrit.Sts2.Core.Nodes.Rooms;
 namespace Doremi.Core;
 
 /// <summary>
-/// Animations de Doremy en combat, jouées par l'AnimatedSprite2D de doremy_visuals.tscn (images de scripts/sprites.py).
+/// Animations de Doremy en combat, jouées par le squelette de doremy_rig.tscn (scripts/model_rig.py).
 /// Les patchs ne concernent que Doremy : les autres personnages suivent le chemin normal.
 /// </summary>
 public static class SpriteAnimations
@@ -16,15 +16,18 @@ public static class SpriteAnimations
 
     private const string PoseMeta = "doremi_pose";
 
-    public static AnimatedSprite2D? SpriteOf(NCreature creature) =>
-        creature.Entity?.Player?.Character is DoremySweet ? creature.Visuals?.Body as AnimatedSprite2D : null;
+    /// <summary>Le corps affiché de Doremy ; null pour une autre créature.</summary>
+    public static Node2D? BodyOf(NCreature creature) =>
+        creature.Entity?.Player?.Character is DoremySweet ? creature.Visuals?.Body : null;
+
+    public static AnimationPlayer? PlayerOf(NCreature creature) => BodyOf(creature)?.GetNodeOrNull<AnimationPlayer>("AnimationPlayer");
 
     /// <summary>Choisit la pose des prochains gestes d'attaque de Doremy ; null pour une pose au hasard.</summary>
     public static void SetPose(Creature doremy, string? pose)
     {
-        if (NCombatRoom.Instance?.GetCreatureNode(doremy) is { } node && SpriteOf(node) is { } sprite)
+        if (NCombatRoom.Instance?.GetCreatureNode(doremy) is { } node && BodyOf(node) is { } body)
         {
-            sprite.SetMeta(PoseMeta, pose ?? "");
+            body.SetMeta(PoseMeta, pose ?? "");
         }
     }
 
@@ -37,39 +40,30 @@ public static class SpriteAnimations
         }
     }
 
-    /// <summary>Joue l'animation du déclencheur. Renvoie false si la créature n'est pas Doremy.</summary>
+    /// <summary>
+    /// Joue l'animation du déclencheur. Renvoie false si la créature n'est pas Doremy. Le retour au repos est réglé dans
+    /// la scène : seules la chute et la victoire n'y reviennent pas.
+    /// </summary>
     private static bool Play(NCreature creature, string trigger)
     {
-        if (SpriteOf(creature) is not { } sprite)
+        if (BodyOf(creature) is not { } body || PlayerOf(creature) is not { } player)
         {
             return false;
         }
         string animation = trigger switch
         {
             // Hasard purement visuel : ne touche pas aux générateurs de la partie.
-            "Attack" when sprite.GetMeta(PoseMeta, "").AsString() is { Length: > 0 } pose => pose,
+            "Attack" when body.GetMeta(PoseMeta, "").AsString() is { Length: > 0 } pose => pose,
             "Attack" => Attacks[GD.RandRange(0, Attacks.Length - 1)],
             "Cast" => Casts[GD.RandRange(0, Casts.Length - 1)],
-            _ => sprite.SpriteFrames.HasAnimation(trigger) ? trigger : "Idle",
+            _ => player.HasAnimation(trigger) ? trigger : "Idle",
         };
-        Callable backToIdle = Callable.From(() => BackToIdle(sprite));
-        if (!sprite.HasMeta("doremi_connected"))
+        if (player.CurrentAnimation == animation)
         {
-            sprite.SetMeta("doremi_connected", true);
-            sprite.Connect(AnimatedSprite2D.SignalName.AnimationFinished, backToIdle);
+            player.Stop(keepState: true);       // rejouer le même geste depuis le début
         }
-        sprite.Stop();
-        sprite.Play(animation);
+        player.Play(animation);
         return true;
-    }
-
-    private static void BackToIdle(AnimatedSprite2D sprite)
-    {
-        // La chute et la victoire restent sur leur dernière image.
-        if (sprite.Animation != "Dead" && sprite.Animation != "Victory")
-        {
-            sprite.Play("Idle");
-        }
     }
 
     [HarmonyPatch(typeof(NCreature), nameof(NCreature.SetAnimationTrigger))]

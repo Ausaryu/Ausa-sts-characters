@@ -20,9 +20,21 @@ plus le jeton Mouton, 9 reliques et 3 potions. Textes en français et en anglais
 
 ## Visuels
 
-Le personnage est animé à partir de la planche `mod/art/doremy_sheet.png` (Touhou Hyouibana, © Twilight Frontier / ZUN,
-extraite par Random Talking Bush pour The Spriters Resource). `python3 scripts/sprites.py` la découpe et génère les scènes
-de combat, du marchand et du feu de camp. L'écran de sélection utilise `mod/art/select_background.png` et
+Doremy est un squelette Godot (50 os, maillages déformés), comme Momiji. Le dessin vient de `mod/art/doremy_ming.png`
+(Ming-Image 0.2 Design, seed 59105, 768 × 1152, 12 étapes ; le PNG conserve le prompt et le graphe ComfyUI).
+
+1. `uv run --with numpy --with opencv-python-headless --with pillow scripts/model_layers.py` découpe le dessin en calques
+   `rig_*.png`, passe cheveux et yeux au bleu, peint les zones cachées, les expressions, le coussin et le croissant de lune.
+2. `uv run --with numpy --with pillow scripts/model_rig.py` écrit `doremy_rig.tscn` et les scènes de combat, du marchand et du
+   feu de camp : 28 animations en poses clés (`ANIMS`) ; bonnet, cape, queue, cheveux et jupe sont simulés (`CHAINS`).
+
+Relancer ensuite `bash scripts/build.sh`. Les contours et pivots correspondent à ce dessin précis.
+
+La planche `mod/art/doremy_sheet.png` (Touhou Hyouibana, © Twilight Frontier / ZUN, extraite par Random Talking Bush
+pour The Spriters Resource) fournit les effets de combat (`scripts/vfx.py`), dont le bélier et la chimère.
+`scripts/sprites.py` produit les images d'interface.
+
+L'écran de sélection utilise `mod/art/select_background.png` et
 `mod/art/select_button.png`, les mains du multijoueur `hand_*.png` et l'icône `character_icon.png`. Vérifier les droits avant toute publication du mod.
 
 Les 92 cartes sont illustrées par `python3 scripts/card_art.py` : 37 images fournies (`images/`, recadrées selon la table

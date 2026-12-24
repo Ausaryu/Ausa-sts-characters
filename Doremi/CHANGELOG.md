@@ -3,6 +3,14 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.2.0] — 2026-12-24
+### Changed
+- Doremy wears a long pink skirt with purple and white pompoms and a flowing cape in combat, at the merchant and at rest sites.
+- All her animations are new. She is now a fully rigged character: her nightcap, cape, tail, hair and skirt follow her
+  movements, her face changes expression, and she keeps the same size in every pose.
+- She floats and nods off between turns, starts fights asleep in a dream bubble, naps on a cushion, and falls to her knees when defeated.
+- Ram Charge and Ultramarine Lunatic: Doremy herself rides the ram and the crescent moon.
+
 ## [0.1.2] — 2026-12-24
 ### Changed
 - All of Doremy's sounds are new, mixed in stereo from real recordings: soft pillow hits, music box, harp, dream winds and a

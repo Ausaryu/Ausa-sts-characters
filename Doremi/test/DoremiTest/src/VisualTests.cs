@@ -79,15 +79,15 @@ public static class VisualTests
         }
     }
 
-    /// <summary>Les sprites de Doremy visibles sous ce nœud, avec leur animation.</summary>
-    private static List<AnimatedSprite2D> Sprites(Node root) =>
-        UiHelper.FindAll<AnimatedSprite2D>(root).Where(s => s.SpriteFrames?.ResourcePath.Contains("doremy") == true && s.IsVisibleInTree()).ToList();
+    /// <summary>Les squelettes de Doremy visibles sous ce nœud.</summary>
+    private static List<AnimationPlayer> Rigs(Node root) =>
+        UiHelper.FindAll<AnimationPlayer>(root).Where(p => p.GetParent() is Node2D body && body.SceneFilePath.EndsWith("doremy_rig.tscn") && body.IsVisibleInTree()).ToList();
 
-    private static void CheckSprite(string where, Node root, string animation)
+    private static void CheckRig(string where, Node root, string animation)
     {
-        List<AnimatedSprite2D> sprites = Sprites(root);
-        Report.Check($"{where}: Doremy shown, playing {animation}", sprites.Any(s => s.Animation == animation && s.IsPlaying()),
-            string.Join(", ", sprites.Select(s => $"{s.Animation} playing={s.IsPlaying()} at {s.GlobalPosition}")));
+        List<AnimationPlayer> rigs = Rigs(root);
+        Report.Check($"{where}: Doremy shown, playing {animation}", rigs.Any(r => r.CurrentAnimation == animation),
+            string.Join(", ", rigs.Select(r => $"{r.CurrentAnimation} at {r.GetParent<Node2D>().GlobalPosition}")));
     }
 
     private static async Task CharacterSelect()
@@ -103,7 +103,7 @@ public static class VisualTests
         button.Select();
         await Task.Delay(1500);
         List<TextureRect> art = UiHelper.FindAll<TextureRect>(screen).Where(r => r.IsVisibleInTree() && r.Texture?.ResourcePath.StartsWith("res://Doremi/") == true && r.Size.X > 1000).ToList();
-        Report.Check("character select: Doremy's background shown", art.Count > 0 || Sprites(screen).Count > 0, string.Join(", ", art.Select(r => $"{r.Texture.ResourcePath} {r.Size}")));
+        Report.Check("character select: Doremy's background shown", art.Count > 0, string.Join(", ", art.Select(r => $"{r.Texture.ResourcePath} {r.Size}")));
         await Bench.Shot("select");
     }
 
@@ -112,7 +112,7 @@ public static class VisualTests
         await Bench.Fight();
         await Task.Delay(1000);
         Node creature = Bench.Doremy.GetCreatureNode()!;
-        CheckSprite("combat", creature, "Idle");
+        CheckRig("combat", creature, "Idle");
         await Bench.Give<CountSheep>(DreamPile.Dream);
         await Bench.Power<NightTerrorPower>(Bench.Enemies[0], 6);
         await SleepCmd.DozeOff(Bench.Ctx, Bench.Enemies[0], Bench.Doremy, null);
@@ -122,10 +122,10 @@ public static class VisualTests
         {
             await CreatureCmd.TriggerAnim(Bench.Doremy, trigger, 0f);
             await Task.Delay(120);
-            Report.Check($"combat: trigger {trigger} changes the animation", Sprites(creature).Any(s => s.Animation != "Idle"), string.Join(",", Sprites(creature).Select(s => s.Animation)));
+            Report.Check($"combat: trigger {trigger} changes the animation", Rigs(creature).Any(r => r.CurrentAnimation != "Idle"), string.Join(",", Rigs(creature).Select(r => r.CurrentAnimation)));
             await Bench.Shot("combat_" + trigger.ToLowerInvariant());
             await Task.Delay(1800);
-            CheckSprite($"after {trigger}", creature, "Idle");
+            CheckRig($"after {trigger}", creature, "Idle");
         }
     }
 
@@ -207,17 +207,16 @@ public static class VisualTests
     {
         await RunManager.Instance.EnterRoomDebug(type, point, null, showTransition: false).WaitAsync(TimeSpan.FromSeconds(20));
         await Task.Delay(2500);
-        CheckSprite(shot, NRun.Instance!, animation);
+        CheckRig(shot, NRun.Instance!, animation);
         await Bench.Shot(shot);
     }
 
     private static async Task Death()
     {
         await Bench.Fight();
-        Node creature = Bench.Doremy.GetCreatureNode()!;
         await CreatureCmd.Kill(Bench.Doremy);
         await Task.Delay(700);
-        Report.Info("death animation: " + string.Join(",", UiHelper.FindAll<AnimatedSprite2D>(creature).Select(s => s.Animation)));
+        CheckRig("death", NGame.Instance!, "Dead");   // l'écran de fin déplace le personnage
         await Bench.Shot("death");
         await Task.Delay(2500);
         await Bench.Shot("game_over");

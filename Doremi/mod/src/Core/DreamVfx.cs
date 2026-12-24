@@ -22,12 +22,12 @@ public sealed class DreamVfx
     /// <summary>Voiles du décor.</summary>
     public static readonly Color Midnight = new(.04f, .05f, .2f, .75f), Dread = new(.2f, .01f, .06f, .75f);
 
-    private const string DozeName = "DoremiDoze";
+    private const string DozeName = "DoremiDoze", HomeMeta = "doremi_home";
 
     private readonly Control _front, _back;
     private readonly float _speed;
     private readonly Creature _caster;
-    private readonly AnimatedSprite2D? _body;
+    private readonly Node2D? _body;
 
     /// <summary>Centre et pieds de Doremy, puis des cibles.</summary>
     public Vector2 From { get; }
@@ -43,7 +43,7 @@ public sealed class DreamVfx
         _back = room.BackCombatVfxContainer;
         _speed = SaveManager.Instance.PrefsSave.FastMode == FastModeType.Fast ? 1.6f : 1f;
         _caster = caster.Entity;
-        _body = SpriteAnimations.SpriteOf(caster);
+        _body = SpriteAnimations.BodyOf(caster);
         From = caster.VfxSpawnPosition;
         Feet = caster.GetBottomOfHitbox();
         Targets = targets.Count > 0 ? targets : [From];
@@ -80,7 +80,7 @@ public sealed class DreamVfx
     /// <summary>Nombre d'images des bandes animées (scripts/vfx.py) ; une seule pour les autres.</summary>
     private static readonly Dictionary<string, int> Frames = new()
     {
-        ["burst"] = 7, ["ground"] = 3, ["splat"] = 3, ["rings"] = 2, ["orb"] = 3, ["sphere"] = 2, ["ram"] = 5, ["ram_ride"] = 5, ["moon_ride"] = 2, ["beast"] = 5,
+        ["burst"] = 7, ["ground"] = 3, ["splat"] = 3, ["rings"] = 2, ["orb"] = 3, ["sphere"] = 2, ["ram"] = 5, ["beast"] = 5,
     };
 
     private static Texture2D Tex(string name) => ResourceLoader.Load<Texture2D>($"res://Doremi/images/vfx/{name}.png");
@@ -401,22 +401,47 @@ public sealed class DreamVfx
     }
 
     /// <summary>
-    /// Doremy elle-même fonce : sur son bélier, sur sa lune ou changée en chimère. Son image habituelle est cachée
-    /// pendant la course, puis elle revient avec la pose <paramref name="back"/>.
+    /// Doremy elle-même fonce : assise sur son bélier (« ram ») ou sur son croissant de lune (« moon »), ou changée en
+    /// chimère (« beast »), qui prend alors sa place. Elle retombe ensuite chez elle avec la pose <paramref name="back"/>.
     /// </summary>
     public float Ride(string mount, string back, float size = 1.6f, float power = 1.5f, bool through = false, Color? tint = null)
     {
         float reach = through ? .55f : .3f;
         Vector2 middle = new(Targets.Average(t => t.X), Targets.Average(t => t.Y));
-        Sprite2D rider = Sprite(mount, From, size);
-        Loop(rider, 14f);
-        float low = Feet.Y - rider.Texture.GetHeight() * size * .5f;
-        Vector2 start = new(From.X, low), end = through ? new Vector2(Screen.X + 400f, low) : new Vector2(middle.X - 60f, Mathf.Min(low, middle.Y + 40f));
-        rider.GlobalPosition = start;
-        AnimatedSprite2D? body = _body;
+        Node2D? body = _body;
+        Vector2 home = body?.Position ?? Vector2.Zero;
         if (body != null)
         {
+            // Une course peut en interrompre une autre : garder la place d'origine.
+            home = body.GetMeta(HomeMeta, home).AsVector2();
+            body.SetMeta(HomeMeta, home);
+        }
+        Node2D rider;
+        float low = Feet.Y;
+        if (mount == "moon")                    // le croissant fait partie du squelette
+        {
+            rider = new Node2D();
+            _front.AddChild(rider);
+        }
+        else
+        {
+            Sprite2D sprite = Sprite(mount, From, size, back: mount == "ram");
+            Loop(sprite, 14f);
+            low -= sprite.Texture.GetHeight() * size * .5f;
+            rider = sprite;
+        }
+        Vector2 start = new(From.X, low), end = through ? new Vector2(Screen.X + 400f, low) : new Vector2(middle.X - 60f, Mathf.Min(low, middle.Y + 40f));
+        rider.GlobalPosition = start;
+        if (body != null && mount == "beast")
+        {
             body.Visible = false;
+        }
+        else if (body != null)
+        {
+            // Elle suit sa monture, à la même taille qu'au repos. Sur le bélier, l'assise (184 px au-dessus de son origine) se pose sur la laine.
+            Vector2 seat = mount == "ram" ? new Vector2(-25f, (Feet.Y - low) * -.62f + 184f) : Vector2.Zero;
+            rider.AddChild(new RemoteTransform2D { UpdateRotation = false, UpdateScale = false, Position = seat / rider.Scale, RemotePath = body.GetPath() });
+            SpriteAnimations.PlayNow(_caster, mount == "ram" ? "Ride" : "MoonRide");
         }
         Tween tween = Tween(rider);
         tween.TweenProperty(rider, "global_position", start + Vector2.Left * 45f, .1f).SetEase(Godot.Tween.EaseType.Out).SetTrans(Godot.Tween.TransitionType.Quad);
@@ -433,6 +458,8 @@ public sealed class DreamVfx
             if (body != null && GodotObject.IsInstanceValid(body) && body.IsInsideTree())
             {
                 body.Visible = true;
+                body.Position = home;
+                body.RemoveMeta(HomeMeta);
                 Once("ground", Feet, 1f, fps: 9f, back: true);
                 SpriteAnimations.PlayNow(_caster, back);
             }

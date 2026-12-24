@@ -8,7 +8,7 @@ using MegaCrit.Sts2.Core.Nodes.Vfx;
 namespace Doremi;
 
 /// <summary>
-/// Doremy Sweet. Tout ce qu'elle affiche ou fait entendre lui est propre : sprites (scripts/sprites.py), interface
+/// Doremy Sweet. Tout ce qu'elle affiche ou fait entendre lui est propre : squelette animé (scripts/model_rig.py), interface
 /// « ciel étoilé » (scripts/night.py) et sons (scripts/sounds.py), dans mod/Doremi.
 /// </summary>
 public sealed class DoremySweet : CustomCharacterModel

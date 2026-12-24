@@ -58,7 +58,9 @@ public static class EffectTests
         await Task.Delay(120);
         int before = Nodes(), most = 0;
         bool posed = false;
-        AnimatedSprite2D body = SpriteAnimations.SpriteOf(Bench.Doremy.GetCreatureNode()!)!;
+        Node2D body = SpriteAnimations.BodyOf(Bench.Doremy.GetCreatureNode()!)!;
+        AnimationPlayer rig = SpriteAnimations.PlayerOf(Bench.Doremy.GetCreatureNode()!)!;
+        Vector2 home = body.Position;
         Task play = card.TargetType == TargetType.AnyAlly ? CardTests.PlayOn(card, Bench.Doremy, true) : Bench.Play(card);
         List<Image> shots = [];
         double start = Report.Elapsed;
@@ -69,13 +71,13 @@ public static class EffectTests
                 shots.Add(image);
             }
             most = Math.Max(most, Nodes());
-            posed |= !body.Visible || body.Animation != "Idle";
+            posed |= !body.Visible || rig.CurrentAnimation != "Idle";
             await NGame.Instance!.AwaitProcessFrame();
         }
         await play;
-        await Bench.WaitUntil(() => Nodes() <= before && body.Visible && body.Animation == "Idle", 4, "effect cleaned up");
+        await Bench.WaitUntil(() => Nodes() <= before && body.Visible && rig.CurrentAnimation == "Idle", 4, "effect cleaned up");
         List<string> errors = Report.TakeErrors();
-        Report.Check($"effect {name}", most > before && posed && errors.Count == 0, $"nodes {before}>{most}>{Nodes()}, posed {posed} {string.Join(" || ", errors)}");
+        Report.Check($"effect {name}", most > before && posed && body.Position == home && errors.Count == 0, $"nodes {before}>{most}>{Nodes()}, posed {posed} {string.Join(" || ", errors)}");
         Save(shots, name);
     }
 
@@ -103,8 +105,8 @@ public static class EffectTests
         }
         await CombatManager.Instance.CheckWinCondition();
         await Task.Delay(300);
-        AnimatedSprite2D body = SpriteAnimations.SpriteOf(Bench.Doremy.GetCreatureNode()!)!;
-        Report.Check("victory pose", body.Animation == "Victory", body.Animation);
+        string pose = SpriteAnimations.PlayerOf(Bench.Doremy.GetCreatureNode()!)!.CurrentAnimation;
+        Report.Check("victory pose", pose == "Victory", pose);
         await Shots("event_victory", 250);
         List<string> errors = Report.TakeErrors();
         Report.Check("events: no error", errors.Count == 0, string.Join(" || ", errors));
