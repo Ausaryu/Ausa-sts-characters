@@ -4,6 +4,8 @@ Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versio
 player sees.
 
 ## [0.4.1] — 2026-12-27
+### Changed
+- Every card has new art, repainted in the style of Slay the Spire 2.
 ### Fixed
 - Multiplayer: winning a fight with a card that goes to the Dreamscape (Recurring Dream, Butterfly Needle, or any card under Dream World)
   could disconnect a player with a state divergence. The winning card now stays out of the Dreamscape for everyone.
