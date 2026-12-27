@@ -60,13 +60,15 @@ public static class ItemTests
             Bench.Selector.Next = (_, _, _) => [];
             Report.Equal("Crystal Lens: Scout 3 shows 5", 5, (await ScoutCmd.Scout(Bench.Ctx, Bench.Me, 3)).Count);
         });
-        await Relic<ShogiTreatise>(async () =>
+        CardModel deckRook = Bench.Run.CreateCard<Rook>(Bench.Me);
+        await CardPileCmd.Add(deckRook, PileType.Deck);
+        await Relic<ShogiTreatise>(() =>
         {
-            await Bench.Clear();
-            Pawn pawn = await Bench.Give<Pawn>(PileType.Hand);
-            PromotionCmd.ApplyDiscounts(Bench.Me);
-            Report.Equal("Shogi Treatise: Pawn needs 1 play", 1, pawn.DynamicVars["Promote"].IntValue);
+            Report.Check("Shogi Treatise: the Rook starts the combat promoted",
+                Bench.Me.PlayerCombatState!.AllCards.Any(c => c is DragonKing) && !Bench.Me.PlayerCombatState.AllCards.Any(c => c is Rook));
+            return Task.CompletedTask;
         });
+        await CardPileCmd.RemoveFromDeck(deckRook, showPreview: false);
         await Relic<LookoutsCloak>(async () =>
         {
             await Bench.Clear();

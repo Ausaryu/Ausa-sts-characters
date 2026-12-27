@@ -59,18 +59,18 @@ public sealed class ScentPower : MomijiPower
         target == Owner && dealer?.Player != null && cardSource?.Type == CardType.Attack && props.IsPoweredAttack();
 }
 
-/// <summary>Riposte : un coup ennemi entièrement bloqué est rendu. Disparaît au début du tour suivant.</summary>
+/// <summary>Riposte : un coup ennemi bloqué, même en partie, est rendu. Disparaît au début du tour suivant.</summary>
 public sealed class RipostePower : MomijiPower
 {
     protected override string VanillaIcon => "thorns_power";
 
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target != Owner || dealer == null || dealer.Side == Owner.Side || !props.IsPoweredAttack() || !result.WasFullyBlocked || result.BlockedDamage <= 0)
+        if (target != Owner || dealer == null || dealer.Side == Owner.Side || !props.IsPoweredAttack() || result.BlockedDamage <= 0)
         {
             return;
         }
-        List<Creature> targets = Owner.HasPower<RetaliationPower>() ? CombatState.HittableEnemies.ToList() : [dealer];
+        List<Creature> targets = [dealer];
         Creature defender = Owner;
         ICombatState combat = CombatState;
         Flash();

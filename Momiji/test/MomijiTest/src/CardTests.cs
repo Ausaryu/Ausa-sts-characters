@@ -112,8 +112,10 @@ public static class CardTests
         return card;
     }
 
+    // Une Pièce promue dès son premier coup quitte le combat : sa forme promue part dans la défausse à sa place.
     private static string ExpectedPile(CardModel card) =>
         card.Type == CardType.Power ? "none"
+        : card is PieceCard && ModelDb.GetById<CardModel>(card.Id).DynamicVars["Promote"].IntValue == 1 ? "none"
         : card.Keywords.Contains(CardKeyword.Exhaust) ? nameof(PileType.Exhaust)
         : nameof(PileType.Discard);
 

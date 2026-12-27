@@ -43,7 +43,7 @@ public sealed class MomijiDirector : CustomSingletonModel
     {
         if (cardPlay.Card is PieceCard piece)
         {
-            await PromotionCmd.AfterPlayed(choiceContext, piece);
+            await PromotionCmd.AfterPlayed(choiceContext, piece, cardPlay);
         }
     }
 

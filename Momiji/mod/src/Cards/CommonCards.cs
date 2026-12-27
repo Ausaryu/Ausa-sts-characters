@@ -56,7 +56,7 @@ public sealed class Pounce() : MomijiCard(1, CardType.Attack, CardRarity.Common,
 
 public sealed class ShieldBash() : MomijiCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy, Tip.Riposte)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(6), Riposte(4)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(7), Riposte(5)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
@@ -88,7 +88,7 @@ public sealed class DoubleCut() : MomijiCard(1, CardType.Attack, CardRarity.Comm
 
 public sealed class Pawn() : PieceCard(0, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(4), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(4), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<Tokin>();
 
@@ -105,7 +105,7 @@ public sealed class Pawn() : PieceCard(0, CardType.Attack, CardRarity.Common, Ta
 
 public sealed class Lance() : PieceCard(1, CardType.Attack, CardRarity.Common, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(9), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(9), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<WhiteHorse>();
 
@@ -240,7 +240,7 @@ public sealed class SoundTheHorn() : MomijiCard(1, CardType.Skill, CardRarity.Co
 
 public sealed class SilverGeneral() : PieceCard(1, CardType.Skill, CardRarity.Common, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(8), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(8), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<VerticalMover>();
 
@@ -257,7 +257,7 @@ public sealed class SilverGeneral() : PieceCard(1, CardType.Skill, CardRarity.Co
 
 public sealed class CopperGeneral() : PieceCard(1, CardType.Skill, CardRarity.Common, TargetType.Self, Tip.Scout)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(5), Scout(3), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(5), Scout(3), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<SideMover>();
 
@@ -292,26 +292,6 @@ public sealed class FallBack() : MomijiCard(1, CardType.Skill, CardRarity.Common
     {
         Up("Block", 2);
         Up("Bonus", 2);
-    }
-}
-
-public sealed class ReadTheBoard() : MomijiCard(0, CardType.Skill, CardRarity.Common, TargetType.Self, Tip.Advance)
-{
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Advance(1), new CardsVar(1)];
-
-    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
-    {
-        PieceCard? piece = (await CardSelectCmd.FromHand(choiceContext, Owner, new CardSelectorPrefs(SelectionScreenPrompt, 1), c => c is PieceCard, this)).FirstOrDefault() as PieceCard;
-        if (piece != null)
-        {
-            await PromotionCmd.Advance(choiceContext, piece, Value("Advance"));
-        }
-        await Draw(choiceContext);
-    }
-
-    protected override void OnUpgrade()
-    {
-        Up("Advance", 1);
     }
 }
 

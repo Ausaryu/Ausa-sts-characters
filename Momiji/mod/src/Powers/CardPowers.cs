@@ -207,22 +207,14 @@ public sealed class HonedBladePower : MomijiPower
         giver == Owner && power is RipostePower && amount > 0m ? Amount : 0m;
 }
 
-/// <summary>Grand maître : les Pièces demandent moins de coups.</summary>
-public sealed class GrandmasterPower : MomijiPower, IPromotionDiscount
+/// <summary>Grand maître : les Pièces, promues ou non, ont Rejouer N.</summary>
+public sealed class GrandmasterPower : MomijiPower
 {
     protected override string VanillaIcon => "free_power_power";
     protected override Tip Tips => Tip.Promote;
 
-    public int PromotionDiscount(Player player) => player == Owner.Player ? Amount : 0;
-
-    public override Task AfterPowerAmountChanged(PlayerChoiceContext choiceContext, PowerModel power, decimal amount, Creature? applier, CardModel? cardSource)
-    {
-        if (power == this && Owner.Player != null)
-        {
-            PromotionCmd.ApplyDiscounts(Owner.Player);
-        }
-        return Task.CompletedTask;
-    }
+    public override int ModifyCardPlayCount(CardModel card, Creature? target, int playCount) =>
+        card.Owner == Owner.Player && card is PieceCard or PromotedCard ? playCount + Amount : playCount;
 }
 
 /// <summary>Odeur du sang : +N à chaque application de Flair.</summary>
@@ -307,12 +299,23 @@ public sealed class EchoingStepPower : MomijiPower
     }
 }
 
-/// <summary>Représailles : la Riposte frappe tous les ennemis. Lu par <see cref="RipostePower"/>.</summary>
+/// <summary>Représailles : à la fin de ton tour, inflige ta Riposte à tous les ennemis.</summary>
 public sealed class RetaliationPower : MomijiPower
 {
-    public override PowerStackType StackType => PowerStackType.Single;
     protected override string VanillaIcon => "countdown_power";
     protected override Tip Tips => Tip.Riposte;
+
+    public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        int riposte = Owner.GetPowerAmount<RipostePower>();
+        if (participants.Contains(Owner) && riposte > 0 && CombatState.HittableEnemies.Any())
+        {
+            Flash();
+            List<Creature> targets = CombatState.HittableEnemies.ToList();
+            MapleVfx.Start(Owner, targets, fx => fx.Riposte());
+            await CreatureCmd.Damage(choiceContext, targets, riposte * Amount, ValueProp.Unpowered, Owner);
+        }
+    }
 }
 
 /// <summary>Feuilles mortes : chaque carte défaussée en Guettant blesse un ennemi aléatoire.</summary>
@@ -363,6 +366,33 @@ public sealed class MountainPassPower : MomijiPower
             Flash();
             await PowerCmd.Apply<RipostePower>(choiceContext, Owner, Amount, Owner, null);
             await PowerCmd.Apply<ScentPower>(choiceContext, CombatState.HittableEnemies.ToList(), Amount, Owner, null);
+        }
+    }
+}
+
+/// <summary>Lire le plateau : les N prochaines Attaques ou Compétences jouées ce tour sont jouées une fois de plus.</summary>
+public sealed class ReadTheBoardPower : MomijiPower
+{
+    protected override string VanillaIcon => "duplication_power";
+
+    private bool Doubles(CardModel card) => card.Owner.Creature == Owner && card.Type is CardType.Attack or CardType.Skill;
+
+    public override int ModifyCardPlayCount(CardModel card, Creature? target, int playCount) =>
+        Doubles(card) ? playCount + 1 : playCount;
+
+    public override async Task AfterModifyingCardPlayCount(CardModel card)
+    {
+        if (Doubles(card))
+        {
+            await PowerCmd.Decrement(this);
+        }
+    }
+
+    public override async Task AfterSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (participants.Contains(Owner))
+        {
+            await PowerCmd.Remove(this);
         }
     }
 }

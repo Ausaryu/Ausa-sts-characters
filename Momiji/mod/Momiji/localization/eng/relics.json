@@ -21,7 +21,7 @@
   "MOMIJI-CRYSTAL_LENS.description": "Whenever you [gold]Scout[/gold], look at [blue]{Cards}[/blue] more cards.",
   "MOMIJI-CRYSTAL_LENS.flavor": "It makes far things near, and near things annoying.",
   "MOMIJI-SHOGI_TREATISE.title": "Shogi Treatise",
-  "MOMIJI-SHOGI_TREATISE.description": "Your Pieces need 1 fewer play to be [gold]Promoted[/gold] (minimum 1).",
+  "MOMIJI-SHOGI_TREATISE.description": "At the start of each combat, [gold]Promote[/gold] a random Piece in your [gold]Draw Pile[/gold].",
   "MOMIJI-SHOGI_TREATISE.flavor": "Volume one of forty.",
   "MOMIJI-LOOKOUTS_CLOAK.title": "Lookout's Cloak",
   "MOMIJI-LOOKOUTS_CLOAK.description": "The first time you draw a [gold]Spotted[/gold] card each turn, gain [blue]{Block}[/blue] [gold]Block[/gold].",

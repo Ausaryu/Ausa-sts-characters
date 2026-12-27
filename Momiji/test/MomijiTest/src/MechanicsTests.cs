@@ -18,12 +18,12 @@ public static class MechanicsTests
         await Test("scent adds to the first hit only, then drops by 1", Case4);
         await Test("scent on every enemy, reaping arc keeps it", Case5);
         await Test("white wolf form keeps scent", Case6);
-        await Test("riposte strikes back only when fully blocked", Case7);
+        await Test("riposte strikes back when the hit is blocked, even in part", Case7);
         await Test("riposte lasts one enemy turn", Case8);
         await Test("retaliation, maple aegis, marked territory", Case9);
-        await Test("pawn promotes on the second play", Case10);
+        await Test("pawn promotes on the first play, replay counts", Case10);
         await Test("every piece promotes in hand", Case11);
-        await Test("grandmaster discount", Case12);
+        await Test("grandmaster replays pieces", Case12);
         await Test("checkmate counts promoted pieces", Case13);
         await Test("vigilance scouts before the draw", Case14);
         await Test("farseeing eyes, hunting instinct, echoing step", Case15);
@@ -149,11 +149,13 @@ public static class MechanicsTests
         await Attack(Foe, 6);
         Report.Equal("fully blocked", 4, Bench.Lost(Foe));
         await Attack(Foe, 6);
-        Report.Equal("partly blocked", 4, Bench.Lost(Foe));
+        Report.Equal("partly blocked strikes back too", 8, Bench.Lost(Foe));
+        await Attack(Foe, 6);
+        Report.Equal("no Block, no Riposte", 8, Bench.Lost(Foe));
         await Bench.Power<ScentPower>(Foe, 5);
         await CreatureCmd.GainBlock(Bench.Hero, 10m, ValueProp.Unpowered, null);
         await Attack(Foe, 6);
-        Report.Equal("Riposte does not use Scent", 8, Bench.Lost(Foe));
+        Report.Equal("Riposte does not use Scent", 12, Bench.Lost(Foe));
         Report.Equal("Scent untouched", 5, Bench.Amount<ScentPower>(Foe));
     }
 
@@ -180,20 +182,41 @@ public static class MechanicsTests
         Report.Equal("Honed Blade adds 2", 6, Bench.Amount<RipostePower>(Bench.Hero));
         await CreatureCmd.GainBlock(Bench.Hero, 20m, ValueProp.Unpowered, null);
         await Attack(Foe, 5);
-        Report.Check("all enemies hit", Bench.Lost(Foe) == 6 && Bench.Lost(Other) == 6);
+        Report.Check("only the attacker is hit back", Bench.Lost(Foe) == 6 && Bench.Lost(Other) == 0, $"{Bench.Lost(Foe)} and {Bench.Lost(Other)}");
         Report.Equal("Block 20 - 5 + 3", 18, Bench.Hero.Block);
         Report.Equal("attacker marked", 2, Bench.Amount<ScentPower>(Foe));
+        await Bench.Hero.GetPower<RetaliationPower>()!.BeforeSideTurnEnd(Bench.Ctx, CombatSide.Player, [Bench.Hero]);
+        Report.Check("Retaliation: Riposte to every enemy at the end of the turn", Bench.Lost(Foe) == 12 && Bench.Lost(Other) == 6,
+            $"{Bench.Lost(Foe)} and {Bench.Lost(Other)}");
     }
 
     private static async Task Case10()
     {
         Pawn pawn = await Bench.Give<Pawn>(PileType.Hand, upgraded: true);
         await Bench.Play(pawn);
-        Report.Equal("1 play left", 1, pawn.DynamicVars["Promote"].IntValue);
-        await CardPileCmd.Add(pawn, PileType.Hand);
-        await Bench.Play(pawn);
         CardModel? tokin = PileType.Discard.GetPile(Bench.Me).Cards.SingleOrDefault();
         Report.Check("Tokin+ in the discard pile", tokin is Tokin { IsUpgraded: true }, tokin?.Id.Entry ?? "nothing");
+
+        await Bench.Clear();
+        Lance lance = await Bench.Give<Lance>(PileType.Hand);
+        Lance second = await Bench.Give<Lance>(PileType.Hand);
+        await Bench.Play(await Bench.Give<ReadTheBoard>(PileType.Hand));
+        Report.Equal("Read the Board: power applied", 1, Bench.Amount<ReadTheBoardPower>(Bench.Hero));
+        await Bench.Play(await Bench.Give<BloodScent>(PileType.Hand));
+        Report.Equal("Read the Board: a Power is played once", 1, Bench.Amount<BloodScentPower>(Bench.Hero));
+        Report.Equal("Read the Board: kept for the next Attack or Skill", 1, Bench.Amount<ReadTheBoardPower>(Bench.Hero));
+        await Bench.Play(lance);
+        Report.Equal("Read the Board: next card played twice", 18, Bench.Lost(Foe));
+        Report.Check("Lance promoted after its last play", PileType.Discard.GetPile(Bench.Me).Cards.Any(c => c is WhiteHorse));
+        Report.Equal("Read the Board: used up by one card", 0, Bench.Amount<ReadTheBoardPower>(Bench.Hero));
+        await Bench.Play(second);
+        Report.Equal("Read the Board: the card after is played once", 27, Bench.Lost(Foe));
+
+        await Bench.Clear();
+        Rook rook = await Bench.Give<Rook>(PileType.Hand);
+        await Bench.Play(await Bench.Give<ReadTheBoard>(PileType.Hand));
+        await Bench.Play(rook);
+        Report.Check("Rook needs 2 plays: Read the Board is enough", PileType.Discard.GetPile(Bench.Me).Cards.Any(c => c is DragonKing));
     }
 
     private static async Task Case11()
@@ -212,13 +235,13 @@ public static class MechanicsTests
 
     private static async Task Case12()
     {
-        Rook rook = await Bench.Give<Rook>(PileType.Draw);
-        Phoenix phoenix = await Bench.Give<Phoenix>(PileType.Hand);
         await Bench.Power<GrandmasterPower>(Bench.Hero, 1);
-        Report.Equal("Rook 1", 1, rook.DynamicVars["Promote"].IntValue);
-        Report.Equal("Phoenix 2", 2, phoenix.DynamicVars["Promote"].IntValue);
-        PromotionCmd.ApplyDiscounts(Bench.Me);
-        Report.Equal("applied once", 2, phoenix.DynamicVars["Promote"].IntValue);
+        await Bench.Play(await Bench.Give<Lance>(PileType.Hand));
+        Report.Equal("Grandmaster: Lance played twice", 18, Bench.Lost(Foe));
+        await Bench.Play(await Bench.Give<Tokin>(PileType.Hand));
+        Report.Equal("Grandmaster: promoted Tokin played twice", 34, Bench.Lost(Foe));
+        await Bench.Play(await Bench.Give<StrikeMomiji>(PileType.Hand));
+        Report.Equal("Grandmaster: other cards once", 40, Bench.Lost(Foe));
     }
 
     private static async Task Case13()

@@ -147,13 +147,26 @@ public sealed class CrystalLens : MomijiRelic, IScoutBonus
     public int ExtraScout(Player player) => player == Owner ? DynamicVars.Cards.IntValue : 0;
 }
 
-/// <summary>Traité de grand shogi : les Pièces demandent un coup de moins.</summary>
-public sealed class ShogiTreatise : MomijiRelic, IPromotionDiscount
+/// <summary>Traité de grand shogi : au début du combat, une Pièce de la pioche est promue.</summary>
+public sealed class ShogiTreatise : MomijiRelic
 {
     public override RelicRarity Rarity => RelicRarity.Rare;
     protected override string VanillaIcon => "bowler_hat";
     protected override Tip Tips => Tip.Promote;
-    public int PromotionDiscount(Player player) => player == Owner ? 1 : 0;
+
+    public override async Task BeforeHandDraw(Player player, PlayerChoiceContext choiceContext, ICombatState combatState)
+    {
+        if (!IsTurn(player, 1))
+        {
+            return;
+        }
+        List<PieceCard> pieces = PileType.Draw.GetPile(Owner).Cards.OfType<PieceCard>().ToList();
+        if (pieces.Count > 0)
+        {
+            Flash();
+            await PromotionCmd.Promote(choiceContext, Owner.RunState.Rng.CombatTargets.NextItem(pieces)!);
+        }
+    }
 }
 
 /// <summary>Cape du guetteur : la première carte Repérée piochée à chaque tour donne de l'Armure.</summary>

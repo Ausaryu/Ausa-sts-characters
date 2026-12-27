@@ -42,8 +42,8 @@
   "MOMIJI-HONED_BLADE_POWER.description": "Whenever you give [gold]Riposte[/gold], give [blue]2[/blue] more.",
   "MOMIJI-HONED_BLADE_POWER.smartDescription": "Whenever you give [gold]Riposte[/gold], give [blue]{Amount}[/blue] more.",
   "MOMIJI-GRANDMASTER_POWER.title": "Grandmaster",
-  "MOMIJI-GRANDMASTER_POWER.description": "Your Pieces need [blue]1[/blue] fewer play to be [gold]Promoted[/gold] (minimum 1).",
-  "MOMIJI-GRANDMASTER_POWER.smartDescription": "Your Pieces need [blue]{Amount}[/blue] fewer {Amount:plural:play|plays} to be [gold]Promoted[/gold] (minimum 1).",
+  "MOMIJI-GRANDMASTER_POWER.description": "Your Pieces, [gold]Promoted[/gold] or not, have [gold]Replay[/gold] [blue]1[/blue].",
+  "MOMIJI-GRANDMASTER_POWER.smartDescription": "Your Pieces, [gold]Promoted[/gold] or not, have [gold]Replay[/gold] [blue]{Amount}[/blue].",
   "MOMIJI-BLOOD_SCENT_POWER.title": "Smell of Blood",
   "MOMIJI-BLOOD_SCENT_POWER.description": "Whenever you apply [gold]Scent[/gold], apply [blue]1[/blue] more.",
   "MOMIJI-BLOOD_SCENT_POWER.smartDescription": "Whenever you apply [gold]Scent[/gold], apply [blue]{Amount}[/blue] more.",
@@ -57,8 +57,8 @@
   "MOMIJI-ECHOING_STEP_POWER.description": "The first [gold]Spotted[/gold] card you play each turn is played an extra time.",
   "MOMIJI-ECHOING_STEP_POWER.smartDescription": "The first [gold]Spotted[/gold] card you play each turn is played an extra time.",
   "MOMIJI-RETALIATION_POWER.title": "Retaliation",
-  "MOMIJI-RETALIATION_POWER.description": "Your [gold]Riposte[/gold] strikes ALL enemies.",
-  "MOMIJI-RETALIATION_POWER.smartDescription": "Your [gold]Riposte[/gold] strikes ALL enemies.",
+  "MOMIJI-RETALIATION_POWER.description": "At the end of your turn, deal damage equal to your [gold]Riposte[/gold] to ALL enemies.",
+  "MOMIJI-RETALIATION_POWER.smartDescription": "At the end of your turn, deal damage equal to your [gold]Riposte[/gold] to ALL enemies, [blue]{Amount}[/blue] {Amount:plural:time|times}.",
   "MOMIJI-FALLING_LEAVES_POWER.title": "Falling Leaves",
   "MOMIJI-FALLING_LEAVES_POWER.description": "Whenever you discard a card while [gold]Scouting[/gold], deal [blue]4[/blue] damage to a random enemy.",
   "MOMIJI-FALLING_LEAVES_POWER.smartDescription": "Whenever you discard a card while [gold]Scouting[/gold], deal [blue]{Amount}[/blue] damage to a random enemy.",
@@ -69,6 +69,9 @@
   "MOMIJI-SCENT_POWER.description": "The first hit of each Attack card deals that much additional damage to this enemy, then [gold]Scent[/gold] decreases by 1.",
   "MOMIJI-SCENT_POWER.smartDescription": "The first hit of each Attack card deals [blue]{Amount}[/blue] more damage to this enemy, then [gold]Scent[/gold] decreases by 1.",
   "MOMIJI-RIPOSTE_POWER.title": "Riposte",
-  "MOMIJI-RIPOSTE_POWER.description": "Whenever an enemy attack hit is fully [gold]Blocked[/gold], deal that much damage back. Lasts until the start of your next turn.",
-  "MOMIJI-RIPOSTE_POWER.smartDescription": "Whenever an enemy attack hit is fully [gold]Blocked[/gold], deal [blue]{Amount}[/blue] damage back. Lasts until the start of your next turn."
+  "MOMIJI-RIPOSTE_POWER.description": "Whenever an enemy attack hit is [gold]Blocked[/gold], even in part, deal that much damage back. Lasts until the start of your next turn.",
+  "MOMIJI-RIPOSTE_POWER.smartDescription": "Whenever an enemy attack hit is [gold]Blocked[/gold], even in part, deal [blue]{Amount}[/blue] damage back. Lasts until the start of your next turn.",
+  "MOMIJI-READ_THE_BOARD_POWER.title": "Read the Board",
+  "MOMIJI-READ_THE_BOARD_POWER.description": "The next Attack or Skill you play this turn is played twice.",
+  "MOMIJI-READ_THE_BOARD_POWER.smartDescription": "The next {Amount:plural:Attack or Skill|{Amount} Attacks or Skills} you play this turn {Amount:plural:is|are} played twice."
 }

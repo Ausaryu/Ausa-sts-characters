@@ -2,7 +2,7 @@
   "MOMIJI-SCOUT.title": "Guetter",
   "MOMIJI-SCOUT.description": "Regardez ce nombre de cartes du dessus de votre *Pioche*. *Défaussez* celles que vous voulez. Les autres deviennent *Repérées*.",
   "MOMIJI-PROMOTE.title": "Promotion",
-  "MOMIJI-PROMOTE.description": "Jouée assez de fois, une Pièce se transforme en une forme plus forte jusqu'à la fin du combat.",
+  "MOMIJI-PROMOTE.description": "Jouée assez de fois, une Pièce se transforme en une forme plus forte jusqu'à la fin du combat. La plupart des Pièces sont [gold]Promues[/gold] dès leur premier coup ; l'[gold]Écho[/gold] compte comme un coup.",
   "MOMIJI-ADVANCE.title": "Avancer",
   "MOMIJI-ADVANCE.description": "Réduit le nombre de coups qui restent à une Pièce avant sa *Promotion*."
 }

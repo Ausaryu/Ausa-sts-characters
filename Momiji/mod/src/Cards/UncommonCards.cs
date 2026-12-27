@@ -367,6 +367,8 @@ public sealed class Sacrifice() : MomijiCard(0, CardType.Skill, CardRarity.Uncom
 /// <summary>Remet en jeu une Pièce de la défausse.</summary>
 public sealed class PieceDrop() : MomijiCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, Tip.Promote)
 {
+    public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
+
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         CardModel? card = (await CardSelectCmd.FromCombatPile(choiceContext, PileType.Discard.GetPile(Owner), Owner,
@@ -404,7 +406,7 @@ public sealed class OpeningMoves() : MomijiCard(1, CardType.Skill, CardRarity.Un
     }
 }
 
-public sealed class PromotionZone() : MomijiCard(2, CardType.Skill, CardRarity.Uncommon, TargetType.Self, Tip.Promote)
+public sealed class PromotionZone() : MomijiCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self, Tip.Promote)
 {
     public override IEnumerable<CardKeyword> CanonicalKeywords => [CardKeyword.Exhaust];
 
@@ -412,7 +414,12 @@ public sealed class PromotionZone() : MomijiCard(2, CardType.Skill, CardRarity.U
     {
         if ((await CardSelectCmd.FromHand(choiceContext, Owner, new CardSelectorPrefs(SelectionScreenPrompt, 1), c => c is PieceCard, this)).FirstOrDefault() is PieceCard piece)
         {
-            await PromotionCmd.Promote(choiceContext, piece);
+            CardModel? form = await PromotionCmd.Promote(choiceContext, piece);
+            if (form?.Pile?.Type == PileType.Hand)
+            {
+                form.EnergyCost.SetThisTurnOrUntilPlayed(0, reduceOnly: true);
+                form.InvokeEnergyCostChanged();
+            }
         }
     }
 
@@ -534,7 +541,7 @@ public sealed class GuardStance() : MomijiPowerCard<GuardStancePower>(1, CardRar
 
 public sealed class SharpEyes() : MomijiPowerCard<SharpEyesPower>(1, CardRarity.Uncommon, 2m, upgrade: 1m, tips: Tip.Spotted);
 
-public sealed class HuntingInstinct() : MomijiPowerCard<HuntingInstinctPower>(1, CardRarity.Uncommon, 3m, upgrade: 2m, tips: Tip.Spotted);
+public sealed class HuntingInstinct() : MomijiPowerCard<HuntingInstinctPower>(1, CardRarity.Uncommon, 4m, upgrade: 2m, tips: Tip.Spotted);
 
 public sealed class PackLeader() : MomijiPowerCard<PackLeaderPower>(1, CardRarity.Uncommon, 2m, upgrade: 1m, tips: Tip.Scent);
 
@@ -547,4 +554,22 @@ public sealed class MarkedTerritory() : MomijiPowerCard<MarkedTerritoryPower>(1,
 public sealed class ChangingGuard() : MomijiPowerCard<ChangingGuardPower>(1, CardRarity.Uncommon, 3m, upgrade: 1m, tips: Tip.Riposte)
 {
     public override CardMultiplayerConstraint MultiplayerConstraint => CardMultiplayerConstraint.MultiplayerOnly;
+}
+
+/// <summary>Lire le plateau : la prochaine Attaque ou Compétence jouée ce tour est jouée deux fois. Améliorée : Conservée.</summary>
+public sealed class ReadTheBoard() : MomijiCard(1, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Replay", 1m)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => base.ExtraHoverTips.Append(HoverTipFactory.Static(StaticHoverTip.ReplayStatic));
+
+    protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
+    {
+        await PowerCmd.Apply<ReadTheBoardPower>(choiceContext, Owner.Creature, Value("Replay"), Owner.Creature, this);
+    }
+
+    protected override void OnUpgrade()
+    {
+        AddKeyword(CardKeyword.Retain);
+    }
 }

@@ -55,7 +55,7 @@ public sealed class MountainPatrol() : MomijiCard(1, CardType.Skill, CardRarity.
 /// <summary>Départ : introduit le Flair.</summary>
 public sealed class FirstBlood() : MomijiCard(1, CardType.Attack, CardRarity.Basic, TargetType.AnyEnemy, Tip.Scent), ITranscendenceCard
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(6), Scent(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(7), Scent(3)];
 
     public CardModel GetTranscendenceTransformedCard() => ModelDb.Card<RavineHunt>();
 

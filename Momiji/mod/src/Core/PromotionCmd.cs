@@ -6,9 +6,9 @@ namespace Momiji.Core;
 public static class PromotionCmd
 {
     /// <summary>Appelé après chaque coup joué avec la Pièce ; le jeu la transforme lui-même une fois le coup terminé.</summary>
-    public static async Task AfterPlayed(PlayerChoiceContext ctx, PieceCard piece)
+    public static async Task AfterPlayed(PlayerChoiceContext ctx, PieceCard piece, CardPlay play)
     {
-        if (piece.TransformIntoAfterPlay != null || !piece.CountDown(1))
+        if (piece.TransformIntoAfterPlay != null || !piece.CountDown(1) || play.PlayIndex < play.PlayCount - 1)
         {
             return;
         }
@@ -26,16 +26,19 @@ public static class PromotionCmd
         }
     }
 
-    public static async Task Promote(PlayerChoiceContext ctx, PieceCard piece)
+    /// <summary>Promeut la Pièce sur place. Renvoie la forme promue.</summary>
+    public static async Task<CardModel?> Promote(PlayerChoiceContext ctx, PieceCard piece)
     {
         if (CombatManager.Instance.IsOverOrEnding || piece.Pile == null)
         {
-            return;
+            return null;
         }
         Player owner = piece.Owner;
-        await CardCmd.Transform(piece, CreateForm(piece));
+        CardModel form = CreateForm(piece);
+        await CardCmd.Transform(piece, form);
         MapleVfx.Start(owner.Creature, [], fx => fx.Promote());
         await MomijiEvents.Raise(owner.Creature.CombatState, l => l.AfterPromoted(ctx, owner));
+        return form;
     }
 
     public static List<PieceCard> PiecesInHand(Player player) => PileType.Hand.GetPile(player).Cards.OfType<PieceCard>().ToList();

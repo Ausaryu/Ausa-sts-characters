@@ -42,8 +42,8 @@
   "MOMIJI-HONED_BLADE_POWER.description": "Lorsque vous donnez de la [gold]Riposte[/gold], donnez-en [blue]2[/blue] de plus.",
   "MOMIJI-HONED_BLADE_POWER.smartDescription": "Lorsque vous donnez de la [gold]Riposte[/gold], donnez-en [blue]{Amount}[/blue] de plus.",
   "MOMIJI-GRANDMASTER_POWER.title": "Grand maître",
-  "MOMIJI-GRANDMASTER_POWER.description": "Vos Pièces demandent [blue]1[/blue] coup de moins pour être [gold]Promues[/gold] (minimum 1).",
-  "MOMIJI-GRANDMASTER_POWER.smartDescription": "Vos Pièces demandent [blue]{Amount}[/blue] {Amount:plural:coup|coups} de moins pour être [gold]Promues[/gold] (minimum 1).",
+  "MOMIJI-GRANDMASTER_POWER.description": "Vos Pièces, [gold]Promues[/gold] ou non, ont [gold]Écho[/gold] [blue]1[/blue].",
+  "MOMIJI-GRANDMASTER_POWER.smartDescription": "Vos Pièces, [gold]Promues[/gold] ou non, ont [gold]Écho[/gold] [blue]{Amount}[/blue].",
   "MOMIJI-BLOOD_SCENT_POWER.title": "Odeur du sang",
   "MOMIJI-BLOOD_SCENT_POWER.description": "Lorsque vous appliquez du [gold]Flair[/gold], appliquez-en [blue]1[/blue] de plus.",
   "MOMIJI-BLOOD_SCENT_POWER.smartDescription": "Lorsque vous appliquez du [gold]Flair[/gold], appliquez-en [blue]{Amount}[/blue] de plus.",
@@ -57,8 +57,8 @@
   "MOMIJI-ECHOING_STEP_POWER.description": "La première carte [gold]Repérée[/gold] que vous jouez chaque tour est jouée une fois de plus.",
   "MOMIJI-ECHOING_STEP_POWER.smartDescription": "La première carte [gold]Repérée[/gold] que vous jouez chaque tour est jouée une fois de plus.",
   "MOMIJI-RETALIATION_POWER.title": "Représailles",
-  "MOMIJI-RETALIATION_POWER.description": "Votre [gold]Riposte[/gold] frappe TOUS les ennemis.",
-  "MOMIJI-RETALIATION_POWER.smartDescription": "Votre [gold]Riposte[/gold] frappe TOUS les ennemis.",
+  "MOMIJI-RETALIATION_POWER.description": "À la fin de votre tour, infligez autant de dégâts que votre [gold]Riposte[/gold] à TOUS les ennemis.",
+  "MOMIJI-RETALIATION_POWER.smartDescription": "À la fin de votre tour, infligez autant de dégâts que votre [gold]Riposte[/gold] à TOUS les ennemis, [blue]{Amount}[/blue] {Amount:plural:fois|fois}.",
   "MOMIJI-FALLING_LEAVES_POWER.title": "Feuilles mortes",
   "MOMIJI-FALLING_LEAVES_POWER.description": "Lorsque vous défaussez une carte en [gold]Guettant[/gold], infligez [blue]4[/blue] dégâts à un ennemi aléatoire.",
   "MOMIJI-FALLING_LEAVES_POWER.smartDescription": "Lorsque vous défaussez une carte en [gold]Guettant[/gold], infligez [blue]{Amount}[/blue] dégâts à un ennemi aléatoire.",
@@ -69,6 +69,9 @@
   "MOMIJI-SCENT_POWER.description": "Le premier coup de chaque carte Attaque inflige autant de dégâts en plus à cet ennemi, puis le [gold]Flair[/gold] diminue de 1.",
   "MOMIJI-SCENT_POWER.smartDescription": "Le premier coup de chaque carte Attaque inflige [blue]{Amount}[/blue] dégâts de plus à cet ennemi, puis le [gold]Flair[/gold] diminue de 1.",
   "MOMIJI-RIPOSTE_POWER.title": "Riposte",
-  "MOMIJI-RIPOSTE_POWER.description": "Lorsqu'un coup d'une attaque ennemie est entièrement bloqué par l'[gold]Armure[/gold], renvoyez autant de dégâts. Dure jusqu'au début de votre prochain tour.",
-  "MOMIJI-RIPOSTE_POWER.smartDescription": "Lorsqu'un coup d'une attaque ennemie est entièrement bloqué par l'[gold]Armure[/gold], renvoyez [blue]{Amount}[/blue] dégâts. Dure jusqu'au début de votre prochain tour."
+  "MOMIJI-RIPOSTE_POWER.description": "Lorsqu'un coup d'une attaque ennemie est bloqué par l'[gold]Armure[/gold], même en partie, renvoyez autant de dégâts. Dure jusqu'au début de votre prochain tour.",
+  "MOMIJI-RIPOSTE_POWER.smartDescription": "Lorsqu'un coup d'une attaque ennemie est bloqué par l'[gold]Armure[/gold], même en partie, renvoyez [blue]{Amount}[/blue] dégâts. Dure jusqu'au début de votre prochain tour.",
+  "MOMIJI-READ_THE_BOARD_POWER.title": "Lire le plateau",
+  "MOMIJI-READ_THE_BOARD_POWER.description": "La prochaine Attaque ou Compétence que vous jouez ce tour est jouée deux fois.",
+  "MOMIJI-READ_THE_BOARD_POWER.smartDescription": "{Amount:plural:La prochaine Attaque ou Compétence que vous jouez|Les {Amount} prochaines Attaques ou Compétences que vous jouez} ce tour {Amount:plural:est jouée|sont jouées} deux fois."
 }

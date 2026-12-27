@@ -36,7 +36,8 @@
     "relics/yummy_cookie": "a golden baked cookie shaped like a maple leaf with a bite taken out",
     "potions/hunters_musk": "a round glass potion bottle with swirling red liquid and a leather strap",
     "potions/clearsight_drops": "a slim glass dropper bottle with glowing pale blue liquid",
-    "potions/promotion_sake": "a white ceramic sake bottle with a red ribbon and a golden glow"
+    "potions/promotion_sake": "a white ceramic sake bottle with a red ribbon and a golden glow",
+    "powers/read_the_board_power": "a blank wooden pentagonal shogi piece with a glowing translucent red ghostly copy of itself just behind it"
   },
   "_negative": "person, human, face, text, letters, kanji, writing, watermark, multiple icons, scenery, landscape, shadow on background, gradient background"
 }

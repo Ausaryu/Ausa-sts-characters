@@ -21,7 +21,7 @@
   "MOMIJI-CRYSTAL_LENS.description": "Lorsque vous [gold]Guettez[/gold], regardez [blue]{Cards}[/blue] cartes de plus.",
   "MOMIJI-CRYSTAL_LENS.flavor": "Elle rapproche le lointain et agace le proche.",
   "MOMIJI-SHOGI_TREATISE.title": "Traité de shogi",
-  "MOMIJI-SHOGI_TREATISE.description": "Vos Pièces demandent 1 coup de moins pour être [gold]Promues[/gold] (minimum 1).",
+  "MOMIJI-SHOGI_TREATISE.description": "Au début de chaque combat, [gold]Promouvez[/gold] une Pièce aléatoire de votre [gold]Pioche[/gold].",
   "MOMIJI-SHOGI_TREATISE.flavor": "Tome un sur quarante.",
   "MOMIJI-LOOKOUTS_CLOAK.title": "Cape de guetteur",
   "MOMIJI-LOOKOUTS_CLOAK.description": "La première fois que vous piochez une carte [gold]Repérée[/gold] chaque tour, gagnez [blue]{Block}[/blue] d'[gold]Armure[/gold].",

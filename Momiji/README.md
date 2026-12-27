@@ -9,8 +9,8 @@ Il requiert **BaseLib** (Workshop, 3.4.9 ou plus) et le jeu en 0.115.0 ou plus.
 |---|---|
 | **Guetter N** | Regarder les N cartes du dessus de la pioche et défausser celles qu'on veut. Les autres deviennent **Repérées** : certaines cartes y gagnent un bonus, jusqu'à ce qu'elles quittent la main. |
 | **Flair** | Affliction : le premier coup de chaque Attaque fait autant de dégâts en plus à cet ennemi, puis le Flair baisse de 1. |
-| **Riposte** | Un coup ennemi entièrement bloqué est rendu. Dure jusqu'au tour suivant. |
-| **Promotion** | Jouée assez de fois, une Pièce de shogi devient une forme plus forte pour le reste du combat. *Avancer* réduit le nombre de coups restants. |
+| **Riposte** | Un coup ennemi bloqué, même en partie, est rendu. Dure jusqu'au tour suivant. |
+| **Promotion** | Jouée assez de fois (une fois pour la plupart), une Pièce de shogi devient une forme plus forte pour le reste du combat. *Avancer* réduit le nombre de coups restants, et chaque *Écho* (Replay) compte comme un coup. |
 
 ## Contenu
 

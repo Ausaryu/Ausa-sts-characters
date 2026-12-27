@@ -26,7 +26,6 @@ public static class UiTests
         SaveManager.Instance.PrefsSave.FastMode = FastModeType.Fast;
         await Test("Scout screen, two of three discarded", () => ScoutScreen(2));
         await Test("Scout screen, nothing discarded", () => ScoutScreen(0));
-        await Test("Read the Board on the real hand", ReadBoard);
     }
 
     private static async Task Test(string name, Func<Task> body)
@@ -67,26 +66,5 @@ public static class UiTests
         await UiHelper.Click(button!);
         Report.Equal("kept", 3 - picks, (await scout.WaitAsync(TimeSpan.FromSeconds(10))).Count);
         Report.Equal("discarded", picks, Bench.Pile(PileType.Discard));
-    }
-
-    private static async Task ReadBoard()
-    {
-        Lance lance = await Bench.Give<Lance>(PileType.Hand);
-        Bishop bishop = await Bench.Give<Bishop>(PileType.Hand);
-        ReadTheBoard card = await Bench.Give<ReadTheBoard>(PileType.Hand, upgraded: true);
-        card.TryManualPlay(null);
-        await Bench.WaitUntil(() => Hand.CurrentMode == NPlayerHand.Mode.SimpleSelect, 10, "hand selection opens");
-        await Task.Delay(150);
-        NHandCardHolder holder = UiHelper.FindAll<NHandCardHolder>(Hand).First(h => h.CardNode?.Model == lance);
-        holder.EmitSignal(NCardHolder.SignalName.Pressed, holder);
-        await Task.Delay(150);
-        NConfirmButton button = Hand.GetNode<NConfirmButton>("%SelectModeConfirmButton");
-        if (button.IsEnabled)
-        {
-            await UiHelper.Click(button);
-        }
-        await Bench.Settle();
-        Report.Check("chosen piece promoted, the other untouched",
-            PileType.Hand.GetPile(Bench.Me).Cards.Any(c => c is WhiteHorse) && bishop.Pile?.Type == PileType.Hand);
     }
 }

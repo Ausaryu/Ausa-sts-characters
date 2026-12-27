@@ -4,7 +4,7 @@ namespace Momiji.Cards;
 
 public sealed class Kirin() : PieceCard(1, CardType.Attack, CardRarity.Rare, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(10), new CardsVar(1), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(10), new CardsVar(1), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<Lion>();
 
@@ -22,7 +22,7 @@ public sealed class Kirin() : PieceCard(1, CardType.Attack, CardRarity.Rare, Tar
 
 public sealed class Phoenix() : PieceCard(2, CardType.Attack, CardRarity.Rare, TargetType.AllEnemies)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(14), Promotion(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(14), Promotion(2)];
 
     public override CardModel PromotedForm => ModelDb.Card<FreeKing>();
 
@@ -176,7 +176,7 @@ public sealed class HoldThePass() : MomijiCard(2, CardType.Skill, CardRarity.Rar
 
 public sealed class DrunkElephant() : PieceCard(1, CardType.Skill, CardRarity.Rare, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(8), new CardsVar(1), Promotion(2)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(8), new CardsVar(1), Promotion(1)];
 
     public override CardModel PromotedForm => ModelDb.Card<CrownPrince>();
 
@@ -198,7 +198,8 @@ public sealed class GeneralAssault() : MomijiCard(2, CardType.Skill, CardRarity.
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        foreach (PieceCard piece in PromotionCmd.PiecesInHand(Owner))
+        foreach (PieceCard piece in new[] { PileType.Hand, PileType.Draw, PileType.Discard }
+                     .SelectMany(p => p.GetPile(Owner).Cards.OfType<PieceCard>()).ToList())
         {
             await PromotionCmd.Promote(choiceContext, piece);
         }
@@ -219,12 +220,14 @@ public sealed class GrandShogi() : MomijiCard(1, CardType.Skill, CardRarity.Rare
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         List<CardModel> choices = CardFactory.GetDistinctForCombat(Owner, ModelDb.CardPool<MomijiCardPool>().AllCards.Where(c => c is PieceCard),
-            DynamicVars.Cards.IntValue, Owner.RunState.Rng.CombatCardGeneration).ToList();
+            DynamicVars.Cards.IntValue, Owner.RunState.Rng.CombatCardGeneration)
+            .Select(c => CombatState!.CreateCard(((PieceCard)c).PromotedForm, Owner)).ToList();
         CardModel? chosen = await CardSelectCmd.FromChooseACardScreen(choiceContext, choices, Owner, canSkip: true);
         if (chosen != null)
         {
-            chosen.EnergyCost.SetThisCombat(0, reduceOnly: true);
             await CardPileCmd.AddGeneratedCardToCombat(chosen, PileType.Hand, Owner);
+            chosen.EnergyCost.SetThisTurnOrUntilPlayed(0, reduceOnly: true);
+            chosen.InvokeEnergyCostChanged();
         }
     }
 
@@ -305,15 +308,15 @@ public sealed class WhiteWolfForm() : MomijiPowerCard<WhiteWolfFormPower>(3, Car
 
 public sealed class ImmovableGuard() : MomijiPowerCard<ImmovableGuardPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Riposte);
 
-public sealed class HonedBlade() : MomijiPowerCard<HonedBladePower>(1, CardRarity.Rare, 2m, upgrade: 1m, tips: Tip.Riposte);
+public sealed class HonedBlade() : MomijiPowerCard<HonedBladePower>(1, CardRarity.Rare, 3m, upgrade: 1m, tips: Tip.Riposte);
 
 public sealed class Grandmaster() : MomijiPowerCard<GrandmasterPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Promote);
 
 public sealed class BloodScent() : MomijiPowerCard<BloodScentPower>(1, CardRarity.Rare, 1m, upgrade: 1m, tips: Tip.Scent);
 
-public sealed class YaguraCastle() : MomijiPowerCard<YaguraCastlePower>(2, CardRarity.Rare, 4m, upgrade: 2m, tips: Tip.Promote);
+public sealed class YaguraCastle() : MomijiPowerCard<YaguraCastlePower>(2, CardRarity.Rare, 5m, upgrade: 2m, tips: Tip.Promote);
 
-public sealed class ApexPredator() : MomijiPowerCard<ApexPredatorPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Scent);
+public sealed class ApexPredator() : MomijiPowerCard<ApexPredatorPower>(1, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Scent);
 
 public sealed class EchoingStep() : MomijiPowerCard<EchoingStepPower>(3, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Spotted);
 

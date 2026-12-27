@@ -22,12 +22,12 @@ public sealed class MountainPass() : MomijiPowerCard<MountainPassPower>(3, CardR
 
 public sealed class Tokin() : PromotedCard(0, CardType.Attack, TargetType.AnyEnemy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(9), new CardsVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(8), Blk(3)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await Hit(choiceContext, cardPlay);
-        await Draw(choiceContext);
+        await GainBlock(cardPlay);
     }
 
     protected override void OnUpgrade()
@@ -165,12 +165,11 @@ public sealed class FreeKing() : PromotedCard(2, CardType.Attack, TargetType.All
 
 public sealed class CrownPrince() : PromotedCard(1, CardType.Skill, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(13), new CardsVar(2), new EnergyVar(1)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Blk(14), new CardsVar(2)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await GainBlock(cardPlay);
-        await PlayerCmd.GainEnergy(DynamicVars.Energy.BaseValue, Owner);
         await Draw(choiceContext);
     }
 
