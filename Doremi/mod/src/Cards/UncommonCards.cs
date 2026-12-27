@@ -45,14 +45,16 @@ public sealed class UltramarineLunatic() : DoremiCard(2, CardType.Attack, CardRa
     protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
 }
 
-/// <summary>Ne réveille pas.</summary>
+/// <summary>Ne réveille pas ; frappe deux fois un ennemi Assoupi.</summary>
 public sealed class Tiptoe() : DoremiCard(1, CardType.Attack, CardRarity.Uncommon, TargetType.AnyEnemy, Tip.Dozing), ISilentAttack
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(10)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(7)];
+
+    protected override bool ShouldGlowGoldInternal => CombatState?.HittableEnemies.Any(SleepCmd.IsDozing) ?? false;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await Hit(choiceContext, cardPlay);
+        await Hit(choiceContext, cardPlay, SleepCmd.IsDozing(cardPlay.Target) ? 2 : 1);
     }
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
@@ -298,7 +300,14 @@ public sealed class WakeUpCall() : DoremiCard(0, CardType.Skill, CardRarity.Unco
         await Cast();
         if (cardPlay.Target != null && SleepCmd.IsDozing(cardPlay.Target))
         {
-            await SleepCmd.WakeUp(choiceContext, cardPlay.Target);
+            if (cardPlay.Target.GetPower<NightTerrorPower>() is { } terror)
+            {
+                await terror.Trigger(choiceContext, fade: false);
+            }
+            if (cardPlay.Target.IsAlive)
+            {
+                await SleepCmd.WakeUp(choiceContext, cardPlay.Target);
+            }
             await CardPileCmd.Draw(choiceContext, DynamicVars.Cards.BaseValue, Owner);
         }
     }
@@ -462,7 +471,11 @@ public sealed class FluffyWool() : DoremiPowerCard<FluffyWoolPower>(1, CardRarit
 
 public sealed class LightSleeper() : DoremiPowerCard<LightSleeperPower>(1, CardRarity.Uncommon, 2m, upgrade: 1m, tips: Tip.Dozing);
 
-public sealed class Dreamweaver() : DoremiPowerCard<DreamweaverPower>(1, CardRarity.Uncommon, 3m, upgrade: 1m, tips: Tip.Dream);
+/// <summary>Les cartes Dévorées vont dans la défausse.</summary>
+public sealed class Dreamweaver() : DoremiPowerCard<DreamweaverPower>(1, CardRarity.Uncommon, 1m, tips: Tip.Devour)
+{
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+}
 
 public sealed class CreepingDread() : DoremiPowerCard<CreepingDreadPower>(1, CardRarity.Uncommon, 2m, upgrade: 1m, tips: Tip.Drowsy | Tip.Terror);
 

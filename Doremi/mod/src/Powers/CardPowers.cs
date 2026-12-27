@@ -105,19 +105,12 @@ public sealed class LightSleeperPower : DoremiPower, IDreamListener
     }
 }
 
-/// <summary>Tisse-rêves : Armure quand une carte se réveille.</summary>
-public sealed class DreamweaverPower : DoremiPower, IDreamListener
+/// <summary>Tisse-rêves : les cartes Dévorées vont dans la défausse au lieu d'être Épuisées (lu par <see cref="DreamCmd"/>).</summary>
+public sealed class DreamweaverPower : DoremiPower
 {
+    public override PowerStackType StackType => PowerStackType.Single;
     protected override string VanillaIcon => "plating_power";
-    protected override Tip Tips => Tip.Dream;
-
-    public async Task AfterAwakened(PlayerChoiceContext ctx, CardModel card)
-    {
-        if (card.Owner == Owner.Player)
-        {
-            await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null, fast: true);
-        }
-    }
+    protected override Tip Tips => Tip.Devour;
 }
 
 /// <summary>Effroi rampant : appliquer de la Somnolence applique aussi de la Terreur nocturne.</summary>
@@ -201,6 +194,17 @@ public sealed class PavorPower : DoremiPower
     protected override Tip Tips => Tip.Terror;
 }
 
+/// <summary>Sommeil de plomb : les Attaques ne réveillent plus les ennemis Assoupis, qui dorment jusqu'à la fin de leur tour.
+/// Lu par <see cref="DozingPower.AfterDamageReceived"/>.</summary>
+public sealed class SoundSleepPower : DoremiPower
+{
+    public override PowerStackType StackType => PowerStackType.Single;
+    protected override string VanillaIcon => "asleep_power";
+    protected override Tip Tips => Tip.Dozing;
+
+    public static bool Active(ICombatState? combat) => combat != null && combat.Players.Any(p => p.Creature.HasPower<SoundSleepPower>());
+}
+
 /// <summary>Dette de sommeil : seuil de Somnolence abaissé. Lu par <see cref="SleepCmd.Threshold"/>.</summary>
 public sealed class SleepDebtPower : DoremiPower
 {
@@ -221,9 +225,18 @@ public sealed class SleepDebtPower : DoremiPower
     }
 }
 
-/// <summary>Toison d'or : jouer un Mouton blesse tous les ennemis, sans les réveiller.</summary>
-public sealed class GoldenFleecePower : DoremiPower
+/// <summary>Toison d'or : jouer ou Dévorer un Mouton blesse tous les ennemis, sans les réveiller.</summary>
+public sealed class GoldenFleecePower : DoremiPower, IDreamListener
 {
+    public async Task AfterDevoured(PlayerChoiceContext ctx, Player player, CardModel card)
+    {
+        if (card is Sheep && player == Owner.Player)
+        {
+            Flash();
+            await CreatureCmd.Damage(ctx, CombatState.HittableEnemies.ToList(), Amount, ValueProp.Unpowered, Owner);
+        }
+    }
+
     protected override string VanillaIcon => "juggernaut_power";
     protected override Tip Tips => Tip.Sheep;
 

@@ -50,7 +50,7 @@ public sealed class DrowsyPower : DoremiPower
     }
 }
 
-/// <summary>Assoupi : inflige 50 % de dégâts en moins ; la prochaine Attaque reçue fait le double et réveille.</summary>
+/// <summary>Assoupi : inflige 50 % de dégâts en moins ; la prochaine Attaque reçue fait le double et réveille (sauf Sommeil de plomb).</summary>
 public sealed class DozingPower : DoremiPower
 {
     public override PowerType Type => PowerType.Debuff;
@@ -91,7 +91,7 @@ public sealed class DozingPower : DoremiPower
 
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {
-        if (target == Owner && dealer != null && props.IsPoweredAttack() && cardSource is not ISilentAttack)
+        if (target == Owner && dealer != null && props.IsPoweredAttack() && cardSource is not ISilentAttack && !SoundSleepPower.Active(CombatState))
         {
             await SleepCmd.WakeUp(choiceContext, Owner);
         }

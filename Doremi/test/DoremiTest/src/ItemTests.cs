@@ -84,7 +84,7 @@ public static class ItemTests
         {
             await Bench.Clear();
             await Bench.Play(await Bench.Give<Lullaby>(PileType.Hand));
-            Report.Check("Ultramarine Elixir: Lullaby applies 6 to all", Bench.Enemies.All(e => Bench.Amount<DrowsyPower>(e) == 6));
+            Report.Check("Ultramarine Elixir: Lullaby applies 7 to all", Bench.Enemies.All(e => Bench.Amount<DrowsyPower>(e) == 7));
         });
 
         foreach (RelicModel relic in Bench.Me.Relics.ToList())

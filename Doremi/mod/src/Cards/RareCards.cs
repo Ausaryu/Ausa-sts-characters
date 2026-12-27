@@ -217,7 +217,7 @@ public sealed class Hibernate() : DoremiCard(2, CardType.Skill, CardRarity.Rare,
     protected override void OnUpgrade() => DynamicVars.Block.UpgradeValueBy(5m);
 }
 
-/// <summary>Coût X.</summary>
+/// <summary>Coût X : X Moutons en main et X dans le Songe.</summary>
 public sealed class HundredSheep() : DoremiCard(0, CardType.Skill, CardRarity.Rare, TargetType.Self, Tip.Dream | Tip.Sheep)
 {
     protected override bool HasEnergyCostX => true;
@@ -225,7 +225,9 @@ public sealed class HundredSheep() : DoremiCard(0, CardType.Skill, CardRarity.Ra
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await Cast();
-        await DreamCmd.AddSheep(Owner, 2 * ResolveEnergyXValue(), DreamPile.Dream, upgraded: IsUpgraded);
+        int x = ResolveEnergyXValue();
+        await DreamCmd.AddSheep(Owner, x, PileType.Hand, upgraded: IsUpgraded);
+        await DreamCmd.AddSheep(Owner, x, DreamPile.Dream, upgraded: IsUpgraded);
     }
 
     protected override void OnUpgrade() => DynamicVars.RecalculateForUpgradeOrEnchant();
@@ -267,13 +269,15 @@ public sealed class WishfulThinking() : DoremiCard(1, CardType.Skill, CardRarity
     protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
-public sealed class HeavyEyelids() : DoremiPowerCard<HeavyEyelidsPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Drowsy);
+public sealed class HeavyEyelids() : DoremiPowerCard<HeavyEyelidsPower>(1, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Drowsy);
 
-public sealed class DreamForm() : DoremiPowerCard<DreamFormPower>(3, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
+public sealed class DreamForm() : DoremiPowerCard<DreamFormPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
 
-public sealed class LucidDream() : DoremiPowerCard<LucidDreamPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
+public sealed class LucidDream() : DoremiPowerCard<LucidDreamPower>(1, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
 
 public sealed class PavorNocturnus() : DoremiPowerCard<PavorPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Terror);
+
+public sealed class SoundSleep() : DoremiPowerCard<SoundSleepPower>(3, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dozing);
 
 public sealed class SleepDebt() : DoremiPowerCard<SleepDebtPower>(2, CardRarity.Rare, 2m, upgrade: 1m, tips: Tip.Drowsy);
 
@@ -283,7 +287,7 @@ public sealed class InsatiableBaku() : DoremiPowerCard<InsatiableBakuPower>(2, C
 
 public sealed class DeepDreamer() : DoremiPowerCard<DeepDreamerPower>(2, CardRarity.Rare, 2m, upgrade: 1m, tips: Tip.Dream);
 
-public sealed class DreamSelf() : DoremiPowerCard<DreamSelfPower>(3, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
+public sealed class DreamSelf() : DoremiPowerCard<DreamSelfPower>(2, CardRarity.Rare, 1m, cheaper: true, tips: Tip.Dream);
 
 public sealed class Reverie() : DoremiPowerCard<ReveriePower>(1, CardRarity.Rare, 1m, upgrade: 1m, tips: Tip.Dream);
 

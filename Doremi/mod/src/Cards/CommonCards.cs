@@ -109,13 +109,22 @@ public sealed class DreamShard() : DoremiCard(1, CardType.Attack, CardRarity.Com
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3m);
 }
 
-public sealed class CreepingBullet() : DoremiCard(1, CardType.Attack, CardRarity.Common, TargetType.RandomEnemy)
+public sealed class CreepingBullet() : DoremiCard(1, CardType.Attack, CardRarity.Common, TargetType.RandomEnemy, Tip.Drowsy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(4), new RepeatVar(3)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(4), new RepeatVar(3), Drowsy(1)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
-        await HitRandom(choiceContext, cardPlay, DynamicVars.Repeat.IntValue);
+        for (int i = 0; i < DynamicVars.Repeat.IntValue && !CombatManager.Instance.IsOverOrEnding; i++)
+        {
+            Creature? target = Owner.RunState.Rng.CombatTargets.NextItem(CombatState!.HittableEnemies);
+            if (target == null)
+            {
+                break;
+            }
+            await DamageCmd.Attack(DynamicVars.Damage.BaseValue).FromCard(this, cardPlay).WithRandomEffect(this).Targeting(target).Execute(choiceContext);
+            await ApplyTo<DrowsyPower>(choiceContext, target);
+        }
     }
 
     protected override void OnUpgrade() => DynamicVars.Repeat.UpgradeValueBy(1m);
@@ -183,7 +192,7 @@ public sealed class Nap() : DoremiCard(1, CardType.Skill, CardRarity.Common, Tar
 
 public sealed class Lullaby() : DoremiCard(1, CardType.Skill, CardRarity.Common, TargetType.AllEnemies, Tip.Drowsy)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => [Drowsy(5)];
+    protected override IEnumerable<DynamicVar> CanonicalVars => [Drowsy(6)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

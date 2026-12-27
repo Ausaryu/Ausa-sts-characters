@@ -3,6 +3,26 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.4.0] — 2026-12-25
+### Added
+- New rare power, Sound Sleep (3 energy, 2 upgraded): Attacks no longer wake up enemies. A Dozing enemy takes double
+  damage from every Attack until it wakes up at the end of its turn.
+- New death animation: Doremy drops her book, sinks to her knees, then fades back into the world of dreams as glowing
+  dream dust, from her feet up, before she reaches the ground. Only her nightcap and her book are left lying on the floor.
+  If she is revived, the dust gathers back into her under her nightcap and the book floats back to her hand.
+### Changed
+- Dreamweaver does something new: cards you Devour go to your discard pile instead of being Exhausted (upgrade: Innate).
+- Sheep never Awaken any more. They stay in the Dreamscape until you Devour them, so they no longer hold back the
+  cards you Dream. Nightcap's Sheep now wait there from turn 1, ready for Baku Bite.
+- Tiptoe: 7 damage, twice if the enemy is Dozing, still without waking it.
+- Wake-Up Call: sets off the enemy's Night Terror, then wakes it, which sets it off again; then draw 2.
+- Creeping Bullet: each hit also applies 1 Drowsy to the enemy it hits.
+- Golden Fleece also deals its damage when you Devour a Sheep.
+- Hundred Sheep: X Sheep into your hand and X into the Dreamscape, instead of 2X into the Dreamscape.
+- Lullaby applies 6 Drowsy instead of 5.
+- Cheaper rare powers: Dream Form and Dream Self cost 2 instead of 3, Lucid Dream and Heavy Eyelids 1 instead of 2.
+- Overall, Doremy is slightly weaker than before and now as strong as the strongest original characters.
+
 ## [0.3.1] — 2026-12-24
 ### Changed
 - Doremy's sounds are remade to blend in with the game's own characters: each one is now a single short gesture, with no melody

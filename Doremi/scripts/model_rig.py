@@ -28,7 +28,7 @@ BONES = {
     "hair_l": ("head", 425, 205), "hair_b": ("head", 385, 205), "hair_r": ("head", 535, 205),
     "cap": ("head", 333, 125), "cap2": ("cap", 247, 135), "cap3": ("cap2", 236, 257), "cap4": ("cap3", 220, 377), "cap5": ("cap4", 193, 497),
     "cap6": ("cap5", 158, 610), "pom": ("cap6", 133, 667),
-    "arm_l": ("chest", 432, 325), "fore_l": ("arm_l", 462, 400), "hand_l": ("fore_l", 538, 362),
+    "arm_l": ("chest", 432, 325), "fore_l": ("arm_l", 462, 400), "hand_l": ("fore_l", 538, 362), "book": ("hand_l", 511, 361),
     "arm_r": ("chest", 537, 335), "fore_r": ("arm_r", 566, 405), "hand_r": ("fore_r", 640, 330),
     "drape": ("chest", 405, 290), "drape_r": ("chest", 520, 300),
     "cape": ("chest", 400, 372), "cape2": ("cape", 313, 430), "cape3": ("cape2", 220, 483), "cape4": ("cape3", 143, 557),
@@ -43,7 +43,33 @@ BONES = {
 # Extrémité des chaînes (sens de la gravité et du vent) : le centre de l'os suivant, ou ce point.
 TIPS = {"head": (470, 60), "hair_l": (463, 268), "hair_b": (365, 252), "hair_r": (518, 275), "pom": (103, 712), "hand_l": (510, 360), "hand_r": (725, 320),
         "drape": (330, 392), "drape_r": (566, 336), "cape4": (119, 677), "tail6": (13, 790), "sk_l3": (215, 790), "sk_m3": (425, 840), "sk_r3": (610, 815),
-        "foot_l": (405, 1055), "foot_r": (464, 1055), "seat": (478, 800)}
+        "book": (511, 300), "foot_l": (405, 1055), "foot_r": (464, 1055), "seat": (478, 800)}
+# Bordure blanche du bonnet : calque à part, découpé de la tête, avec deux chaînes de quatre os partant du milieu de l'arc.
+# Au sol, ils la déplient à plat. Points de l'axe de l'arc, d'un bout à l'autre (dessin).
+BRIM_AXIS = [(351.0, 238.4), (340.2, 198.6), (359.3, 161.3), (380.0, 132.9), (402.2, 109.1), (429.1, 89.7), (461.9, 74.0), (502.5, 66.3), (538.5, 86.2)]
+BRIM_HALF = 24
+for _side, _order in (("r", BRIM_AXIS[4:]), ("l", BRIM_AXIS[4::-1])):
+    for _k in range(4):
+        BONES[f"brim_{_side}{_k + 1}"] = ("head" if _k == 0 else f"brim_{_side}{_k}", *_order[_k])
+    TIPS[f"brim_{_side}4"] = _order[4]
+BRIM = [b for b in BONES if b.startswith("brim_")]
+
+
+def brim_flat(head_angle, shift):
+    """Angles qui posent la bordure à plat (chaîne droite vers la droite, chaîne gauche vers la gauche) pour une tête tournée de
+    head_angle degrés, et décalage (dessin, repère du monde) de son milieu."""
+    out = {}
+    for side, order, goal in (("r", BRIM_AXIS[4:], 0), ("l", BRIM_AXIS[4::-1], 180)):
+        prev = head_angle
+        for k in range(4):
+            (x0, y0), (x1, y1) = order[k], order[k + 1]
+            want = goal - math.degrees(math.atan2(y1 - y0, x1 - x0)) - prev
+            want = (want + 180) % 360 - 180
+            out[f"brim_{side}{k + 1}"] = want
+            prev += want
+        c, s_ = math.cos(math.radians(-head_angle)), math.sin(math.radians(-head_angle))
+        out[f"brim_{side}1.x"], out[f"brim_{side}1.y"] = shift[0] * c - shift[1] * s_, shift[0] * s_ + shift[1] * c
+    return out
 # Physique : raideur, amortissement, part de gravité, sensibilité au mouvement, limite en degrés.
 CHAINS = {
     "hair_l": (240, 17, .25, .5, 14), "hair_b": (240, 17, .2, .5, 12), "hair_r": (240, 17, .25, .5, 14),
@@ -76,10 +102,11 @@ MESHES = [
     ("skirt", 20, {"hips": 24, "sk_l": 26, "sk_l2": 34, "sk_l3": 42, "sk_m": 26, "sk_m2": 34, "sk_m3": 42, "sk_r": 26, "sk_r2": 34, "sk_r3": 42}),
     ("body", 13, {"hips": 12, "spine": 18, "chest": 40, "neck": 10}),
     ("flap", 13, {"chest": 10, "drape_r": 14}),
-    ("book", 60, {"hand_l": 0}),
+    ("book", 60, {"book": 0}),
     ("arm", 10, {"arm_l": 14, "fore_l": 14, "hand_l": 16}),
     ("mantle", 13, {"chest": 34, "drape": 22}),
     ("head", 12, {"head": 60, "hair_l": 9, "hair_b": 16, "hair_r": 12}),
+    ("brim", 6, {b: 22 for b in ("brim_l4", "brim_l3", "brim_l2", "brim_l1", "brim_r1", "brim_r2", "brim_r3", "brim_r4")}),
     *((n, 60, HEAD_ONLY) for n in ("eye_half", "eye_closed", "eye_happy", "eye_hurt", "mouth_open", "mouth_yawn", "mouth_grit", "mouth_sleep")),
 ]
 SEGMENTS = {"hips": ((440, 440), (518, 440)), "spine": ((445, 415), (520, 415)), "neck": ((452, 262), (452, 240)), "pom": ((103, 712), (103, 712)),
@@ -143,6 +170,69 @@ def sleep():
     pose["arm_r"], pose["fore_r"], pose["hand_r"] = [(0, 24, "io")], [(0, 46, "io")], [(0, 14, "io")]
     pose["arm_l"], pose["fore_l"], pose["hand_l"] = [(0, 8, "io")], [(0, 6, "io")], [(0, 4, "io")]
     return pose
+
+
+# Mort, au rythme de l'ancienne : coup, lutte en l'air, chute à genoux (sept premières clés), puis elle bascule en avant
+# et se dissout en poussière de rêve juste avant de toucher le sol. Restent le bonnet et le livre.
+DEAD_START = {
+    "hips.x": [0, -64, -66, -40, -14, -10, -12],
+    "hips.y": [0, -20, 26, 30, 302, 286, 292],
+    "hips": [0, -14, -4, 4, 6, 2, 0],
+    "spine": [0, -13, 5, 8, 17, 9, 5],
+    "chest": [0, -15, 8, 10, 18, 9, 6],
+    "neck": [0, -4, 3, 4, 9, 4, 1],
+    "head": [0, -20, 14, 8, 24, 9, -4],
+    "arm_r": [0, -50, -10, -34, 10, 18, 16],
+    "fore_r": [0, -36, -26, -20, 30, 38, 34],
+    "hand_r": [0, 18, -14, -20, 16, 20, 14],
+    "arm_l": [0, -22, 0, -10, 8, 4, 4],
+    "fore_l": [0, -12, -4, -8, 8, 4, 4],
+    "hand_l": [0, 0, 0, 0, 6, 4, 4],
+    "thigh_l": [0, -14, -7.5, -9, -30, -29.1, -30],
+    "shin_l": [0, 0, 30.5, 36.6, 122, 118.34, 122],
+    "thigh_r": [0, -14, -9, -10.8, -36, -34.92, -36],
+    "shin_r": [0, 0, 32, 38.4, 128, 124.16, 128],
+    "foot_l": [0, 0, 5, 6, 20, 19.4, 20],
+    "foot_r": [0, 0, 5, 6, 20, 19.4, 20],
+    "thigh_l.y": [0, -14, -15, -18, -60, -58.2, -60],
+    "thigh_r.y": [0, -14, -15, -18, -60, -58.2, -60],
+    "sk_r": [0, 0, -10.5, -12.6, -42, -40.74, -42],
+    "sk_r2": [0, 0, 8, 9.6, 32, 31.04, 32],
+    "sk_r3": [0, 0, -3, -3.6, -12, -11.64, -12],
+    "sk_m": [0, 0, -4.5, -5.4, -18, -17.46, -18],
+    "sk_m2": [0, 0, 6, 7.2, 24, 23.28, 24],
+    "sk_m3": [0, 0, -2.5, -3, -10, -9.7, -10],
+    "sk_l": [0, 0, 2, 2.4, 8, 7.76, 8],
+    "sk_l2": [0, 0, 2.5, 3, 10, 9.7, 10],
+    "sk_l3": [0, 0, 3, 3.6, 12, 11.64, 12],
+    "tail": [0, 0, 9, 10.8, 36, 34.92, 36],
+    "tail2": [0, 0, -1.5, -1.8, -6, -5.82, -6],
+    "tail3": [0, 0, -5, -6, -20, -19.4, -20]}
+# Clés suivantes : en pleine bascule (début de la dissolution), corps invisible couché, bonnet posé au sol, fin.
+DEAD_TOPPLE = {"hips.x": 60, "hips.y": 400, "hips": 46, "lie": .5, "spine": 12, "chest": 12, "neck": 4, "head": 6,
+               "arm_r": -40, "fore_r": 20, "arm_l": -60, "fore_l": 10, "thigh_l": -24, "shin_l": 80, "thigh_r": -30, "shin_r": 86, "tail": 10}
+# Juste avant de toucher le sol : le bonnet flotte encore, un peu moins incliné, la bordure presque dépliée.
+DEAD_HOVER = {"hips.x": 138, "hips.y": 700, "hips": 80, "lie": 1, "spine": 6, "chest": 6, "neck": -6, "head": -30,
+              "cap2": 10, "cap3": 4, "cap4": 2, "cap5": 2, "cap6": 0, "pom": -6}
+DEAD_FLOOR = {"hips.x": 150, "hips.y": 762, "hips": 84, "lie": 1, "spine": 4, "chest": 4, "neck": -10, "head": -38,
+              "cap2": 16.8, "cap3": 0, "cap4": -2, "cap5": 0, "cap6": -4, "pom": -12}
+BRIM_SHIFT = (0, 32)
+
+
+def dead_pose():
+    head = sum(DEAD_FLOOR.get(b, 0) for b in ("hips", "spine", "chest", "neck", "head"))
+    floor_extra = brim_flat(head, BRIM_SHIFT)
+    final = {**DEAD_FLOOR, **floor_extra}
+    names = set(DEAD_START) | set(DEAD_TOPPLE) | set(DEAD_HOVER) | set(final)
+    row = lambda d, n, prev: d.get(n, prev)
+    out = {}
+    for n in names:
+        first = DEAD_START.get(n, [0] * 7)
+        top = row(DEAD_TOPPLE, n, first[-1])
+        floor = row(final, n, top)
+        hover = row(DEAD_HOVER, n, top + (floor - top) * .8) if not n.startswith("brim_") else floor * .75
+        out[n] = first + [top, hover, floor, floor, floor]
+    return out
 
 
 ANIMS = {
@@ -278,13 +368,12 @@ ANIMS = {
         "hips.x": [0, -60, -74, -52, 0], "hips.y": [0, -14, 8, 18, 0], "hips": [0, -13, -8, 3, 0], "spine": [0, -12, 2, 5, 0], "chest": [0, -14, 6, 7, 0], "head": [0, -20, 13, 8, 0],
         "arm_r": [0, -44, -30, 6, 0], "fore_r": [0, -34, -34, -4, 0], "hand_r": [0, 20, -16, 4, 0], "arm_l": [0, -20, -4, 3, 0], "fore_l": [0, -12, -6, 0, 0],
         "thigh_l": [0, -44, -36, -10, 0], "shin_l": [0, 22, 40, 22, 0], "thigh_r": [0, -56, -46, -14, 0], "shin_r": [0, 26, 46, 26, 0], "sk_r": [0, -14, -10, 0, 0], "sk_m": [0, -12, -8, 0, 0], "tail": [0, 28, -14, -8, 0]})),
-    # Touchée, elle lutte pour rester en l'air, redescend, tombe à genoux et s'endort sur place.
-    "Dead": dict(draped=True, length=2.7, hold=True, face={"eye_hurt": [(0, .5)], "eye_half": [(.5, 1.0), (1.18, 1.75)], "eye_closed": [(1.0, 1.18), (1.75, 99)], "mouth_yawn": [(0, .2)], "mouth_grit": [(.2, 1.2)], "mouth_sleep": [(1.2, 99)]}, pose=table(
-        [0, .09, .3, .62, .98, 1.12, 1.5, 1.95, 2.12, 2.7], ["out", "io", "io", "in", "out", "io", "in", "out", "io"], {
-        "hips.x": [0, -64, -66, -40, -14, -10, -12, -4, -4, -4], "hips.y": [0, -20, 26, 30, 302, 286, 292, 298, 293, 294], "hips": [0, -14, -4, 4, 6, 2, 0, 5, 4, 4], "spine": [0, -13, 5, 8, 17, 9, 5, 20, 17, 18], "chest": [0, -15, 8, 10, 18, 9, 6, 21, 18, 19],
-        "neck": [0, -4, 3, 4, 9, 4, 1, 12, 10, 11], "head": [0, -20, 14, 8, 24, 9, -4, 27, 21, 23],
-        "arm_r": [0, -50, -10, -34, 10, 18, 16, 34, 30, 31], "fore_r": [0, -36, -26, -20, 30, 38, 34, 50, 46, 47], "hand_r": [0, 18, -14, -20, 16, 20, 14, 26, 24, 24], "arm_l": [0, -22, 0, -10, 8, 4, 4, 12, 10, 10], "fore_l": [0, -12, -4, -8, 8, 4, 4, 12, 10, 10], "hand_l": [0, 0, 0, 0, 6, 4, 4, 10, 8, 8]}
-        | {k: [0, -14 if k.startswith("thigh") else 0, v * .25, v * .3, v, v * .97, v, v, v, v] for k, v in KNEEL.items() if k != "hips.y"})),
+    # Touchée, elle lâche son livre, lutte pour rester en l'air et tombe à genoux ; en basculant, elle se dissout en poussière
+    # de rêve avant de toucher le sol. Il ne reste que son bonnet et son livre.
+    "Dead": dict(draped=True, length=3.8, hold=True, drop=dict(at=.06, angle=-90, over=-20, half=51),
+        dissolve=[(0, 0), (1.55, 0), (2.2, 1.02)], dust=[(0, 0), (1.55, 1), (2.2, 0)],
+        face={"eye_hurt": [(0, .5)], "eye_half": [(.5, 1.0), (1.18, 1.5)], "eye_closed": [(1.0, 1.18), (1.5, 99)], "mouth_yawn": [(0, .2)], "mouth_grit": [(.2, 1.2)], "mouth_sleep": [(1.2, 99)]},
+        pose=table([0, .09, .3, .62, .98, 1.12, 1.5, 2.05, 2.5, 2.85, 3.05, 3.8], ["out", "io", "io", "in", "out", "io", "in", "out", "io", "io", "io"], dead_pose())),
     "Victory": dict(length=1.5, next="VictoryIdle", face={"eye_closed": [(.06, .2)], "eye_happy": [(.26, 99)], "mouth_open": [(.26, 99)]}, pose=table(
         [0, .18, .4, .62, .9, 1.5], ["out", "out", "io", "io", "io"], {
         "hips.y": [0, 46, -128, -110, -30, -40], "hips": [0, 6, -6, 6, -2, 0], "spine": [0, 8, -8, -4, -4, -4], "chest": [0, 9, -8, -4, -5, -4], "head": [0, 10, -12, -2, -9, -6],
@@ -299,9 +388,10 @@ ANIMS = {
     "Sit": dict(draped=True, length=8, loop=True, face=BLINK(1.4, 4.2, 6.9), prop=("cushion", [(0, 1)]), pose=sit(False)),
     "Sleep": dict(draped=True, length=6, loop=True, face={"eye_closed": [(0, 99)], "mouth_sleep": [(0, 99)]}, prop=("cushion", [(0, 1)]), pose=sleep()),
 }
+# Relevée : la poussière de rêve la reforme à genoux, le bonnet remonte sur sa tête, le livre revient flotter jusqu'à sa main, et elle se remet en l'air.
 _dead = ANIMS["Dead"]["pose"]
-ANIMS["Revive"] = dict(draped=True, length=1.5, face={"eye_closed": [(0, .35)], "eye_half": [(.35, .62)], "mouth_grit": [(.3, .7)], "mouth_open": [(.8, 1.2)]},
-    pose=table([0, .36, .8, 1.1, 1.5], ["io", "out", "io", "io"], {n: [k[-1][1], k[6][1], {"hips.y": -50, "spine": -6, "chest": -6, "head": -10, "arm_r": -40}.get(n, k[6][1] * .08), k[0][1], k[0][1]] for n, k in _dead.items()}))
+ANIMS["Revive"] = dict(draped=True, length=1.55, fetch=dict(span=(.1, .7)), dissolve=[(0, 1.05), (.55, 0)], dust=[(0, 1), (.35, 0)], face={"eye_closed": [(0, .4)], "eye_half": [(.4, .66)], "mouth_grit": [(.3, .75)], "mouth_open": [(.85, 1.25)]},
+    pose=table([0, .45, .85, 1.15, 1.55], ["out", "out", "io", "io"], {n: [k[-1][1], k[6][1], {"hips.y": -50, "spine": -6, "chest": -6, "head": -10, "arm_r": -40}.get(n, k[6][1] * .08), k[0][1], k[0][1]] for n, k in _dead.items()}))
 ANIMS["MoonEnd"] = ANIMS["BeastEnd"] | {}
 # Montures : assise sur le bélier (image du jeu) ou sur son croissant de lune.
 ANIMS["Ride"] = dict(draped=True, length=.5, loop=True, face={"eye_happy": [(0, 99)], "mouth_open": [(0, 99)]}, pose={k: [(0, v, "io")] for k, v in SIT.items()} | {
@@ -356,13 +446,50 @@ def spring(b, target, parent, acc):
     return np.array(out)
 
 
+def drop(spec, pos, ang):
+    """Le livre glisse de la main à « at » : il garde l'élan de la main, tombe, rebondit, glisse un peu et reste à plat au sol."""
+    pos, ang = pos.copy(), ang.copy()
+    i0 = round(spec["at"] * SIM)
+    p, v = pos[i0].copy(), (pos[i0 + 1] - pos[i0 - 1]) * SIM / 2 + spec.get("toss", (0, 0))
+    a0, target, floor, dt = ang[i0], math.radians(spec["angle"]), -spec["half"], 1 / SIM
+    landed, path = None, []
+    for i in range(i0, len(pos)):
+        v[1] += 6500 * dt
+        if landed:
+            v[0] *= math.exp(-2.5 * dt)
+        p = p + v * dt
+        if p[1] >= floor and v[1] > 0:
+            p[1], v = floor, np.array([v[0] * .45, -v[1] * .3 if abs(v[1]) > 260 else 0.])
+            landed = landed or i
+        path.append(p.copy())
+    pos[i0:] = path
+    land = landed or len(pos) - 1
+    u = np.clip((np.arange(len(pos)) - i0) / max(land - i0, 1), 0, 1)
+    spin = a0 + (target + math.radians(spec.get("over", 0)) - a0) * u
+    settle = np.clip((np.arange(len(pos)) - land) / (.25 * SIM), 0, 1)
+    ang[i0:] = (spin + (target - spin) * settle * settle * (3 - 2 * settle))[i0:]
+    return pos, ang
+
+
+def fetch(spec, pos, ang):
+    """Le livre resté au sol (fin de « Dead ») remonte en flottant jusqu'à la main entre span[0] et span[1]."""
+    if "start" not in spec:
+        dead = bake(ANIMS["Dead"])
+        spec["start"] = dead["gpos"]["book"][-1], dead["glob"]["book"][-1]
+    (p0, a0), (t0, t1) = spec["start"], spec["span"]
+    u = np.clip((np.arange(len(pos)) / SIM - t0) / (t1 - t0), 0, 1)
+    u = (u * u * (3 - 2 * u))[:, None]
+    lift = np.stack([np.zeros(len(pos)), -90 * np.sin(np.pi * u[:, 0])], -1)
+    return p0 + (pos - p0) * u + lift, a0 + (ang - a0) * u[:, 0]
+
+
 def bake(anim):
     """Angles et positions locales de chaque os, à FPS images par seconde."""
     length, loop, pose = anim["length"], anim.get("loop", False), anim["pose"]
     cycles = max(3, math.ceil(5 / length)) if loop else 1
     n = round(length * SIM)
     base = np.arange(n if loop else n + 1) / SIM
-    unknown = {k.split(".")[0] for k in pose} - set(BONES)
+    unknown = {k.split(".")[0] for k in pose} - set(BONES) - {"lie"}
     assert not unknown, unknown
     key = lambda name: np.tile(sample(pose[name], base) if name in pose else np.zeros(len(base)), cycles)
     count = len(base) * cycles
@@ -391,8 +518,17 @@ def bake(anim):
             calm = np.clip(1.4 - time / 1.8, .25, 1) if anim.get("hold") else 1
             blow = np.radians(amp) * calm * np.sin(2 * math.pi * time / period - phase)
             # La gravité ramène la chaîne vers sa pose de repos quand le corps penche.
-            ang[b] = spring(b, ang[b] + blow - CHAINS[b][2] * up, up, acc)
+            # Couchée au sol (« lie » à 1), jupe et bonnet quittent la simulation : ils prennent leur pose, posés sur elle, au lieu de
+            # pendre ou de rebondir à travers le sol.
+            if b.startswith("sk_") or b.rstrip("23456") == "cap" or b == "pom":
+                lie = key("lie")
+                ang[b] = spring(b, ang[b] + blow - CHAINS[b][2] * up * (1 - lie), up, acc) * (1 - lie) + ang[b] * lie
+            else:
+                ang[b] = spring(b, ang[b] + blow - CHAINS[b][2] * up, up, acc)
         glob[b] = ang[b] + up
+        if b == "book" and ("drop" in anim or "fetch" in anim):
+            gpos[b], glob[b] = (drop if "drop" in anim else fetch)(anim.get("drop") or anim["fetch"], gpos[b], glob[b])
+            off[b], ang[b] = rot(gpos[b] - gpos[parent], -glob[parent]), glob[b] - glob[parent]
     step = SIM // FPS
     pick = slice(count - len(base), count)
     frames = np.append(np.arange(0, len(base), step), 0 if loop else len(base) - 1)
@@ -543,6 +679,71 @@ void fragment() {
 }
 
 
+# Mort : le corps se dissout en poussière de rêve, des pieds vers le bonnet ; bonnet, bordure et livre restent au sol.
+SOLID = ("cap", "brim", "book")
+FADING = [m[0] for m in MESHES if m[0] not in SOLID and m[0] not in PROPS]
+SHADERS["dissolve"] = """shader_type canvas_item;
+uniform float fade = 0.0;
+uniform float top = 0.0;
+uniform float span = 1.0;
+void fragment() {
+	if (fade > 0.0) {
+		float height = clamp(-(top + UV.y * span) / 1065.0, 0.0, 1.0);
+		float noise = fract(sin(dot(floor(FRAGCOORD.xy / 2.0), vec2(127.1, 311.7))) * 43758.5453);
+		float k = 0.7 * height + 0.3 * noise;
+		if (k < fade) {
+			discard;
+		}
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0, 0.78, 0.95), 1.0 - smoothstep(fade, fade + 0.07, k));
+	}
+}
+"""
+# Poussière : émise au front de la dissolution, qui monte le long de ces os (du plus bas au plus haut au repos).
+DUST_BONES = sorted(["foot_l", "foot_r", "sk_l3", "sk_m3", "sk_r3", "sk_l2", "sk_m2", "sk_r2", "sk_l", "sk_m", "sk_r", "tail", "hips", "spine",
+                     "cape", "arm_l", "arm_r", "fore_l", "fore_r", "chest", "neck", "head"], key=lambda b: -BONES[b][2])
+DUST = f"""[sub_resource type="Gradient" id="dust_fade"]
+offsets = PackedFloat32Array(0, 0.12, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="dust_tint"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.2, 0.4, 0.6, 0.8)
+colors = PackedColorArray(1, 0.78, 0.94, 1, 1, 1, 1, 1, 0.88, 0.76, 1, 1, 1, 0.62, 0.88, 1, 1, 0.95, 0.72, 1)
+
+[sub_resource type="CanvasItemMaterial" id="dust_glow"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="dust_size"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
+point_count = 2
+"""
+
+
+def dissolve_at(spec, t):
+    keys = spec.get("dissolve", [(0, 0)])
+    return np.interp(t, [k for k, _ in keys], [v for _, v in keys])
+
+
+def dust(spec):
+    """Allumage de l'émetteur et position du front de dissolution, pour une animation qui en a une."""
+    if "dissolve" not in spec:
+        return [(0, False)], []
+    baked, times = spec["baked"], spec["baked"]["times"]
+    level = dissolve_at(spec, times)
+    on = (level > .02) & (level < .98)
+    if not on.any():
+        return [(0, False)], []
+    first, last = times[on][0], times[on][-1]
+    rest = [-(BONES[b][2] - ORIGIN[1]) / 1065 for b in DUST_BONES]
+    keys = []
+    for t, f in zip(times, level):
+        if first - .05 <= t <= last + .05:
+            i = min(round(t * SIM), len(baked["gpos"]["root"]) - 1)
+            at = np.clip((f - .15) / .7, rest[0], rest[-1])
+            keys.append((t, [np.interp(at, rest, [baked["gpos"][b][i][c] for b in DUST_BONES]) for c in (0, 1)]))
+    return [(0, False), (first, True), (last, False)], keys
+
+
 def glow(name, bone, center, radius):
     """Carré portant un shader, fixé à un os ; COLOR.rg donne la position dans le carré."""
     x, y = center[0] - ORIGIN[0], center[1] - ORIGIN[1]
@@ -609,6 +810,13 @@ def animation(name, spec, moving, slashes):
     for prop in PROPS:
         keys = spec["prop"][1] if "prop" in spec and spec["prop"][0] == prop else [(0, 0)]
         add(f"{prop}:self_modulate", [t for t, _ in keys], [f"Color(1, 1, 1, {a})" for _, a in keys])
+    for layer in FADING:
+        keys = spec.get("dissolve", [(0, 0)])
+        add(f"{layer}:material:shader_parameter/fade", [t for t, _ in keys], [f"{float(v)}" for _, v in keys])
+    emit, front = dust(spec)
+    add("dust:emitting", [t for t, _ in emit], [str(v).lower() for _, v in emit], True)
+    if front:
+        add("dust:position", [t for t, _ in front], [f"Vector2({x:.1f}, {y:.1f})" for _, (x, y) in front])
     for node, param, keys in (("orb", "power", spec.get("orb", [(0, 0)])), ("bubble", "open", spec.get("bubble", [(0, 1)]))):
         add(f"{node}:material:shader_parameter/{param}", [t for t, _ in keys], [f"{float(v)}" for _, v in keys])
     for s, reveal in slashes.items():
@@ -623,10 +831,16 @@ def rig():
     arcs = {n: slash(n, s["baked"], s["slash"]) for n, s in ANIMS.items() if "slash" in s}
     slashes = {n: reveal for n, (_, reveal) in arcs.items()}
     out = [f'[ext_resource type="Texture2D" path="{RES}/images/character/rig_{n}.png" id="{n}"]' for n, *_ in MESHES]
-    out += [""] + [animation(n, s, {"hips", "seat", "thigh_l", "thigh_r"}, slashes) for n, s in ANIMS.items()]
+    out += [f'[ext_resource type="Texture2D" path="{RES}/images/vfx/dot_g.png" id="dust"]']
+    out += [""] + [animation(n, s, {"hips", "seat", "thigh_l", "thigh_r", "book", "brim_l1", "brim_r1"}, slashes) for n, s in ANIMS.items()]
     out += [f'[sub_resource type="Shader" id="shader_{n}"]\ncode = "{code}"\n' for n, code in SHADERS.items()]
     for node, shader, param, value in [*((f"slash_{n}", "slash", "head", "0.0") for n in arcs), ("orb", "orb", "power", "0.0"), ("bubble", "bubble", "open", "1.0")]:
         out.append(f'[sub_resource type="ShaderMaterial" id="{node}"]\nresource_local_to_scene = true\nshader = SubResource("shader_{shader}")\nshader_parameter/{param} = {value}\n')
+    for n in FADING:
+        l, t, width, height = LAYERS[n]
+        out.append(f'[sub_resource type="ShaderMaterial" id="fade_{n}"]\nresource_local_to_scene = true\nshader = SubResource("shader_dissolve")\n'
+                   f"shader_parameter/fade = 0.0\nshader_parameter/top = {t - ORIGIN[1]}.0\nshader_parameter/span = {height}.0\n")
+    out.append(DUST)
     out.append('[sub_resource type="AnimationLibrary" id="library"]\n_data = {\n' + ",\n".join(f'&"{n}": SubResource("{n}")' for n in ANIMS) + "\n}\n")
     out.append('[node name="DoremyRig" type="Node2D"]\n\n[node name="Skeleton" type="Skeleton2D" parent="."]\n')
     for b, (parent, _, _) in BONES.items():
@@ -635,10 +849,19 @@ def rig():
         out.append(f'[node name="{b}" type="Bone2D" parent="{where}"]\nposition = Vector2({x:g}, {y:g})\nrest = Transform2D(1, 0, 0, 1, {x:g}, {y:g})\n'
                    "auto_calculate_length_and_angle = false\nlength = 16.0\n")
     for m in MESHES:
-        out.append(mesh(*m))
+        text = mesh(*m)
+        if m[0] in FADING:
+            head, rest = text.split("\n", 1)
+            text = f'{head}\nmaterial = SubResource("fade_{m[0]}")\n{rest}'
+        out.append(text)
         if m[0] == "back_arm":                                   # l'orbe reste du côté de la main, derrière le corps
             out.append(glow("orb", "hand_r", (718, 262), 190))
     out += [glow("bubble", "root", (450, 530), 790)]
+    out.append('[node name="dust" type="CPUParticles2D" parent="."]\nmaterial = SubResource("dust_glow")\nemitting = false\namount = 160\nlifetime = 1.1\nrandomness = 0.4\n'
+               'local_coords = false\ntexture = ExtResource("dust")\nemission_shape = 3\nemission_rect_extents = Vector2(130, 60)\n'
+               'direction = Vector2(0, -1)\nspread = 40.0\ngravity = Vector2(0, -120)\ninitial_velocity_min = 80.0\ninitial_velocity_max = 260.0\n'
+               'angular_velocity_min = -90.0\nangular_velocity_max = 90.0\nscale_amount_min = 0.15\nscale_amount_max = 0.5\n'
+               'scale_amount_curve = SubResource("dust_size")\ncolor_ramp = SubResource("dust_fade")\ncolor_initial_ramp = SubResource("dust_tint")\n')
     out += [text for text, _ in arcs.values()]
     back = [n for n, s in ANIMS.items() if not s.get("loop") and not s.get("hold")]
     blends = [f'&"{n}", &"Idle", 0.2' for n in back if "next" not in ANIMS[n]] + ['&"Victory", &"VictoryIdle", 0.15']

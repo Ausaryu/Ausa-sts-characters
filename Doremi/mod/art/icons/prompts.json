@@ -62,5 +62,12 @@
    "potions/warm_milk": "a stout glass bottle of cream-white milk with a small pink ribbon",
    "potions/bottled_nightmare": "a jagged black glass potion bottle with a red glowing liquid and smoke inside"
   }
+ },
+ "powers_4": {
+  "cols": 1,
+  "rows": 1,
+  "items": {
+   "sound_sleep_power": "a heavy dark grey lead weight with a ring handle and a closed sleeping eye painted on it, resting on a small pink cloud"
+  }
  }
 }

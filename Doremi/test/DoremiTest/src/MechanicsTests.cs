@@ -27,12 +27,16 @@ public static class MechanicsTests
         await Test("night terror odd and one", NightTerrorOdd);
         await Test("night terror kills", NightTerrorKill);
         await Test("pavor", Pavor);
+        await Test("sound sleep", SoundSleepTest);
         await Test("creeping dread, heavy eyelids", DrowsyModifiers);
         await Test("sleep debt", SleepDebtTest);
         await Test("fifo awaken", Fifo);
         await Test("awaken discount played", AwakenDiscountPlayed);
         await Test("awaken with full hand", FullHand);
         await Test("devour", Devour);
+        await Test("sheep never awaken", SheepStay);
+        await Test("dreamweaver", DreamweaverTest);
+        await Test("wake-up call, creeping bullet, golden fleece", ReworkedCards);
         await Test("dream form", DreamFormTest);
         await Test("lucid dream", LucidDreamTest);
         await Test("falling dream, recurring dream, black sheep", AwakenEffects);
@@ -88,9 +92,9 @@ public static class MechanicsTests
     private static Task StarterRelic()
     {
         Report.Check("starter relic is Nightcap", Bench.Me.Relics.Any(r => r is Nightcap));
-        Report.Equal("turn 1: 2 sheep left in the Dreamscape", 2, DreamCmd.CountSheep(Bench.Me));
-        Report.Equal("turn 1: 1 sheep awakened in hand", 1, PileType.Hand.GetPile(Bench.Me).Cards.Count(c => c is Sheep));
-        Report.Equal("turn 1: hand is 5 drawn + 1", 6, Bench.Pile(PileType.Hand));
+        Report.Equal("turn 1: 3 sheep stay in the Dreamscape", 3, DreamCmd.CountSheep(Bench.Me));
+        Report.Equal("turn 1: no sheep awakened", 0, PileType.Hand.GetPile(Bench.Me).Cards.Count(c => c is Sheep));
+        Report.Equal("turn 1: hand is 5 drawn", 5, Bench.Pile(PileType.Hand));
         return Task.CompletedTask;
     }
 
@@ -196,10 +200,10 @@ public static class MechanicsTests
         await Terror(Foe, 6);
         await Doze(Foe);
         await Bench.Play(await Bench.Give<Tiptoe>(PileType.Hand));
-        Report.Equal("Tiptoe doubled", 20, Bench.Lost(Foe));
+        Report.Equal("Tiptoe: two doubled hits on a dozing enemy", 28, Bench.Lost(Foe));
         Report.Check("Tiptoe does not wake", Dozing(Foe));
         await Bench.Play(await Bench.Give<KissGoodnight>(PileType.Hand));
-        Report.Equal("Kiss Goodnight doubled too", 50, Bench.Lost(Foe));
+        Report.Equal("Kiss Goodnight doubled too", 58, Bench.Lost(Foe));
         Report.Check("Kiss Goodnight does not wake", Dozing(Foe));
         Report.Equal("Night Terror untouched", 6, Bench.Amount<NightTerrorPower>(Foe));
     }
@@ -245,6 +249,17 @@ public static class MechanicsTests
         Report.Check("Night Terror kills on wake", foe.IsDead);
         Report.Check("combat goes on with the other enemy", CombatManager.Instance.IsInProgress);
         await Bench.Fight();
+    }
+
+    private static async Task SoundSleepTest()
+    {
+        await Bench.Play(await Bench.Give<SoundSleep>(PileType.Hand));
+        await Terror(Foe, 8);
+        await Doze(Foe);
+        await Bench.Play(await Bench.Give<StrikeDoremi>(PileType.Hand));
+        await Bench.Play(await Bench.Give<StrikeDoremi>(PileType.Hand));
+        Report.Equal("Sound Sleep: both Strikes deal 12, no Terror", 24, Bench.Lost(Foe));
+        Report.Check("Sound Sleep: Attacks don't wake", Dozing(Foe));
     }
 
     private static async Task Pavor()
@@ -346,6 +361,49 @@ public static class MechanicsTests
         await Bench.Play(await Bench.Give<BakuCrunch>(PileType.Hand));
         Report.Equal("choosing nothing is allowed", 36, Bench.Lost(Foe));
         Report.Equal("nothing Devoured", 1, DreamCmd.Count(Bench.Me));
+    }
+
+    private static async Task SheepStay()
+    {
+        CardModel sheep = await Bench.Give<Sheep>(DreamPile.Dream);
+        CardModel strike = await Bench.Give<StrikeDoremi>(DreamPile.Dream);
+        await DreamCmd.AwakenNext(Bench.Ctx, Bench.Me, 1);
+        Report.Check("the card behind the sheep awakens", InHand(strike), $"in {strike.Pile?.Type}");
+        Report.Check("the sheep stays in the Dreamscape", sheep.Pile?.Type == DreamPile.Dream, $"in {sheep.Pile?.Type}");
+        await Bench.Play(await Bench.Give<MorningLight>(PileType.Hand));
+        Report.Check("Morning Light leaves sheep too", sheep.Pile?.Type == DreamPile.Dream, $"in {sheep.Pile?.Type}");
+    }
+
+    private static async Task DreamweaverTest()
+    {
+        await Bench.Play(await Bench.Give<Dreamweaver>(PileType.Hand));
+        CardModel sheep = await Bench.Give<Sheep>(DreamPile.Dream);
+        CardModel strike = await Bench.Give<StrikeDoremi>(DreamPile.Dream);
+        await Bench.Play(await Bench.Give<DreamEating>(PileType.Hand));
+        Report.Check("Dreamweaver: Devoured cards go to the discard pile", new[] { sheep, strike }.All(c => c.Pile?.Type == PileType.Discard),
+            $"sheep in {sheep.Pile?.Type}, strike in {strike.Pile?.Type}");
+        Report.Equal("Dreamweaver: the sheep still gives its Block", 4, Bench.Doremy.Block);
+    }
+
+    private static async Task ReworkedCards()
+    {
+        await Terror(Foe, 6);
+        await Doze(Foe);
+        await Bench.Play(await Bench.Give<WakeUpCall>(PileType.Hand), Foe);
+        Report.Equal("Wake-Up Call: Night Terror twice (6 + 6)", 12, Bench.Lost(Foe));
+        Report.Check("Wake-Up Call wakes", !Dozing(Foe));
+        Report.Equal("Wake-Up Call: Terror halved once", 3, Foe.GetPowerAmount<NightTerrorPower>());
+
+        await Bench.Clear();
+        await Bench.Play(await Bench.Give<CreepingBullet>(PileType.Hand));
+        int drowsy = Bench.Enemies.Sum(e => e.GetPowerAmount<DrowsyPower>());
+        Report.Equal("Creeping Bullet: 1 Drowsy per hit", 3, drowsy);
+
+        await Bench.Clear();
+        await Bench.Play(await Bench.Give<GoldenFleece>(PileType.Hand));
+        await Bench.Give<Sheep>(DreamPile.Dream);
+        await Bench.Play(await Bench.Give<Shearing>(PileType.Hand));
+        Report.Equal("Golden Fleece: a Devoured sheep hits every enemy", 4, Bench.Lost(Other));
     }
 
     private static async Task DreamFormTest()
@@ -461,7 +519,7 @@ public static class MechanicsTests
         await Bench.Play(eating);
         Report.Equal("Dream Eating 2x8", 16, Bench.Lost(Foe));
         Report.Check("Dream Eating exhausts", eating.Pile?.Type == PileType.Exhaust);
-        Report.Equal("Dream Self costs 3", 3, Cost(await Bench.Give<DreamSelf>(PileType.Hand)));
+        Report.Equal("Dream Self costs 2", 2, Cost(await Bench.Give<DreamSelf>(PileType.Hand)));
         Report.Equal("Eternal Sleep costs 2", 2, Cost(await Bench.Give<EternalSleep>(PileType.Hand)));
         await Bench.Clear();
         await Bench.Play(await Bench.Give<HundredSheep>(PileType.Hand, upgraded: true));
@@ -518,7 +576,7 @@ public static class MechanicsTests
         await Bench.Give<StrikeDoremi>(DreamPile.Dream);
         int deck = Bench.Me.Deck.Cards.Count;
         await Bench.Fight();
-        Report.Equal("new combat: only the relic's sheep", 2, DreamCmd.Count(Bench.Me));
+        Report.Equal("new combat: only the relic's 3 sheep", 3, DreamCmd.Count(Bench.Me));
         Report.Equal("deck untouched", deck, Bench.Me.Deck.Cards.Count);
     }
 

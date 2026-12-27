@@ -34,7 +34,7 @@ public static class DreamCmd
         return cards;
     }
 
-    /// <summary>Dévorer N : Épuise jusqu'à N cartes du Songe, au choix du joueur. Renvoie les cartes Dévorées.</summary>
+    /// <summary>Dévorer N : Épuise (ou défausse, avec Tisse-rêves) jusqu'à N cartes du Songe, au choix du joueur. Renvoie les cartes Dévorées.</summary>
     public static async Task<List<CardModel>> Devour(PlayerChoiceContext ctx, Player player, int max)
     {
         if (Count(player) == 0)
@@ -66,7 +66,14 @@ public static class DreamCmd
             {
                 continue;
             }
-            await CardCmd.Exhaust(ctx, card);
+            if (player.Creature.HasPower<DreamweaverPower>())
+            {
+                await CardPileCmd.Add(card, PileType.Discard);
+            }
+            else
+            {
+                await CardCmd.Exhaust(ctx, card);
+            }
             devoured.Add(card);
             if (card is DoremiCard own)
             {
@@ -77,10 +84,10 @@ public static class DreamCmd
         return devoured;
     }
 
-    /// <summary>Réveille les N plus anciennes cartes du Songe.</summary>
+    /// <summary>Réveille les N plus anciennes cartes du Songe. Les Moutons ne se réveillent pas : ils attendent d'être Dévorés.</summary>
     public static async Task AwakenNext(PlayerChoiceContext ctx, Player player, int count)
     {
-        foreach (CardModel card in Cards(player).Take(count).ToList())
+        foreach (CardModel card in Cards(player).Where(c => c is not Sheep).Take(count).ToList())
         {
             await Awaken(ctx, card);
         }

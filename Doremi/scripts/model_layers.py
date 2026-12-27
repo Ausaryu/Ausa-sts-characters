@@ -361,6 +361,7 @@ def main():
         meta["layers"][name] = [int(l) + origin[0], int(t) + origin[1], int(r - l), int(b - t)]
     for name, a in layers.items():
         save(name, a, (-SHIFT[0], -SHIFT[1]))
+    split_brim(meta)
     for name, (img, seat) in {"cushion": cushion(), "crescent": crescent()}.items():
         a = np.pad(img, ((PAD, PAD), (PAD, PAD), (0, 0))).astype(np.float32)
         a[..., :3] *= a[..., 3:] / 255
@@ -382,6 +383,34 @@ def main():
         tiles.append(cv2.resize(t, (400, 433), interpolation=cv2.INTER_AREA) if name in order else cv2.resize(t[200:360, 660:860], (400, 320), interpolation=cv2.INTER_CUBIC)[:433])
     tiles = [np.pad(t, ((0, 433 - t.shape[0]), (0, 0), (0, 0))) for t in tiles]
     Image.fromarray(np.concatenate([np.concatenate(tiles[i:i + 7], 1) for i in range(0, 21, 7)])).save(ROOT / "build/rig_layers.png")
+
+
+def split_brim(meta):
+    """Sépare la bordure blanche du bonnet du calque de la tête (rig_brim.png, même cadre) : à la mort, elle reste au sol avec
+    le bonnet pendant que la tête se dissout, et ses os la déplient à plat. La plus grande tache claire et peu saturée, bouchée,
+    plus son trait sombre autour."""
+    head = np.asarray(Image.open(OUT / "rig_head.png").convert("RGBA")).astype(np.float32) / 255
+    rgb, a = head[..., :3], head[..., 3]
+    top, low = rgb.max(2), rgb.min(2)
+    sat = (top - low) / (top + 1e-6)
+    light = ((a > .5) & (top > .55) & (sat < .22)).astype(np.uint8)
+    _, lab, stats, _ = cv2.connectedComponentsWithStats(light, connectivity=4)
+    m = (lab == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
+    cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (3, 3))
+
+    def fill(mask):
+        out = np.pad(mask, 1).copy()
+        cv2.floodFill(out, None, (0, 0), 2)
+        return (out[1:-1, 1:-1] != 2).astype(np.uint8)
+    m = fill(cv2.morphologyEx(fill(m), cv2.MORPH_CLOSE, cross, iterations=3))
+    ring = (cv2.dilate(m, cross, iterations=3) > 0) & (m == 0) & (a > .05) & ((sat < .45) | (top < .25))
+    share = np.clip(cv2.GaussianBlur((m.astype(bool) | ring).astype(np.float32), (0, 0), .6) * 1.6 - .3, 0, 1)
+    out = np.round(head * 255).astype(np.uint8)
+    for name, part in (("brim", share), ("head", 1 - share)):
+        img = out.copy()
+        img[..., 3] = np.round(out[..., 3] * part).astype(np.uint8)
+        Image.fromarray(img, "RGBA").save(OUT / f"rig_{name}.png", optimize=True)
+    meta["layers"]["brim"] = meta["layers"]["head"]
 
 
 if __name__ == "__main__":
