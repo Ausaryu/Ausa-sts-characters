@@ -9,8 +9,8 @@ public abstract class MomijiCard(int cost, CardType type, CardRarity rarity, Tar
 
     public override string CustomPortraitPath => Art.Card(this);
 
-    /// <summary>Appelé quand cette carte, Repérée, est piochée.</summary>
-    public virtual Task OnSpottedDrawn(PlayerChoiceContext ctx) => Task.CompletedTask;
+    /// <summary>Coût tant que cette carte est Repérée, lu par <see cref="Core.MomijiDirector"/>. Par défaut, inchangé.</summary>
+    public virtual decimal SpottedCost(decimal cost) => cost;
 
     protected bool IsSpotted => ScoutCmd.IsSpotted(this);
 

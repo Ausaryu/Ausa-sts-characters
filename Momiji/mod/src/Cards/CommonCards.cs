@@ -139,12 +139,7 @@ public sealed class Ambush() : MomijiCard(2, CardType.Attack, CardRarity.Common,
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(14)];
 
-    public override Task OnSpottedDrawn(PlayerChoiceContext ctx)
-    {
-        EnergyCost.AddThisTurnOrUntilPlayed(-1, reduceOnly: true);
-        InvokeEnergyCostChanged();
-        return Task.CompletedTask;
-    }
+    public override decimal SpottedCost(decimal cost) => Math.Max(0m, cost - 1m);
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

@@ -3,7 +3,7 @@
   "name": "Momiji Inubashiri",
   "author": "ausa",
   "description": "Adds Momiji Inubashiri (Touhou Project) as a playable character: Scout, Scent, Riposte and shogi Pieces that Promote.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "has_pck": true,
   "has_dll": true,
   "dependencies": [

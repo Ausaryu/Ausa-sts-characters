@@ -38,8 +38,11 @@ public sealed class ScentPower : MomijiPower
         return Task.CompletedTask;
     }
 
-    public override decimal ModifyDamageAdditive(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay) =>
-        !_struck && IsTracked(target, props, dealer, cardSource) ? Amount : 0m;
+    /// <summary>Bonus fixe ajouté après tous les multiplicateurs : ni Faiblesse ni autre debuff de l'attaquant ne le réduit.
+    /// Le jeu n'a pas de crochet additif tardif : on rend le facteur qui ajoute exactement le Flair, avec une marge infime
+    /// pour que l'arrondi vers le bas ne perde jamais un point.</summary>
+    public override decimal ModifyDamageMultiplicativeLate(Creature? target, decimal amount, ValueProp props, Creature? dealer, CardModel? cardSource, CardPlay? cardPlay) =>
+        !_struck && amount > 0m && IsTracked(target, props, dealer, cardSource) ? (amount + Amount) / amount + 1e-20m : 1m;
 
     public override async Task AfterDamageReceived(PlayerChoiceContext choiceContext, Creature target, DamageResult result, ValueProp props, Creature? dealer, CardModel? cardSource)
     {

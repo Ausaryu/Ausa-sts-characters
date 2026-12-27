@@ -3,6 +3,15 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.2.1] — 2026-12-27
+### Changed
+- Every card has new art, repainted in the style of Slay the Spire 2.
+- Cliff Dive costs 0 and Ambush costs 1 less for as long as they are Spotted, however they reach your hand, instead of
+  only when drawn while Spotted.
+### Fixed
+- Weak no longer reduces Scent: its bonus damage is now added after every other damage modifier. Vulnerable no longer
+  increases it either.
+
 ## [0.2.0] — 2026-12-25
 ### Changed
 - Promotion is much faster: Pawn, Lance, Silver General, Copper General, Kirin and Drunk Elephant Promote on their

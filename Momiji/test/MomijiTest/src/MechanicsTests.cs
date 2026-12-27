@@ -14,8 +14,9 @@ public static class MechanicsTests
         await Test("scout keeps, discards and spots", Case0);
         await Test("scout reshuffles an empty draw pile", Case1);
         await Test("spotted bonuses", Case2);
-        await Test("cliff dive is free when drawn spotted", Case3);
+        await Test("cliff dive and ambush are cheaper while spotted", Case3);
         await Test("scent adds to the first hit only, then drops by 1", Case4);
+        await Test("weak does not reduce scent", ScentWeak);
         await Test("scent on every enemy, reaping arc keeps it", Case5);
         await Test("white wolf form keeps scent", Case6);
         await Test("riposte strikes back when the hit is blocked, even in part", Case7);
@@ -110,6 +111,13 @@ public static class MechanicsTests
         ScoutCmd.Spot(dive);
         await CardPileCmd.Draw(Bench.Ctx, 1m, Bench.Me);
         Report.Equal("cost", 0, dive.EnergyCost.GetAmountToSpend());
+        CliffDive inHand = await Bench.Give<CliffDive>(PileType.Hand);
+        Report.Equal("not Spotted: 3", 3, inHand.EnergyCost.GetAmountToSpend());
+        ScoutCmd.Spot(inHand);
+        Report.Equal("Spotted in hand, not drawn: 0", 0, inHand.EnergyCost.GetAmountToSpend());
+        Ambush ambush = await Bench.Give<Ambush>(PileType.Hand);
+        ScoutCmd.Spot(ambush);
+        Report.Equal("Ambush Spotted: 1", 1, ambush.EnergyCost.GetAmountToSpend());
     }
 
     private static async Task Case4()
@@ -120,6 +128,14 @@ public static class MechanicsTests
         Report.Equal("4 left", 4, Bench.Amount<ScentPower>(Foe));
         await Bench.Play(await Bench.Give<StrikeMomiji>(PileType.Hand));
         Report.Equal("6 + 4 more", 25, Bench.Lost(Foe));
+    }
+
+    private static async Task ScentWeak()
+    {
+        await Bench.Power<WeakPower>(Bench.Hero, 1);
+        await Bench.Power<ScentPower>(Foe, 5);
+        await Bench.Play(await Bench.Give<StrikeMomiji>(PileType.Hand));
+        Report.Equal("Weak Strike 6 x 0.75 = 4, + 5 Scent", 9, Bench.Lost(Foe));
     }
 
     private static async Task Case5()

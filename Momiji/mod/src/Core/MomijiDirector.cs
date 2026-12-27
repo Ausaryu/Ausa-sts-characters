@@ -32,11 +32,14 @@ public sealed class MomijiDirector : CustomSingletonModel
         {
             return;
         }
-        if (card is MomijiCard own)
-        {
-            await own.OnSpottedDrawn(choiceContext);
-        }
         await MomijiEvents.Raise(card.Owner.Creature.CombatState, l => l.AfterSpottedDrawn(choiceContext, card));
+    }
+
+    /// <summary>Réduction des cartes Repérées : valable tant que la carte l'est, d'où qu'elle soit arrivée en main.</summary>
+    public override bool TryModifyEnergyCostInCombat(CardModel card, decimal originalCost, out decimal modifiedCost)
+    {
+        modifiedCost = card is MomijiCard own && ScoutCmd.IsSpotted(card) ? own.SpottedCost(originalCost) : originalCost;
+        return modifiedCost != originalCost;
     }
 
     public override async Task AfterCardPlayed(PlayerChoiceContext choiceContext, CardPlay cardPlay)
@@ -52,6 +55,7 @@ public sealed class MomijiDirector : CustomSingletonModel
         if (card.Pile?.Type is not (PileType.Draw or PileType.Hand or PileType.Play) && ScoutCmd.IsSpotted(card))
         {
             card.RemoveKeyword(MomijiKeywords.Spotted);
+            card.InvokeEnergyCostChanged();
         }
         return Task.CompletedTask;
     }

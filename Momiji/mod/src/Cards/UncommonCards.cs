@@ -124,12 +124,7 @@ public sealed class CliffDive() : MomijiCard(3, CardType.Attack, CardRarity.Unco
 {
     protected override IEnumerable<DynamicVar> CanonicalVars => [Dmg(20)];
 
-    public override Task OnSpottedDrawn(PlayerChoiceContext ctx)
-    {
-        EnergyCost.SetThisTurnOrUntilPlayed(0, reduceOnly: true);
-        InvokeEnergyCostChanged();
-        return Task.CompletedTask;
-    }
+    public override decimal SpottedCost(decimal cost) => 0m;
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {

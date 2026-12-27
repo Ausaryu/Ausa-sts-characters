@@ -12,6 +12,7 @@ public static class ScoutCmd
         if (!IsSpotted(card))
         {
             card.AddKeyword(MomijiKeywords.Spotted);
+            card.InvokeEnergyCostChanged();
         }
     }
 
