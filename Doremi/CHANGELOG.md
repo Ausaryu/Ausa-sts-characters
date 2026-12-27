@@ -3,6 +3,11 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.4.1] — 2026-12-27
+### Fixed
+- Multiplayer: winning a fight with a card that goes to the Dreamscape (Recurring Dream, Butterfly Needle, or any card under Dream World)
+  could disconnect a player with a state divergence. The winning card now stays out of the Dreamscape for everyone.
+
 ## [0.4.0] — 2026-12-25
 ### Added
 - New rare power, Sound Sleep (3 energy, 2 upgraded): Attacks no longer wake up enemies. A Dozing enemy takes double
