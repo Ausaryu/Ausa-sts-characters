@@ -1,0 +1,6 @@
+{
+  "SEIJA_TWO_FACED.title": "À deux faces",
+  "SEIJA_TWO_FACED.description": "Vous commencez chaque combat à l'[gold]Endroit[/gold]. Cette carte applique la face de votre côté, puis vous fait [gold]basculer[/gold].\nLa flèche sur la carte indique la face active.",
+  "SEIJA_FLIP.title": "Basculer",
+  "SEIJA_FLIP.description": "Passez de l'[gold]Endroit[/gold] à l'[gold]Envers[/gold], ou l'inverse. Votre côté ne change pas entre les tours."
+}

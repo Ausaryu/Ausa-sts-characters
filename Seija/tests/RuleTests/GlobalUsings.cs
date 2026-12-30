@@ -1,0 +1,14 @@
+global using MegaCrit.Sts2.Core.Combat;
+global using MegaCrit.Sts2.Core.Commands;
+global using MegaCrit.Sts2.Core.Entities.Cards;
+global using MegaCrit.Sts2.Core.Entities.Creatures;
+global using MegaCrit.Sts2.Core.Entities.Players;
+global using MegaCrit.Sts2.Core.GameActions.Multiplayer;
+global using MegaCrit.Sts2.Core.Models;
+global using MegaCrit.Sts2.Core.Models.Powers;
+global using SeijaKijin.Cards;
+global using SeijaKijin.Potions;
+global using SeijaKijin.Powers;
+global using SeijaKijin.Relics;
+global using SeijaKijin.Rules;
+global using Character = SeijaKijin.Seija;

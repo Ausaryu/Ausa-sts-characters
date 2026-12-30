@@ -1,0 +1,17 @@
+{
+  "SEIJA_CRACKED_MIRROR.title": "Cracked Mirror",
+  "SEIJA_CRACKED_MIRROR.description": "At the start of your second turn each combat, draw [blue]{Cards}[/blue] {Cards:plural:card|cards}.",
+  "SEIJA_CRACKED_MIRROR.flavor": "Seven years of bad luck. For someone else.",
+  "SEIJA_FLAWLESS_MIRROR.title": "Flawless Mirror",
+  "SEIJA_FLAWLESS_MIRROR.description": "At the start of each of your turns after the first, draw [blue]{Cards}[/blue] {Cards:plural:card|cards}.",
+  "SEIJA_FLAWLESS_MIRROR.flavor": "It only shows what you are not.",
+  "SEIJA_UPSIDE_DOWN_SANDALS.title": "Upside-Down Sandals",
+  "SEIJA_UPSIDE_DOWN_SANDALS.description": "You start each combat [gold]Reversed[/gold].",
+  "SEIJA_UPSIDE_DOWN_SANDALS.flavor": "Her footprints lead away from wherever she went.",
+  "SEIJA_MALLET_REPLICA.title": "Miracle Mallet Replica",
+  "SEIJA_MALLET_REPLICA.description": "The first time you [gold]Flip[/gold] each turn, gain [blue]{Block}[/blue] [gold]Block[/gold].",
+  "SEIJA_MALLET_REPLICA.flavor": "The original demands a price. This one only asks to be held the wrong way.",
+  "SEIJA_WANTED_POSTER.title": "Wanted Poster",
+  "SEIJA_WANTED_POSTER.description": "Every [blue]{Flips}[/blue] times you [gold]Flip[/gold], gain {Energy:energyIcons()}.",
+  "SEIJA_WANTED_POSTER.flavor": "She corrected the drawing herself."
+}

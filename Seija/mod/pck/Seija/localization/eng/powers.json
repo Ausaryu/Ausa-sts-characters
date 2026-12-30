@@ -1,0 +1,20 @@
+{
+  "SEIJA_AMANOJAKU_POWER.title": "Amanojaku",
+  "SEIJA_AMANOJAKU_POWER.description": "When you [gold]Flip[/gold], deal damage to a random enemy.",
+  "SEIJA_AMANOJAKU_POWER.smartDescription": "When you [gold]Flip[/gold], deal [blue]{Amount}[/blue] damage to a random enemy.",
+  "SEIJA_CONTRADICTION_POWER.title": "Contradiction",
+  "SEIJA_CONTRADICTION_POWER.description": "At the end of your turn, gain [gold]Block[/gold] if you are [gold]Upright[/gold], or deal damage to ALL enemies if you are [gold]Reversed[/gold].",
+  "SEIJA_CONTRADICTION_POWER.smartDescription": "At the end of your turn:\n[gold]Upright[/gold]: Gain [blue]{Amount}[/blue] [gold]Block[/gold].\n[gold]Reversed[/gold]: Deal [blue]{Amount}[/blue] damage to ALL enemies.",
+  "SEIJA_REBELLION_POWER.title": "Rebellion",
+  "SEIJA_REBELLION_POWER.description": "The third time you [gold]Flip[/gold] each turn, gain energy and draw.",
+  "SEIJA_REBELLION_POWER.smartDescription": "The third time you [gold]Flip[/gold] each turn, gain [blue]{Amount}[/blue] {energyPrefix:energyIcons(1)} and draw [blue]{Amount}[/blue] {Amount:plural:card|cards}.",
+  "SEIJA_TWO_FACES_POWER.title": "Two Faces",
+  "SEIJA_TWO_FACES_POWER.description": "The first [gold]Two-Faced[/gold] card you play each turn applies both of its faces.",
+  "SEIJA_TWO_FACES_POWER.smartDescription": "{Amount:plural:The first [gold]Two-Faced[/gold] card you play each turn applies|The first [blue]{}[/blue] [gold]Two-Faced[/gold] cards you play each turn apply} both faces.",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.title": "Gensokyo Overturned",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.description": "The first time you [gold]Flip[/gold] each turn, gain [gold]Strength[/gold] and [gold]Dexterity[/gold].",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.smartDescription": "The first time you [gold]Flip[/gold] each turn, gain [blue]{Amount}[/blue] [gold]Strength[/gold] and [blue]{Amount}[/blue] [gold]Dexterity[/gold].",
+  "SEIJA_REVERSED_POWER.description": "[gold]Two-Faced[/gold] cards show their [gold]Reversed[/gold] face. [gold]Flip[/gold] to go back to [gold]Upright[/gold].",
+  "SEIJA_REVERSED_POWER.smartDescription": "[gold]Two-Faced[/gold] cards show their [gold]Reversed[/gold] face. [gold]Flip[/gold] to go back to [gold]Upright[/gold].",
+  "SEIJA_REVERSED_POWER.title": "Reversed"
+}

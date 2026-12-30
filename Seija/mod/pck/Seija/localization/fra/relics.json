@@ -1,0 +1,17 @@
+{
+  "SEIJA_CRACKED_MIRROR.title": "Miroir fêlé",
+  "SEIJA_CRACKED_MIRROR.description": "Au début de votre deuxième tour à chaque combat, piochez [blue]{Cards}[/blue] {Cards:plural:carte|cartes}.",
+  "SEIJA_CRACKED_MIRROR.flavor": "Sept ans de malheur. Pour quelqu'un d'autre.",
+  "SEIJA_FLAWLESS_MIRROR.title": "Miroir sans défaut",
+  "SEIJA_FLAWLESS_MIRROR.description": "Au début de chacun de vos tours après le premier, piochez [blue]{Cards}[/blue] {Cards:plural:carte|cartes}.",
+  "SEIJA_FLAWLESS_MIRROR.flavor": "Il ne montre que ce que l'on n'est pas.",
+  "SEIJA_UPSIDE_DOWN_SANDALS.title": "Sandales à l'envers",
+  "SEIJA_UPSIDE_DOWN_SANDALS.description": "Vous commencez chaque combat à l'[gold]Envers[/gold].",
+  "SEIJA_UPSIDE_DOWN_SANDALS.flavor": "Ses traces de pas partent toujours de là où elle est allée.",
+  "SEIJA_MALLET_REPLICA.title": "Réplique du maillet magique",
+  "SEIJA_MALLET_REPLICA.description": "La première fois que vous [gold]basculez[/gold] à chaque tour, gagnez [blue]{Block}[/blue] d'[gold]Armure[/gold].",
+  "SEIJA_MALLET_REPLICA.flavor": "L'original réclame un prix. Celui-ci demande juste à être tenu à l'envers.",
+  "SEIJA_WANTED_POSTER.title": "Avis de recherche",
+  "SEIJA_WANTED_POSTER.description": "Toutes les [blue]{Flips}[/blue] [gold]bascules[/gold], gagnez {Energy:energyIcons()}.",
+  "SEIJA_WANTED_POSTER.flavor": "Elle a retouché le portrait elle-même."
+}

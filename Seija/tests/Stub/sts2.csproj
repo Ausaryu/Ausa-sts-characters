@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Maquette du moteur, écrite de zéro : seulement les membres du jeu dont Seija se sert, avec les signatures que montrent
+    les mods qui tournent déjà en jeu, et un combat minimal. Elle ne contient aucun code du jeu et ne le remplace pas :
+    une DLL compilée contre elle n'est jamais livrée.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>sts2</AssemblyName>
+    <RootNamespace>MegaCrit.Sts2.Core</RootNamespace>
+    <NoWarn>CS0067;CS0169;CS0414;CS0649;CS8618</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="GodotSharp" Version="4.5.1" />
+    <PackageReference Include="Lib.Harmony" Version="2.4.2" />
+  </ItemGroup>
+  <PropertyGroup><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup><InternalsVisibleTo Include="Seija.RuleTests" /></ItemGroup>
+</Project>

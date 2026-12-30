@@ -1,0 +1,20 @@
+{
+  "SEIJA_AMANOJAKU_POWER.title": "Esprit d'amanojaku",
+  "SEIJA_AMANOJAKU_POWER.description": "Lorsque vous [gold]basculez[/gold], infligez des dégâts à un ennemi aléatoire.",
+  "SEIJA_AMANOJAKU_POWER.smartDescription": "Lorsque vous [gold]basculez[/gold], infligez [blue]{Amount}[/blue] dégâts à un ennemi aléatoire.",
+  "SEIJA_CONTRADICTION_POWER.title": "Contradiction",
+  "SEIJA_CONTRADICTION_POWER.description": "À la fin de votre tour, gagnez de l'[gold]Armure[/gold] à l'[gold]Endroit[/gold], ou infligez des dégâts à TOUS les ennemis à l'[gold]Envers[/gold].",
+  "SEIJA_CONTRADICTION_POWER.smartDescription": "À la fin de votre tour :\n[gold]Endroit[/gold] : gagnez [blue]{Amount}[/blue] d'[gold]Armure[/gold].\n[gold]Envers[/gold] : infligez [blue]{Amount}[/blue] dégâts à TOUS les ennemis.",
+  "SEIJA_REBELLION_POWER.title": "Rébellion",
+  "SEIJA_REBELLION_POWER.description": "La troisième fois que vous [gold]basculez[/gold] à chaque tour, gagnez de l'énergie et piochez.",
+  "SEIJA_REBELLION_POWER.smartDescription": "La troisième fois que vous [gold]basculez[/gold] à chaque tour, gagnez [blue]{Amount}[/blue] {energyPrefix:energyIcons(1)} et piochez [blue]{Amount}[/blue] {Amount:plural:carte|cartes}.",
+  "SEIJA_TWO_FACES_POWER.title": "Les deux visages",
+  "SEIJA_TWO_FACES_POWER.description": "La première carte [gold]à deux faces[/gold] que vous jouez à chaque tour applique ses deux faces.",
+  "SEIJA_TWO_FACES_POWER.smartDescription": "{Amount:plural:La première carte [gold]à deux faces[/gold] que vous jouez à chaque tour applique ses|Les [blue]{}[/blue] premières cartes [gold]à deux faces[/gold] que vous jouez à chaque tour appliquent leurs} deux faces.",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.title": "Gensokyo renversé",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.description": "La première fois que vous [gold]basculez[/gold] à chaque tour, gagnez de la [gold]Force[/gold] et de la [gold]Dextérité[/gold].",
+  "SEIJA_GENSOKYO_OVERTURNED_POWER.smartDescription": "La première fois que vous [gold]basculez[/gold] à chaque tour, gagnez [blue]{Amount}[/blue] de [gold]Force[/gold] et [blue]{Amount}[/blue] de [gold]Dextérité[/gold].",
+  "SEIJA_REVERSED_POWER.description": "Les cartes [gold]à deux faces[/gold] montrent leur face [gold]Envers[/gold]. [gold]Basculez[/gold] pour revenir à l'[gold]Endroit[/gold].",
+  "SEIJA_REVERSED_POWER.smartDescription": "Les cartes [gold]à deux faces[/gold] montrent leur face [gold]Envers[/gold]. [gold]Basculez[/gold] pour revenir à l'[gold]Endroit[/gold].",
+  "SEIJA_REVERSED_POWER.title": "Envers"
+}
