@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.CardSelection;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Commands.Builders;
 using MegaCrit.Sts2.Core.Entities.Cards;
@@ -15,6 +16,15 @@ namespace MegaCrit.Sts2.Core.ValueProps
 {
     [Flags]
     public enum ValueProp { None = 0, Move = 1, Unpowered = 2, Unblockable = 4 }
+}
+
+namespace MegaCrit.Sts2.Core.CardSelection
+{
+    public readonly struct CardSelectorPrefs(LocString prompt, int count)
+    {
+        public LocString Prompt => prompt;
+        public int Count => count;
+    }
 }
 
 namespace MegaCrit.Sts2.Core.GameActions.Multiplayer
@@ -134,12 +144,6 @@ namespace MegaCrit.Sts2.Core.Commands
             card.Pile = card.Owner.Piles[pile];
             card.Pile.List.Add(card);
         }
-    }
-
-    public readonly struct CardSelectorPrefs(LocString prompt, int count)
-    {
-        public LocString Prompt => prompt;
-        public int Count => count;
     }
 
     public static class CardSelectCmd

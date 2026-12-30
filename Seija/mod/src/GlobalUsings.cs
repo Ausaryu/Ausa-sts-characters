@@ -1,7 +1,4 @@
-global using System;
-global using System.Collections.Generic;
-global using System.Linq;
-global using System.Threading.Tasks;
+global using MegaCrit.Sts2.Core.CardSelection;
 global using MegaCrit.Sts2.Core.Combat;
 global using MegaCrit.Sts2.Core.Commands;
 global using MegaCrit.Sts2.Core.Entities.Cards;
@@ -13,3 +10,7 @@ global using MegaCrit.Sts2.Core.Localization;
 global using MegaCrit.Sts2.Core.Localization.DynamicVars;
 global using MegaCrit.Sts2.Core.Models;
 global using MegaCrit.Sts2.Core.ValueProps;
+global using System;
+global using System.Collections.Generic;
+global using System.Linq;
+global using System.Threading.Tasks;
