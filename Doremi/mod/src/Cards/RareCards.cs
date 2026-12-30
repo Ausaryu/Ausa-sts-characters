@@ -200,7 +200,7 @@ public sealed class BridgeOfDreams() : DoremiCard(1, CardType.Skill, CardRarity.
         }
     }
 
-    protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1m);
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
 }
 
 /// <summary>Rêve toute la main.</summary>

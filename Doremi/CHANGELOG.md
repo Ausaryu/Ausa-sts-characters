@@ -3,6 +3,10 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.4.2] — 2026-12-28
+### Changed
+- Bridge of Dreams: upgrading it now lowers its cost to 0 instead of drawing 1 more card (still 2 cards).
+
 ## [0.4.1] — 2026-12-27
 ### Changed
 - Every card has new art, repainted in the style of Slay the Spire 2.
