@@ -3,8 +3,9 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STEAM_LIB="${STEAM_LIB:-/run/media/ausa/Nvme/Jeux/Steam/steamapps}"
 STS2_DIR="${STS2_DIR:-$STEAM_LIB/common/Slay the Spire 2}"
 # SDK .NET : celui du projet Classic, celui du serveur, sinon celui du PATH.
+TOOLS="${TOOLS_DIR:-$ROOT/../../SlayTheSpire2Classic/tools}"
 DOTNET=dotnet
-for sdk in "${TOOLS_DIR:-$ROOT/../../SlayTheSpire2Classic/tools}/dotnet" "$HOME/.local/share/sts2-tools/dotnet"; do
+for sdk in "$TOOLS/dotnet" "$HOME/.local/share/sts2-tools/dotnet"; do
   if [ -x "$sdk/dotnet" ]; then DOTNET="$sdk/dotnet"; export DOTNET_ROOT="$sdk"; break; fi
 done
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1

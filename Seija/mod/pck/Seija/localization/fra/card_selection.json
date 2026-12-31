@@ -1,4 +1,6 @@
 {
   "SEIJA_TO_TURN_CONTRARY": "Choisir une carte à mettre à contresens.",
-  "SEIJA_TO_SWAP": "Choisir [blue]{Amount}[/blue] cartes dont échanger les coûts."
+  "SEIJA_TO_SWAP": "Choisir [blue]{Amount}[/blue] cartes dont échanger les coûts.",
+  "SEIJA_TO_LEVEL_DOWN": "Choisissez une carte à rendre moins chère.",
+  "SEIJA_TO_MIRROR": "Choisissez une carte à refléter."
 }

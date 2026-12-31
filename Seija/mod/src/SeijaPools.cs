@@ -43,6 +43,10 @@ public sealed class SeijaRelicPool : RelicPoolModel
         ModelDb.Relic<SeijaUpsideDownSandals>(),
         ModelDb.Relic<SeijaMalletReplica>(),
         ModelDb.Relic<SeijaWantedPoster>(),
+        ModelDb.Relic<SeijaPaperCrown>(),
+        ModelDb.Relic<SeijaStolenDrum>(),
+        ModelDb.Relic<SeijaTwoSidedSeal>(),
+        ModelDb.Relic<SeijaFalseBottom>(),
     ];
 }
 
@@ -52,5 +56,6 @@ public sealed class SeijaPotionPool : PotionPoolModel
 
     public override Color LabOutlineColor => new("d9534a");
 
-    protected override IEnumerable<PotionModel> GenerateAllPotions() => [ModelDb.Potion<SeijaUpsideDownBottle>()];
+    protected override IEnumerable<PotionModel> GenerateAllPotions() => 
+        [ModelDb.Potion<SeijaUpsideDownBottle>(), ModelDb.Potion<SeijaDuplicitySerum>(), ModelDb.Potion<SeijaInversionElixir>()];
 }

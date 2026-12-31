@@ -104,3 +104,61 @@ public sealed class SeijaWantedPoster() : SeijaRelic(RelicRarity.Rare, Term.Flip
         }
     }
 }
+
+public sealed class SeijaPaperCrown() : SeijaRelic(RelicRarity.Common, Term.Flip)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(4, ValueProp.Unpowered)];
+
+    public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (participants.Contains(Owner.Creature) && Sense.FlipsThisTurn(Owner) == 0)
+        {
+            Flash();
+            await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.BaseValue, ValueProp.Unpowered, null);
+        }
+    }
+}
+
+public sealed class SeijaStolenDrum() : SeijaRelic(RelicRarity.Uncommon)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<VulnerablePower>(2)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<VulnerablePower>()];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        // The first of the strongest enemies, in their order, so that every client picks the same.
+        if (player == Owner && player.PlayerCombatState?.TurnNumber == 1
+            && Owner.Creature.CombatState!.HittableEnemies.MaxBy(enemy => enemy.CurrentHp) is { } strongest)
+        {
+            Flash();
+            await PowerCmd.Apply<VulnerablePower>(choiceContext, strongest, DynamicVars.Vulnerable.BaseValue, Owner.Creature, null);
+        }
+    }
+}
+
+public sealed class SeijaTwoSidedSeal() : SeijaRelic(RelicRarity.Rare, Term.TwoFaced)
+{
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player == Owner && player.PlayerCombatState?.TurnNumber == 1)
+        {
+            Flash();
+            await PowerCmd.Apply<SeijaDoubleAgentPower>(choiceContext, Owner.Creature, 1m, Owner.Creature, null);
+        }
+    }
+}
+
+public sealed class SeijaFalseBottom() : SeijaRelic(RelicRarity.Shop)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new CardsVar(2)];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player == Owner && player.PlayerCombatState?.TurnNumber == 1)
+        {
+            Flash();
+            await DrawPile.TakeFromBottom(choiceContext, Owner, DynamicVars.Cards.IntValue);
+        }
+    }
+}

@@ -148,10 +148,12 @@ def over(back: Image.Image, front: Image.Image) -> Image.Image:
 def main() -> None:
     cards = classes("Cards", r"SeijaCard|TwoFacedCard|TwoFacedStrike|SeijaPowerCard<\w+>")
     for name in cards:
+        if (IMG / f"packed/card_portraits/seija/{slug(name)}.webp").exists():   # vraie illustration : tools/card_art.py
+            continue
         image = portrait(name)
         save(image, f"packed/card_portraits/seija/{slug(name)}")
         save(image.resize((250, 190), Image.LANCZOS), f"seija/atlases/card_atlas/seija/{slug(name)}")
-    powers = classes("Powers", "SeijaPower")
+    powers = classes("Powers", "SeijaPower|TemporaryStrengthPower")
     for name in powers:
         down = True if name == "SeijaReversedPower" else None
         save(emblem(name, 256, down), f"powers/{slug(name)}")

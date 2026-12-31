@@ -31,7 +31,7 @@ Première version complète, validée par l'utilisateur en solo et en multijoueu
 1. `bash scripts/version.sh set X.Y.Z` selon la section 2.
 2. Ajouter une entrée en tête de `CHANGELOG.md`, datée, avec les rubriques utiles : Added, Changed, Fixed, Removed.
    On décrit ce que le joueur voit, en anglais simple. `install.sh` refuse une version sans entrée.
-3. Lancer les tests : `bash scripts/test_rules.sh`.
+3. Lancer les tests : `bash scripts/test_game.sh`.
 4. Installer, jeu fermé : `bash scripts/install.sh`.
 5. Commiter avec le message `Seija vX.Y.Z : <résumé>`.
 6. Poser le tag annoté `seija-vX.Y.Z` : `bash scripts/version.sh tag`. Il n'est poussé que s'il existe un dépôt distant `origin`.

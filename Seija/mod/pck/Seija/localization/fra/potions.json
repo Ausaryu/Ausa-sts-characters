@@ -1,4 +1,8 @@
 {
   "SEIJA_UPSIDE_DOWN_BOTTLE.title": "Bouteille à l'envers",
-  "SEIJA_UPSIDE_DOWN_BOTTLE.description": "Piochez [blue]{Cards}[/blue] {Cards:plural:carte|cartes}.\n[gold]Basculez[/gold]."
+  "SEIJA_UPSIDE_DOWN_BOTTLE.description": "Piochez [blue]{Cards}[/blue] {Cards:plural:carte|cartes}.\n[gold]Basculez[/gold].",
+  "SEIJA_DUPLICITY_SERUM.title": "Sérum de duplicité",
+  "SEIJA_DUPLICITY_SERUM.description": "Les [blue]{SeijaDoubleAgentPower}[/blue] prochaines cartes [gold]à deux faces[/gold] que vous jouez appliquent leurs deux faces.",
+  "SEIJA_INVERSION_ELIXIR.title": "Élixir d'inversion",
+  "SEIJA_INVERSION_ELIXIR.description": "Ce tour, chaque carte de votre [gold]Main[/gold] coûte 3 moins son coût."
 }

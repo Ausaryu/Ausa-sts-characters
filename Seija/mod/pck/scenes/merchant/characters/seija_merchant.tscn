@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Screens/Shops/NMerchantCharacter.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/seija/seija_rig.tscn" id="rig"]
+
+[node name="SeijaMerchant" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Visuals" parent="." instance=ExtResource("rig")]
+position = Vector2(0, 0)
+scale = Vector2(0.2585, 0.2585)
+
+[node name="AnimationPlayer" parent="Visuals"]
+autoplay = "Idle"

@@ -1,6 +1,5 @@
 using System.Runtime.CompilerServices;
 using SeijaKijin.Cards;
-using SeijaKijin.Powers;
 using SeijaKijin.Relics;
 
 namespace SeijaKijin.Rules;
@@ -25,6 +24,9 @@ public static class Sense
             : 0;
 
     public static int FlipsThisTurn(CardModel card) => card.IsMutable && card.Owner is { } owner ? FlipsThisTurn(owner) : 0;
+
+    public static int FlipsThisCombat(CardModel card) =>
+        card.IsMutable && card.Owner?.PlayerCombatState is { } state && s_flips.TryGetValue(state, out FlipCount? count) ? count.Total : 0;
 
     public static Task Flip(PlayerChoiceContext context, Player player, CardModel? source = null) =>
         Set(context, player, !IsReversed(player), source);
@@ -55,6 +57,7 @@ public static class Sense
         FlipCount count = s_flips.GetOrCreateValue(state);
         count.Flips = count.Turn == state.TurnNumber ? count.Flips + 1 : 1;
         count.Turn = state.TurnNumber;
+        count.Total++;
         RefreshHand(player);
 
         // The listeners are called here, in the order the game keeps them, so that every client does the same.
@@ -76,5 +79,6 @@ public static class Sense
     {
         public int Turn = -1;
         public int Flips;
+        public int Total;
     }
 }

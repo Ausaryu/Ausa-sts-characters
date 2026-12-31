@@ -6,7 +6,7 @@ using SeijaKijin.Cards;
 
 namespace SeijaKijin.Visuals;
 
-/// <summary>The arrow on the top right corner of a two-faced card: up when it shows its Upright face, down when Reversed.</summary>
+/// <summary>The arrow under the cost of a two-faced card, where the next card of the hand does not cover it: up when it shows its Upright face, down when Reversed.</summary>
 [HarmonyPatch(typeof(NCard), nameof(NCard.UpdateVisuals))]
 internal static class FaceBadge
 {
@@ -34,8 +34,8 @@ internal static class FaceBadge
                 ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
                 StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
                 MouseFilter = Control.MouseFilterEnum.Ignore,
-                Size = new Vector2(72, 72),
-                Position = new Vector2(96, -238),
+                Size = new Vector2(60, 60),
+                Position = new Vector2(-178, -138),
             };
             body.AddChild(badge);
         }

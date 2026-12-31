@@ -36,11 +36,11 @@ public abstract class TwoFacedStrike(
     protected override void OnUpgrade() => UpgradeFaces(uprightUpgrade, reversedUpgrade);
 }
 
-public sealed class SeijaReverseNeedle() : TwoFacedStrike(1, CardRarity.Basic, TargetType.AnyEnemy, 6, 10, 2, 3);
+public sealed class SeijaReverseNeedle() : TwoFacedStrike(1, CardRarity.Basic, TargetType.AnyEnemy, 6, 9, 2, 3);
 
 public sealed class SeijaElusiveCloth() : TwoFacedCard(1, CardType.Skill, CardRarity.Basic, TargetType.Self)
 {
-    protected override IEnumerable<DynamicVar> CanonicalVars => BlockFaces(5, 9);
+    protected override IEnumerable<DynamicVar> CanonicalVars => BlockFaces(5, 8);
 
     protected override Task PlayUpright(PlayerChoiceContext context, CardPlay play) => GainCalculatedBlock(play);
 

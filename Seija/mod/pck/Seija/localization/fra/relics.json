@@ -13,5 +13,17 @@
   "SEIJA_MALLET_REPLICA.flavor": "L'original réclame un prix. Celui-ci demande juste à être tenu à l'envers.",
   "SEIJA_WANTED_POSTER.title": "Avis de recherche",
   "SEIJA_WANTED_POSTER.description": "Toutes les [blue]{Flips}[/blue] [gold]bascules[/gold], gagnez {Energy:energyIcons()}.",
-  "SEIJA_WANTED_POSTER.flavor": "Elle a retouché le portrait elle-même."
+  "SEIJA_WANTED_POSTER.flavor": "Elle a retouché le portrait elle-même.",
+  "SEIJA_PAPER_CROWN.title": "Couronne de papier",
+  "SEIJA_PAPER_CROWN.description": "À la fin de votre tour, si vous n'avez pas [gold]basculé[/gold] pendant ce tour, gagnez [blue]{Block}[/blue] d'[gold]Armure[/gold].",
+  "SEIJA_PAPER_CROWN.flavor": "On dit qu'une couronne est lourde à porter. Celle-ci pèse trois grammes.",
+  "SEIJA_STOLEN_DRUM.title": "Tambour volé",
+  "SEIJA_STOLEN_DRUM.description": "Au début de chaque combat, appliquez [gold]Vulnérable[/gold] ([blue]{VulnerablePower}[/blue]) à l'ennemi qui a le plus de PV.",
+  "SEIJA_STOLEN_DRUM.flavor": "On en joue de l'intérieur.",
+  "SEIJA_TWO_SIDED_SEAL.title": "Sceau à double face",
+  "SEIJA_TWO_SIDED_SEAL.description": "La première carte [gold]à deux faces[/gold] que vous jouez à chaque combat applique ses deux faces.",
+  "SEIJA_TWO_SIDED_SEAL.flavor": "Signé des deux côtés, par deux personnes différentes.",
+  "SEIJA_FALSE_BOTTOM.title": "Double fond",
+  "SEIJA_FALSE_BOTTOM.description": "Au début de chaque combat, placez [blue]{Cards}[/blue] {Cards:plural:carte|cartes} du dessous de votre [gold]Pioche[/gold] dans votre [gold]Main[/gold].",
+  "SEIJA_FALSE_BOTTOM.flavor": "Le meilleur n'est jamais sur le dessus."
 }

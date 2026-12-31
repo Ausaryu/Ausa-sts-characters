@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/RestSite/NRestSiteCharacter.cs" id="script"]
+[ext_resource type="PackedScene" path="res://scenes/seija/seija_rig.tscn" id="rig"]
+[ext_resource type="PackedScene" path="res://scenes/ui/selection_reticle.tscn" id="reticle"]
+
+[node name="SeijaRestSite" type="Node2D"]
+script = ExtResource("script")
+
+[node name="Visuals" parent="." instance=ExtResource("rig")]
+position = Vector2(0, 165)
+scale = Vector2(0.3525, 0.3525)
+
+[node name="AnimationPlayer" parent="Visuals"]
+autoplay = "Rest"
+
+[node name="ControlRoot" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="SelectionReticle" parent="ControlRoot" instance=ExtResource("reticle")]
+unique_name_in_owner = true
+offset_left = -170.0
+offset_top = -230.0
+offset_right = 190.0
+offset_bottom = 160.0
+
+[node name="Hitbox" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -170.0
+offset_top = -230.0
+offset_right = 190.0
+offset_bottom = 160.0
+
+[node name="ThoughtBubbleRight" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = 120.0
+offset_top = -215.0
+offset_right = 120.0
+offset_bottom = -215.0
+
+[node name="ThoughtBubbleLeft" type="Control" parent="ControlRoot"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 0
+offset_left = -90.0
+offset_top = -215.0
+offset_right = -90.0
+offset_bottom = -215.0

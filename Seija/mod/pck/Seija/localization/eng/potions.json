@@ -1,4 +1,8 @@
 {
   "SEIJA_UPSIDE_DOWN_BOTTLE.title": "Upside-Down Bottle",
-  "SEIJA_UPSIDE_DOWN_BOTTLE.description": "Draw [blue]{Cards}[/blue] {Cards:plural:card|cards}.\n[gold]Flip[/gold]."
+  "SEIJA_UPSIDE_DOWN_BOTTLE.description": "Draw [blue]{Cards}[/blue] {Cards:plural:card|cards}.\n[gold]Flip[/gold].",
+  "SEIJA_DUPLICITY_SERUM.title": "Duplicity Serum",
+  "SEIJA_DUPLICITY_SERUM.description": "The next [blue]{SeijaDoubleAgentPower}[/blue] [gold]Two-Faced[/gold] cards you play apply both faces.",
+  "SEIJA_INVERSION_ELIXIR.title": "Inversion Elixir",
+  "SEIJA_INVERSION_ELIXIR.description": "Each card in your [gold]Hand[/gold] costs 3 minus its cost this turn."
 }

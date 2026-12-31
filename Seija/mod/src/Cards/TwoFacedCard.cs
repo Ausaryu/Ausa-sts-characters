@@ -1,4 +1,3 @@
-using SeijaKijin.Powers;
 using SeijaKijin.Rules;
 
 namespace SeijaKijin.Cards;
@@ -37,6 +36,12 @@ public abstract class TwoFacedCard(int cost, CardType type, CardRarity rarity, T
     {
         bool reversed = ShowsReversed;
         bool both = Owner.Creature.GetPower<SeijaTwoFacesPower>()?.TryUse() ?? false;
+        if (!both && Owner.Creature.GetPower<SeijaDoubleAgentPower>() is { } agent)
+        {
+            both = true;
+            await PowerCmd.Decrement(agent);
+        }
+
         try
         {
             await Apply(reversed, choiceContext, cardPlay);

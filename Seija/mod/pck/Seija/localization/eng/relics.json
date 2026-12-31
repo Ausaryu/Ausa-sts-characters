@@ -13,5 +13,17 @@
   "SEIJA_MALLET_REPLICA.flavor": "The original demands a price. This one only asks to be held the wrong way.",
   "SEIJA_WANTED_POSTER.title": "Wanted Poster",
   "SEIJA_WANTED_POSTER.description": "Every [blue]{Flips}[/blue] times you [gold]Flip[/gold], gain {Energy:energyIcons()}.",
-  "SEIJA_WANTED_POSTER.flavor": "She corrected the drawing herself."
+  "SEIJA_WANTED_POSTER.flavor": "She corrected the drawing herself.",
+  "SEIJA_PAPER_CROWN.title": "Paper Crown",
+  "SEIJA_PAPER_CROWN.description": "At the end of your turn, if you have not [gold]Flipped[/gold] this turn, gain [blue]{Block}[/blue] [gold]Block[/gold].",
+  "SEIJA_PAPER_CROWN.flavor": "Heavy is the head. This one weighs three grams.",
+  "SEIJA_STOLEN_DRUM.title": "Stolen Drum",
+  "SEIJA_STOLEN_DRUM.description": "At the start of each combat, apply [blue]{VulnerablePower}[/blue] [gold]Vulnerable[/gold] to the enemy with the most HP.",
+  "SEIJA_STOLEN_DRUM.flavor": "Beaten from the inside.",
+  "SEIJA_TWO_SIDED_SEAL.title": "Two-Sided Seal",
+  "SEIJA_TWO_SIDED_SEAL.description": "The first [gold]Two-Faced[/gold] card you play each combat applies both faces.",
+  "SEIJA_TWO_SIDED_SEAL.flavor": "Signed on both sides, by two different people.",
+  "SEIJA_FALSE_BOTTOM.title": "False Bottom",
+  "SEIJA_FALSE_BOTTOM.description": "At the start of each combat, put the bottom [blue]{Cards}[/blue] {Cards:plural:card|cards} of your [gold]Draw Pile[/gold] into your [gold]Hand[/gold].",
+  "SEIJA_FALSE_BOTTOM.flavor": "The best things are never on top."
 }

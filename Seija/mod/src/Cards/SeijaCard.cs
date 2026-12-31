@@ -1,5 +1,5 @@
+using SeijaKijin.Rules;
 using MegaCrit.Sts2.Core.Commands.Builders;
-using MegaCrit.Sts2.Core.Models.Powers;
 
 namespace SeijaKijin.Cards;
 
@@ -63,6 +63,55 @@ public abstract class SeijaCard(int cost, CardType type, CardRarity rarity, Targ
         target.IsAlive
             ? PowerCmd.Apply<TPower>(context, target, DynamicVars[typeof(TPower).Name].BaseValue, Owner.Creature, this)
             : Task.CompletedTask;
+
+    /// <summary>Whether the enemy has more HP than the owner of the card.</summary>
+    protected static bool IsStronger(CardModel card, Creature? target) =>
+        card.IsMutable && target is not null && card.Owner is { } owner && target.CurrentHp > owner.Creature.CurrentHp;
+
+    protected Task TakeFromBottom(PlayerChoiceContext context, int count) => DrawPile.TakeFromBottom(context, Owner, count);
+
+    protected async Task InflictAll<TPower>(PlayerChoiceContext context)
+        where TPower : PowerModel
+    {
+        foreach (Creature enemy in CombatState!.HittableEnemies.ToList())
+        {
+            await Inflict<TPower>(context, enemy);
+        }
+    }
+
+    /// <summary>Moves Strength from the enemy to the owner. Artifact may keep it.</summary>
+    protected async Task StealStrength(PlayerChoiceContext context, Creature target, int amount)
+    {
+        if (amount <= 0 || target.IsDead)
+        {
+            return;
+        }
+
+        int before = target.GetPowerAmount<StrengthPower>();
+        await PowerCmd.Apply<StrengthPower>(context, target, -amount, Owner.Creature, this);
+        if (before - target.GetPowerAmount<StrengthPower>() is > 0 and int taken)
+        {
+            await PowerCmd.Apply<StrengthPower>(context, Owner.Creature, taken, Owner.Creature, this);
+        }
+    }
+
+    /// <summary>What the card costs now, without the discounts of powers. Zero for a card which costs X or cannot be played.</summary>
+    internal static int Rank(CardModel card) =>
+        card.EnergyCost.CostsX ? 0 : Math.Max(0, card.EnergyCost.GetWithModifiers(CostModifiers.Local));
+
+    internal static bool HasRank(CardModel card) => !card.EnergyCost.CostsX && card.EnergyCost.Canonical >= 0;
+
+    internal static void SetRank(CardModel card, int cost)
+    {
+        card.EnergyCost.SetThisTurnOrUntilPlayed(cost);
+        card.InvokeEnergyCostChanged();
+    }
+
+    /// <summary>The other cards in the hand of its owner, none for a card shown outside a combat.</summary>
+    protected static IEnumerable<CardModel> OtherCardsInHand(CardModel card) =>
+        card.IsMutable && card.Owner?.PlayerCombatState is not null
+            ? PileType.Hand.GetPile(card.Owner).Cards.Where(other => other != card)
+            : [];
 
     protected static DamageVar Damage(decimal amount) => new(amount, ValueProp.Move);
 

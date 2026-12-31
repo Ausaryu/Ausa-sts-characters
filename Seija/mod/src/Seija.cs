@@ -9,7 +9,7 @@ namespace SeijaKijin;
 
 public sealed class Seija : CharacterModel, IVisualFallback
 {
-    /// <summary>Until she has her own: the model, the animations, the energy counter and the sounds are borrowed.</summary>
+    /// <summary>Until she has her own: the energy counter and the sounds are borrowed.</summary>
     public string FallbackVisualEntry => "IRONCLAD";
 
     public override CharacterGender Gender => CharacterGender.Feminine;
@@ -38,9 +38,9 @@ public sealed class Seija : CharacterModel, IVisualFallback
 
     public override IReadOnlyList<RelicModel> StartingRelics => [ModelDb.Relic<SeijaCrackedMirror>()];
 
-    public override float AttackAnimDelay => 0.15f;
+    public override float AttackAnimDelay => 0.25f;
 
-    public override float CastAnimDelay => 0.25f;
+    public override float CastAnimDelay => 0.3f;
 
     public override Color EnergyLabelOutlineColor => new("4a1220");
 

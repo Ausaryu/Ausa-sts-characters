@@ -13,20 +13,12 @@
     <!-- Le jeu lit chaque *.json du dossier d'un mod comme un manifeste : pas de deps.json. -->
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <OutputPath Condition="'$(Sts2Stub)' != ''">bin/stub/</OutputPath>
     <PathMap>$(MSBuildProjectDirectory)=/_/Seija</PathMap>
   </PropertyGroup>
   <!-- Sts2Data : dossier data_sts2_* du jeu, donné par scripts/common.sh. -->
-  <ItemGroup Condition="'$(Sts2Stub)' == ''">
+  <ItemGroup>
     <Reference Include="sts2"><HintPath>$(Sts2Data)/sts2.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(Sts2Data)/0Harmony.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="GodotSharp"><HintPath>$(Sts2Data)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
-  </ItemGroup>
-  <!-- Sts2Stub=1 : compile contre la maquette de tests/Stub, sans le jeu. Ne sert qu'aux vérifications. -->
-  <ItemGroup Condition="'$(Sts2Stub)' != ''">
-    <ProjectReference Include="../tests/Stub/sts2.csproj" Private="false" />
-  </ItemGroup>
-  <ItemGroup>
-    <InternalsVisibleTo Include="Seija.RuleTests" />
   </ItemGroup>
 </Project>
