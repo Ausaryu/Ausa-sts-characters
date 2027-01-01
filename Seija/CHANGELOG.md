@@ -3,6 +3,12 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.1.1] — 2027-01-01
+### Changed
+- Smoother gestures: her head, arms and legs now follow through instead of stopping all at once. Casting, getting hit and
+  winning a combat have been redrawn.
+- New expressions: a sly closed-mouth smile while idle, and new hurt and knocked-out faces. Her toothy grin is for attacks, spells and Flips.
+
 ## [0.1.0] — 2027-01-01
 ### Added
 - New character: Seija Kijin (Touhou Project), with 91 cards, 9 relics and 3 potions. Her Two-Faced cards apply their Upright

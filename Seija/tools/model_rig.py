@@ -38,7 +38,10 @@ WIND={'hair_b':(2,.3),'hair_b2':(3.4,1),'hair_u':(2.2,.7),'hair_d':(2,1.2),'lock
  'sk_l':(1,.2),'sk_l2':(1.8,.8),'sk_l3':(3.2,1.5),'sk_m':(.8,.6),'sk_m2':(1.5,1.2),'sk_m3':(2.8,1.9),'sk_n':(.8,1),'sk_n2':(1.5,1.6),'sk_n3':(2.8,2.3),'sk_r':(.6,1.2),'sk_r2':(1.2,1.8),'sk_r3':(3,2.5),
  'bow':(1.4,0),'rib_a':(4,.4),'rib_a2':(7,1.2),'rib_a3':(10,2.1),'rib_b':(4,.9),'rib_b2':(7,1.7),'rib_b3':(10,2.6)}
 RIGIDE={'head':0}
-FACES=['f_attente','f_clin','f_langue','f_cri','f_rire','f_mal','f_ko']
+# Souplesse des gestes : chaque os rattrape sa pose clé comme un ressort (vivacité, amortissement). Plus il est loin du bassin, plus il traîne et dépasse.
+SOUPLE={'hips':(58,.8),'spine':(52,.72),'chest':(46,.66),'head':(34,.52),'arm_r':(44,.62),'fore_r':(35,.52),'hand_r':(28,.46),'arm_l':(40,.6),'fore_l':(40,.6),
+ 'thigh_l':(44,.64),'shin_l':(33,.52),'foot_l':(26,.46),'thigh_r':(41,.62),'shin_r':(31,.5),'foot_r':(25,.46)}
+FACES=['f_calme','f_calme_clin','f_attente','f_clin','f_langue','f_cri','f_rire','f_mal','f_ko']
 MESHES=[  # de l'arrière vers l'avant : calque, pas de la grille, os et épaisseur rigide
  ('bow',18,{'hips':10,'bow':50,'rib_a':18,'rib_a2':20,'rib_a3':26,'rib_b':18,'rib_b2':22,'rib_b3':28}),
  ('arm_r',14,{'arm_r':28,'fore_r':14,'hand_r':14}),
@@ -62,8 +65,9 @@ def wave(L,cycles,amp,delay=0.,mean=0.):
     n=cycles*8; return [(L*i/n,mean+amp*math.sin(2*math.pi*(cycles*i/n-delay)),'lin') for i in range(n+1)]
 
 ANIMS={
- # Elle flotte, bat des jambes, pointe le sol du doigt et tire la langue une fois par boucle.
- 'Idle':dict(length=8,loop=True,face={'f_clin':[(1.5,1.62),(3.6,3.72),(7.1,7.22)],'f_langue':[(4.7,5.9)]},pose={
+ # Au repos ('calme'), sourire en coin bouche fermée ; le sourire à pleines dents est celui des gestes où elle prépare un mauvais coup.
+ # Elle flotte, bat des jambes et pointe le sol du doigt.
+ 'Idle':dict(length=8,loop=True,calme=True,face={'f_calme_clin':[(1.5,1.62),(3.6,3.72),(7.1,7.22)]},pose={
   'hips.y':wave(8,2,20),'hips.x':wave(8,1,7,.1),'hips':wave(8,1,1.5,.15),'spine':wave(8,2,1.2,.1),'chest':wave(8,2,1.4,.2),'chest.s':wave(8,2,.012,.1,.012),
   'head':[(0,0,'io'),(1.2,-2,'io'),(2.8,2,'io'),(4.3,0,'io'),(4.75,-7,'out'),(5.1,4,'io'),(5.8,2,'io'),(6.6,-1,'io'),(8,0,'io')],
   'arm_r':[(0,0,'io'),(2,-4,'io'),(4.3,1,'io'),(4.8,-9,'out'),(5.7,-6,'io'),(6.8,1,'io'),(8,0,'io')],
@@ -72,39 +76,43 @@ ANIMS={
   'arm_l':wave(8,2,1.6,.3),'fore_l':wave(8,2,-1.6,.3),
   'thigh_l':wave(8,2,4,.2),'shin_l':wave(8,2,8,.32,2),'foot_l':wave(8,2,6,.45),'thigh_r':wave(8,2,3,.7),'shin_r':wave(8,2,9,.82,2),'foot_r':wave(8,2,7,.95)}),
  # Doigt tendu : elle se ramasse, puis désigne la cible de tout l'élan du corps.
- 'Attack':dict(length=.95,face={'f_cri':[(.12,.62)]},pose=table([0,.13,.19,.25,.33,.52,.95],['out','io','in','out','io','io'],{
+ 'Attack':dict(length=.95,face={'f_cri':[(.1,.62)]},pose=table([0,.09,.135,.19,.28,.5,.95],['out','io','in','out','io','io'],{
   'hips.x':[0,-58,-64,96,128,116,0],'hips.y':[0,22,26,-6,-12,-6,0],'hips':[0,-9,-10,10,13,10,0],'spine':[0,-8,-9,7,9,7,0],'chest':[0,-9,-10,7,10,8,0],'head':[0,12,14,-12,-16,-12,0],
   'arm_r':[0,34,38,-34,-46,-42,0],'fore_r':[0,-70,-76,16,30,26,0],'hand_r':[0,-20,-24,-50,-62,-56,0],'arm_l':[0,-10,-12,16,20,16,0],'fore_l':[0,8,10,-14,-18,-14,0],
   'thigh_l':[0,-10,-12,22,30,24,0],'shin_l':[0,16,18,22,14,12,0],'thigh_r':[0,-10,-12,14,20,16,0],'shin_r':[0,20,22,18,8,8,0],'foot_l':[0,6,8,16,18,12,0]})),
  # Coup de sandale.
- 'Attack2':dict(length=1.0,face={'f_cri':[(.16,.6)]},pose=table([0,.15,.21,.27,.35,.54,1.0],['out','io','in','out','io','io'],{
+ 'Attack2':dict(length=1.0,face={'f_cri':[(.1,.6)]},pose=table([0,.085,.125,.185,.28,.52,1.0],['out','io','in','out','io','io'],{
   'hips.x':[0,-44,-50,88,120,108,0],'hips.y':[0,-34,-40,-26,-18,-14,0],'hips':[0,9,10,-20,-26,-22,0],'spine':[0,7,8,-6,-8,-6,0],'chest':[0,7,8,-4,-5,-4,0],'head':[0,-9,-11,20,26,21,0],
   'thigh_r':[0,-8,-10,6,10,8,0],'shin_r':[0,38,44,-58,-66,-56,0],'foot_r':[0,14,16,-18,-24,-18,0],'thigh_l':[0,-14,-16,30,38,32,0],'shin_l':[0,22,26,16,8,10,0],
   'arm_r':[0,-14,-16,34,44,36,0],'fore_r':[0,-20,-24,10,16,12,0],'arm_l':[0,-8,-10,20,26,20,0],'fore_l':[0,6,8,-16,-22,-16,0]})),
- # Sort : le doigt qui pointait vers le bas remonte vers le ciel.
- 'Cast':dict(length=1.1,face={'f_langue':[(.3,.86)]},pose=table([0,.16,.36,.7,1.1],['io','out','io','io'],{
-  'hips.y':[0,24,-46,-52,0],'hips.x':[0,-8,6,8,0],'hips':[0,3,-6,-6,0],'spine':[0,5,-6,-6,0],'chest':[0,5,-7,-8,0],'chest.s':[0,-.01,.03,.03,0],'head':[0,8,-4,-7,0],
-  'arm_r':[0,16,-44,-48,0],'fore_r':[0,14,10,12,0],'hand_r':[0,12,-82,-90,0],'arm_l':[0,3,-6,-7,0],'fore_l':[0,-2,5,6,0],
-  'thigh_l':[0,-10,12,14,0],'shin_l':[0,16,14,18,0],'thigh_r':[0,8,-12,-13,0],'shin_r':[0,4,22,26,0],'foot_l':[0,0,16,18,0],'foot_r':[0,0,14,16,0]})),
+ # Sort : elle se ramasse, le bras balaie un grand arc et le doigt qui pointait vers le bas claque vers le ciel, puis redescend par l'extérieur.
+ 'Cast':dict(length=1.2,face={'f_langue':[(.26,.9)]},pose=table([0,.1,.19,.27,.5,.76,1.2],['out','in','out','io','io','io'],{
+  'hips.y':[0,26,-14,-54,-46,-40,0],'hips.x':[0,-14,2,12,8,5,0],'hips':[0,5,-3,-8,-5,-4,0],'spine':[0,7,-2,-8,-5,-4,0],'chest':[0,8,-2,-11,-7,-5,0],'chest.s':[0,-.012,.01,.034,.026,.014,0],'head':[0,10,6,-10,-3,-5,0],
+  'arm_r':[0,9,-24,-47,-44,-40,0],'fore_r':[0,16,20,-4,4,8,0],'hand_r':[0,10,6,-78,-64,-58,0],'arm_l':[0,4,-2,-9,-6,-4,0],'fore_l':[0,-3,1,7,5,3,0],
+  'thigh_l':[0,-15,0,17,12,8,0],'shin_l':[0,22,14,8,20,16,0],'thigh_r':[0,9,-2,-17,-11,-8,0],'shin_r':[0,4,14,30,20,18,0],'foot_l':[0,-6,4,22,14,8,0],'foot_r':[0,-5,2,22,12,8,0]})),
  # Garde : elle se replie derrière son genou.
- 'Guard':dict(length=.95,face={'f_clin':[(.06,.2)]},pose=table([0,.1,.2,.3,.6,.95],['out','in','out','io','io'],{
+ 'Guard':dict(length=.95,calme=True,face={'f_calme_clin':[(.06,.2)]},pose=table([0,.1,.2,.3,.6,.95],['out','in','out','io','io'],{
   'hips.x':[0,10,-34,-26,-28,0],'hips.y':[0,-14,26,18,20,0],'hips':[0,-3,8,6,6,0],'spine':[0,-4,10,8,8,0],'chest':[0,-4,12,9,10,0],'head':[0,-4,-8,-6,-6,0],
   'arm_r':[0,-10,10,6,7,0],'fore_r':[0,-10,-72,-64,-66,0],'hand_r':[0,0,-70,-64,-66,0],'arm_l':[0,4,-8,-6,-6,0],'thigh_r':[0,4,-24,-20,-21,0],'shin_r':[0,0,34,28,30,0],'thigh_l':[0,4,-34,-28,-30,0],'shin_l':[0,6,40,34,36,0]})),
- 'Hit':dict(length=.7,face={'f_mal':[(0,.44)]},pose=table([0,.07,.16,.32,.7],['out','io','io','io'],{
-  'hips.x':[0,-72,-86,-58,0],'hips.y':[0,-14,8,16,0],'hips':[0,-13,-8,3,0],'spine':[0,-11,2,4,0],'chest':[0,-13,5,6,0],'head':[0,-18,12,7,0],
-  'arm_r':[0,-34,-24,4,0],'fore_r':[0,-20,-26,-4,0],'hand_r':[0,-20,-30,0,0],'arm_l':[0,-12,-4,2,0],'thigh_l':[0,-30,-24,-8,0],'shin_l':[0,-10,14,12,0],'thigh_r':[0,-18,-14,-4,0],'shin_r':[0,-22,8,10,0]})),
+ # Coup reçu : le ventre part en arrière et le corps se plie autour, la tête et les membres suivent, puis elle bat des jambes pour se rétablir.
+ 'Hit':dict(length=.85,calme=True,face={'f_mal':[(0,.52)]},pose=table([0,.035,.1,.24,.42,.61,.85],['out','io','io','io','io','io'],{
+  'hips.x':[0,-76,-118,-88,-34,-6,0],'hips.y':[0,-14,-26,10,18,4,0],'hips':[0,-13,-21,-8,6,2,0],'spine':[0,6,10,-4,-3,1,0],'chest':[0,10,15,-7,-5,2,0],'head':[0,-14,20,-12,6,-2,0],
+  'arm_r':[0,-22,-46,-20,12,5,0],'fore_r':[0,16,30,8,-10,3,0],'hand_r':[0,18,-14,-26,12,-6,0],'arm_l':[0,-5,-12,3,5,-1,0],'fore_l':[0,4,9,-2,-4,1,0],
+  'thigh_l':[0,-24,-42,-12,10,-3,0],'shin_l':[0,-8,16,30,-6,8,0],'foot_l':[0,-10,12,20,-8,4,0],'thigh_r':[0,-14,-26,-20,4,3,0],'shin_r':[0,-12,-18,26,14,-5,0],'foot_r':[0,-10,-14,20,8,-4,0]})),
  # Bascule : le corps se groupe pendant que l'étage « Sens » fait la culbute.
  'Flip':dict(length=.75,face={'f_rire':[(.1,.7)]},pose=table([0,.1,.24,.38,.52,.75],['out','io','io','out','io'],{
   'hips.y':[0,16,-10,-10,6,0],'hips':[0,4,8,6,-3,0],'spine':[0,8,16,12,-5,0],'chest':[0,8,16,12,-6,0],'head':[0,8,16,10,-7,0],
   'arm_r':[0,14,26,20,-22,0],'fore_r':[0,-16,-34,-26,-6,0],'hand_r':[0,-6,-14,-8,6,0],'arm_l':[0,3,6,4,-6,0],'thigh_l':[0,-24,-58,-44,14,0],'shin_l':[0,30,72,56,2,0],'thigh_r':[0,-10,-26,-20,6,0],'shin_r':[0,14,34,26,-14,0]})),
- 'Victory':dict(length=1.3,next='VictoryIdle',face={'f_rire':[(.2,99)]},pose=table([0,.18,.42,.66,.9,1.3],['out','out','io','io','io'],{
-  'hips.y':[0,44,-110,-90,-20,-30],'hips':[0,6,-7,4,-4,-3],'spine':[0,8,-8,-4,-5,-5],'chest':[0,8,-9,-4,-7,-6],'head':[0,10,-13,-4,-12,-9],
-  'arm_r':[0,20,-52,-46,-42,-42],'fore_r':[0,16,12,14,16,14],'hand_r':[0,8,-88,-74,-66,-72],'thigh_l':[0,-26,18,-6,4,4],'shin_l':[0,40,12,30,10,14],'thigh_r':[0,8,-16,4,-6,-6],'shin_r':[0,10,40,6,16,18]})),
+ # Victoire : elle s'accroupit, bondit le doigt au ciel en ramenant les talons, puis retombe en ricanant.
+ 'Victory':dict(length=1.45,next='VictoryIdle',face={'f_rire':[(.16,99)]},pose=table([0,.15,.27,.4,.64,.88,1.1,1.45],['out','in','out','io','in','out','io'],{
+  'hips.x':[0,-10,2,14,16,8,2,0],'hips.y':[0,50,-50,-134,-118,6,-22,-30],'hips':[0,8,-4,-11,-5,3,-4,-3],'spine':[0,10,-2,-10,-5,4,-6,-5],'chest':[0,11,-3,-13,-6,5,-9,-6],'head':[0,12,8,-18,-6,6,-14,-9],
+  'arm_r':[0,8,-26,-46,-44,-28,-46,-42],'fore_r':[0,18,22,-2,10,24,8,14],'hand_r':[0,10,4,-92,-66,-40,-84,-72],'arm_l':[0,5,-2,-10,-6,4,-3,0],'fore_l':[0,-4,1,8,5,-3,2,0],
+  'thigh_l':[0,-32,8,24,4,-20,8,4],'shin_l':[0,46,10,8,40,34,8,14],'foot_l':[0,-10,14,26,10,-8,4,0],'thigh_r':[0,10,-6,-24,-4,8,-9,-6],'shin_r':[0,12,20,48,30,2,22,18],'foot_r':[0,-8,10,26,12,-6,4,0]})),
  'VictoryIdle':dict(length=2,loop=True,face={'f_rire':[(0,99)]},pose={
   'hips.y':wave(2,1,14,.25,-16),'hips':[(0,-3,'io')],'spine':[(0,-5,'io')],'chest':wave(2,2,2.4,0,-6),'head':wave(2,2,3.4,.1,-9),'arm_r':wave(2,1,4,0,-42),'fore_r':wave(2,2,6,0,14),'hand_r':wave(2,2,14,.1,-72),
   'thigh_l':wave(2,1,6,0,4),'shin_l':wave(2,1,11,.1,14),'thigh_r':wave(2,1,5,.5,-6),'shin_r':wave(2,1,12,.6,18)}),
  # Feu de camp : allongée en l'air, les yeux fermés, un pied qui se balance.
- 'Rest':dict(length=6,loop=True,face={'f_clin':[(0,99)]},pose={
+ 'Rest':dict(length=6,loop=True,face={'f_calme_clin':[(0,99)]},pose={
   'hips.y':wave(6,2,16,0,120),'hips':wave(6,1,2,.1,-34),'spine':[(0,-3,'io')],'chest':wave(6,2,1.6,.1,-3),'chest.s':wave(6,2,.016,0,.016),'head':wave(6,2,2.4,.15,12),
   'arm_r':wave(6,2,3,.2,16),'fore_r':wave(6,2,4,.3,34),'hand_r':wave(6,2,6,.4,-10),
   'thigh_l':wave(6,2,2,.2,-22),'shin_l':wave(6,3,10,.3,26),'foot_l':wave(6,3,7,.45,6),'thigh_r':[(0,8,'io')],'shin_r':wave(6,2,4,.1,20)}),
@@ -138,10 +146,16 @@ def spring(b,target,parent,acc):
         if abs(a-goal)>limit: a,w=goal+math.copysign(limit,a-goal),w*.5
         out.append(a)
     return np.array(out)
+def souple(b,v):
+    """Suit la courbe v avec du retard et de l'élan ; rejoint exactement la dernière pose sur les derniers 20 %."""
+    w,z=SOUPLE[b]; dt=1/SIM; a,u,out=float(v[0]),0.,[]
+    for goal in v.tolist(): u+=(w*w*(goal-a)-2*z*w*u)*dt; a+=u*dt; out.append(a)
+    q=np.clip((1-np.linspace(0,1,len(v)))/.2,0,1); return v+(np.array(out)-v)*q*q*(3-2*q)
 def bake(an):
     L,loop,pose=an['length'],an.get('loop',False),an['pose']; cyc=max(2,math.ceil(4/L)) if loop else 1; n=round(L*SIM); base=np.arange(n if loop else n+1)/SIM
     assert not {k.split('.')[0] for k in pose}-set(BONES)
     key=lambda x:np.tile(sample(pose[x],base) if x in pose else np.zeros(len(base)),cyc)
+    if not loop and not an.get('hold'): brut=key; key=lambda x:souple(x.split('.')[0],brut(x)) if x.split('.')[0] in SOUPLE and x in pose and not x.endswith('.s') else brut(x)
     N=len(base)*cyc; time=np.arange(N)/SIM; period=L/max(1,round(L/2)) if loop else 2
     ker=np.exp(-.5*(np.arange(-12,13)/5)**2); ker/=ker.sum(); ang,off,glob,pos={},{},{},{}
     tr,tl=key('thigh_r'),key('thigh_l')                       # la jupe suit les genoux
@@ -207,11 +221,11 @@ def animation(name,sp):
         nd='Sens/Corps/Skeleton/'+path(b); t,v=thin(T,np.unwrap(b0['ang'][b])[:,None],.002); add(nd+':rotation',t,[f'{x[0]:.4f}' for x in v])
         if b=='hips': t,v=thin(T,b0['off'][b],.3); add(nd+':position',t,[f'Vector2({x:.2f}, {y:.2f})' for x,y in v])
     t,v=thin(T,1+b0['breath'][:,None],.0008); add(f'Sens/Corps/Skeleton/{path("chest")}:scale',t,[f'Vector2({1+(y[0]-1)*.6:.4f}, {y[0]:.4f})' for y in v])
-    ev={0.:'f_attente'}                                       # un seul visage visible à la fois
+    repos='f_calme' if sp.get('calme') else 'f_attente'; ev={0.:repos}                                       # un seul visage visible à la fois
     for f,sl in sp.get('face',{}).items():
         for a,z in sl:
             ev[a]=f
-            if z<sp['length']: ev.setdefault(z,'f_attente')
+            if z<sp['length']: ev.setdefault(z,repos)
     for x in (.06,.21):
         if x<sp['length'] and not any(0<t<=x for t in ev if t not in (.06,)): ev[x]=ev[0.]
     ev=sorted(ev.items())
