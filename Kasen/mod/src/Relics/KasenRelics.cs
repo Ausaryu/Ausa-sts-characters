@@ -1,8 +1,14 @@
 using System.Runtime.CompilerServices;
 using KasenIbaraki.Cards;
 using KasenIbaraki.Rules;
+using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.GameActions;
+using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes.Screens;
 using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Runs;
+using MegaCrit.Sts2.Core.Saves;
 using MegaCrit.Sts2.Core.Saves.Runs;
 
 namespace KasenIbaraki.Relics;
@@ -61,23 +67,62 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
         // Asked once even when a fight starts before the answer: the other players get a single one. After a sync which was
         // older than the answer, the new flute applies it again instead of asking.
         if (!s_questions.TryGetValue(player, out Question? question) || question.Act != act
-            || (question.Flute == this && question.Answer.IsCompleted))
+            || (question.Flute == this && question.Answer.IsCompletedSuccessfully))
         {
-            question = new Question(act, this, Ask());
+            Func<Task<RelicModel?>> ask = PrepareQuestion();
+            question = new Question(act, this, ask, ask());
+            s_questions.AddOrUpdate(player, question);
+        }
+        else if (question.Answer.IsCanceled)
+        {
+            question = question with { Answer = question.Ask() };
             s_questions.AddOrUpdate(player, question);
         }
 
-        RelicModel? picked = await question.Answer;
+        RelicModel? picked;
+        try
+        {
+            picked = await question.Answer;
+        }
+        catch (OperationCanceledException)
+        {
+            return; // The game closed the screen, as it does when a fight starts: asked again before that fight.
+        }
+
         await player.Relics.OfType<KasenFlute>().First().Apply(act, picked);
     }
 
-    private Task<RelicModel?> Ask()
+    /// <summary>
+    /// What asks the question, again if the screen was closed. In multiplayer the others wait for the number reserved here, while
+    /// <see cref="RelicSelectCmd"/> would take a new one each time.
+    /// </summary>
+    private Func<Task<RelicModel?>> PrepareQuestion()
     {
+        Player player = Owner;
         List<KasenBond> offers = Animals.Append<KasenBond>(ModelDb.Relic<KasenBandagedArm>())
             .Select(bond => Owned(bond) ?? (KasenBond)bond.ToMutable())
             .Where(bond => bond.KasenLevel < KasenBond.MaxLevel)
             .ToList();
-        return RelicSelectCmd.FromChooseARelicScreen(Owner, offers);
+        NetGameType game = RunManager.Instance.NetService.Type;
+        if (game == NetGameType.Singleplayer)
+        {
+            return () => RelicSelectCmd.FromChooseARelicScreen(player, offers);
+        }
+
+        PlayerChoiceSynchronizer choices = RunManager.Instance.PlayerChoiceSynchronizer;
+        uint id = choices.ReserveChoiceId(player);
+        if (!LocalContext.IsMe(player) || game == NetGameType.Replay)
+        {
+            return async () => offers.ElementAtOrDefault((await choices.WaitForRemoteChoice(player, id)).AsIndex());
+        }
+
+        return async () =>
+        {
+            RelicModel? picked = (await NChooseARelicSelection.ShowScreen(offers)!.RelicsSelected()).FirstOrDefault();
+            offers.ForEach(SaveManager.Instance.MarkRelicAsSeen);
+            choices.SyncLocalChoice(player, id, PlayerChoiceResult.FromIndex(offers.FindIndex(offer => offer == picked)));
+            return picked;
+        };
     }
 
     private async Task Apply(int act, RelicModel? picked)
@@ -106,7 +151,7 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 
     private KasenBond? Owned(KasenBond bond) => Owner.Relics.OfType<KasenBond>().FirstOrDefault(owned => owned.Id == bond.Id);
 
-    private sealed record Question(int Act, KasenFlute Flute, Task<RelicModel?> Answer);
+    private sealed record Question(int Act, KasenFlute Flute, Func<Task<RelicModel?>> Ask, Task<RelicModel?> Answer);
 }
 
 public sealed class KasenHermitFlute : KasenFlute;

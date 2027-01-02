@@ -34,6 +34,11 @@ public static class RelicChoice
     {
         await Task.Delay(400);
         await WhileOpen();
+        if (!Godot.GodotObject.IsInstanceValid(screen) || !screen.IsInsideTree())
+        {
+            return;
+        }
+
         if (index < 0)
         {
             AccessTools.Method(typeof(NChooseARelicSelection), "OnSkipButtonReleased").Invoke(screen, [null]);

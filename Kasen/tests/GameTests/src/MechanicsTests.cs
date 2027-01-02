@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Nodes.Events;
+using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
 
@@ -115,6 +116,23 @@ public static class MechanicsTests
             RelicChoice.Offers.Clear();
             await Task.WhenAll(Flute.AfterActEntered(), Flute.AfterActEntered());
             Report.Equal("one screen", 1, RelicChoice.Offers.Count);
+        });
+        await Test("a screen closed without an answer comes back", async () =>
+        {
+            Flute.KasenActsAnswered = 1;
+            RelicChoice.Offers.Clear();
+            RelicChoice.WhileOpen = async () =>
+            {
+                NOverlayStack.Instance!.Clear();
+                await Task.Delay(300); // Le jeu ne retire l'écran qu'à l'image suivante.
+            };
+            await Flute.AfterActEntered();
+            Report.Equal("not answered", 1, Flute.KasenActsAnswered);
+            RelicChoice.WhileOpen = () => Task.CompletedTask;
+            await Task.Delay(300); // L'écran est encore en train de quitter l'arbre.
+            await Flute.AfterActEntered();
+            Report.Equal("asked again", 2, RelicChoice.Offers.Count);
+            Report.Equal("answered", 2, Flute.KasenActsAnswered);
         });
         await Test("Touch of Orobas", async () =>
         {
