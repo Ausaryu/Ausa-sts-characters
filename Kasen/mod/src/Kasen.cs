@@ -9,7 +9,7 @@ namespace KasenIbaraki;
 
 public sealed class Kasen : CharacterModel, IVisualFallback
 {
-    /// <summary>Until she has her own: the model, the energy counter and the sounds are borrowed.</summary>
+    /// <summary>Until she has her own: the energy counter and the sounds are borrowed.</summary>
     public string FallbackVisualEntry => "IRONCLAD";
 
     public override CharacterGender Gender => CharacterGender.Feminine;

@@ -1,7 +1,7 @@
 # Kasen Ibaraki, personnage pour Slay the Spire 2
 
 Mod de fan non officiel, d'après Touhou Project. Il demande le jeu en 0.115.0 ou plus, et **pas BaseLib**.
-C'est un prototype : il tourne dans le vrai jeu, avec des images provisoires.
+C'est un prototype : il tourne dans le vrai jeu, avec une partie des images provisoires.
 
 ## Mécanique
 
@@ -31,9 +31,11 @@ Trois façons de jouer : la **Meute** (beaucoup d'animaux), le **Bras** (Prise e
 91 cartes (4 de base, 20 communes, 36 peu communes, 29 rares, 2 anciennes), 9 reliques, 4 animaux, le bras bandé et 3 potions.
 Textes en français et en anglais.
 
-Provisoire : toutes les images, dessinées par `tools/placeholders.py`. Une image posée dans `art/` sous le nom du modèle
-(`kasen_grip.png`, `strike_kasen.png`) remplace la sienne au lancement suivant du script. Le modèle de combat, le compteur d'énergie
-et les sons sont empruntés au Soldat de fer.
+Les illustrations des cartes, l'écran de sélection et l'image de Kasen sont fournis, et rangés dans le mod par `tools/card_art.py`.
+En combat, chez le marchand et au feu de camp, Kasen est une image fixe, sans geste.
+
+Provisoire : les icônes des reliques, des potions, des pouvoirs, de l'énergie et de la carte, dessinées par `tools/placeholders.py`.
+Le compteur d'énergie et les sons sont empruntés au Soldat de fer. Le bras détaché et les animaux ne se voient pas en combat.
 
 ## Commandes
 
