@@ -5,6 +5,7 @@ using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using Godot;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
 using MegaCrit.Sts2.Core.CardSelection;
+using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
@@ -33,6 +34,7 @@ public static class VisualTests
         await Step("combat", Combat);
         await Step("cost computed on the card", ComputedCost);
         await Step("choice in the hand", Choice);
+        await Step("longest texts in French", LongestTexts);
     }
 
     /// <summary>Les cartes de la main telles qu'affichées, de gauche à droite.</summary>
@@ -137,6 +139,45 @@ public static class VisualTests
         finally
         {
             Bench.SelectorScope = CardSelectorStack.SetTestSelector(Bench.Selector);
+        }
+    }
+
+    /// <summary>Les vingt textes les plus longs, en français, dix par capture ; un sur deux est amélioré.</summary>
+    private static async Task LongestTexts()
+    {
+        LocManager.Instance.SetLanguage("fra");
+        CanvasLayer layer = new() { Layer = 100 };
+        NGame.Instance!.AddChild(layer);
+        layer.AddChild(new ColorRect { Color = Colors.Black, Size = new Vector2(1920, 1080) });
+        try
+        {
+            List<CardModel> longest = ModelDb.CardPool<KoishiCardPool>().AllCards.OrderByDescending(card => card.Description.GetRawText().Length).Take(20).ToList();
+            for (int page = 0; page < 2; page++)
+            {
+                List<NCard> shown = [];
+                foreach ((int i, CardModel canonical) in longest.Skip(10 * page).Take(10).Index())
+                {
+                    CardModel card = Bench.Me.Creature.CombatState!.CreateCard(canonical, Bench.Me);
+                    if (i % 2 == 1)
+                    {
+                        CardCmd.Upgrade(card);
+                    }
+                    NCard node = NCard.Create(card)!;
+                    layer.AddChild(node);
+                    node.Position = new Vector2(200 + 380 * (i % 5), 270 + 530 * (i / 5));
+                    node.Scale = Vector2.One * 1.15f;
+                    node.UpdateVisuals(PileType.None, CardPreviewMode.Normal);
+                    shown.Add(node);
+                }
+                await Task.Delay(500);
+                await Shot($"texts{page + 1}");
+                shown.ForEach(node => node.QueueFree());
+            }
+        }
+        finally
+        {
+            layer.QueueFree();
+            LocManager.Instance.SetLanguage("eng");
         }
     }
 

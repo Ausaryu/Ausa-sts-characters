@@ -63,7 +63,13 @@ public static class CardTests
             }
             else
             {
+                int turn = Bench.Me.PlayerCombatState!.TurnNumber;
                 played = await Bench.Play(card).WaitAsync(TimeSpan.FromSeconds(Timeout));
+                if (card is KoishiDoNothing)
+                {
+                    await Bench.WaitUntil(() => Bench.Me.PlayerCombatState?.TurnNumber > turn && Bench.Me.PlayerCombatState.Phase == PlayerTurnPhase.Play, Timeout, "next turn");
+                    await Bench.Settle();
+                }
             }
             if (CombatManager.Instance.IsOverOrEnding)
             {
@@ -82,7 +88,8 @@ public static class CardTests
             string diff = string.Join(", ", after.Keys.Union(before.Keys).Where(k => before.GetValueOrDefault(k) != after.GetValueOrDefault(k))
                 .Select(k => $"{k}:{before.GetValueOrDefault(k, "-")}>{after.GetValueOrDefault(k, "-")}"));
             string pile = card.Pile?.Type.ToString() ?? "none";
-            string expected = card.TargetType == TargetType.AnyAlly ? pile : ExpectedPile(card);
+            // Ne penser à rien a pu être repiochée au tour suivant.
+            string expected = card.TargetType == TargetType.AnyAlly || card is KoishiDoNothing ? pile : ExpectedPile(card);
             bool ok = played && errors.Count == 0 && pile == expected;
             Report.Check(name, ok, $"cost {cost}{(played ? "" : " NOT PLAYABLE")} pile {pile}{(pile == expected ? "" : $" (expected {expected})")} [{diff}] text \"{text}\" {string.Join(" || ", errors)}");
         }

@@ -27,6 +27,7 @@ SUITES=(
   "boot            boot                     60"
   "mechanics       mechanics                90"
   "effects         effects                  120"
+  "uncommons       uncommons                240"
   "items           items                    90"
   "ending          ending                   60"
   "visuals         visuals                  120"
@@ -36,6 +37,7 @@ SUITES=(
   "multi-instinct  multi                    300"
   "multi-ironclad  multi                    300"
   "multi-hand      multi                    300"
+  "multi-allies    multi                    300"
 )
 
 fingerprint() { find "$SAVES" "$STS2_DIR" -type f -printf '%T@ %s %p\n' 2>/dev/null | sort -k3; }

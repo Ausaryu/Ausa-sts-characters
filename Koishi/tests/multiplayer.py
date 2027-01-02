@@ -70,10 +70,37 @@ def hand():
     return lines + start(7) + ["all: energy 1", *give("SKIPPING_STONE", "ABSENT_SWING"), *next_turn()]
 
 
+def allies():
+    """Les cartes peu communes qui touchent l'autre joueur, un choix en début de tour, et la fin de tour de chacun."""
+    def give(*cards):
+        return [f"all: card KOISHI_{card}" for card in cards]
+
+    lines = ["players KOISHI KOISHI", *start(1), "all: energy 9", *give("FORGOTTEN_PRESENCE", "CONFERENCE_CALL")]
+    lines += together("play KOISHI_FORGOTTEN_PRESENCE 1", "play KOISHI_CONFERENCE_CALL") + ["all: expect in-sync"]
+    lines += together("play KOISHI_CONFERENCE_CALL", "play KOISHI_FORGOTTEN_PRESENCE 0") + ["all: expect in-sync", *next_turn()]
+
+    # Esprit papillon : les deux joueurs choisissent en même temps, au début de leur tour. La main de l'hôte a alors 7 cartes.
+    lines += start(2) + ["all: energy 9", *give("BUTTERFLY_MIND", "SECRET_GARDEN", "MARY_CALLS")]
+    lines += together("play KOISHI_BUTTERFLY_MIND", "play KOISHI_BUTTERFLY_MIND") + together("play KOISHI_SECRET_GARDEN", "play KOISHI_MARY_CALLS")
+    lines += [*next_turn(), *give("HOMING_PEBBLE", "MIND_ECHO", "RORSCHACH"), *next_turn(), *give("SUPER_EGO", "PEBBLES"), *next_turn()]
+
+    # L'hôte finit son tour par sa carte, le client joue encore, puis finit le sien.
+    lines += start(3) + ["all: energy 3", *give("TIDY_THOUGHTS", "DIG_DEEP")]
+    lines += ["host: card KOISHI_DO_NOTHING", "client: card KOISHI_TRAIN_OF_THOUGHT", "client: card KOISHI_OUT_OF_SIGHT"]
+    for card in ("TIDY_THOUGHTS", "DIG_DEEP"):
+        lines += together(f"play KOISHI_{card}", f"play KOISHI_{card}") + ["all: expect in-sync"]
+    lines += ["host: play KOISHI_DO_NOTHING", "client: play KOISHI_TRAIN_OF_THOUGHT", "client: play KOISHI_OUT_OF_SIGHT"]
+    lines += ["client: endturn", "all: wait turn-started", "all: block 500", "all: expect in-sync"]
+
+    lines += start(4) + ["all: energy 1", *give("HYPER_PERCEPTION", "HANDFUL_OF_PEBBLES", "BRAMBLY_ROSE_GARDEN", "SUBTERRANEAN_ROSE")]
+    lines += together("play KOISHI_HYPER_PERCEPTION", "play KOISHI_HANDFUL_OF_PEBBLES") + ["all: expect in-sync"]
+    return lines + next_turn()
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, lines in {"multi-instinct": both("KOISHI"), "multi-ironclad": both("IRONCLAD"), "multi-hand": hand()}.items():
+    for name, lines in {"multi-instinct": both("KOISHI"), "multi-ironclad": both("IRONCLAD"), "multi-hand": hand(), "multi-allies": allies()}.items():
         (out / f"{name}.txt").write_text("\n".join(lines) + "\n")
 
 

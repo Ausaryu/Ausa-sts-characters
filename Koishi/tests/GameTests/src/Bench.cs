@@ -142,12 +142,14 @@ public static class Bench
         return true;
     }
 
+    /// <summary>L'Armure que les ennemis ont prise est retirée, pour compter les dégâts du tour suivant.</summary>
     public static async Task EndTurn()
     {
         int turn = Me.PlayerCombatState!.TurnNumber;
         PlayerCmd.EndTurn(Me, canBackOut: false);
         await WaitUntil(() => Me.PlayerCombatState?.TurnNumber > turn && Me.PlayerCombatState.Phase == PlayerTurnPhase.Play, 30, "next player turn");
         await Settle();
+        Enemies.ForEach(enemy => enemy.LoseBlockInternal(enemy.Block));
     }
 
     public static int Amount<T>(Creature creature) where T : PowerModel => creature.GetPowerAmount<T>();

@@ -1,5 +1,6 @@
 global using KoishiKomeiji;
 global using KoishiKomeiji.Cards;
+global using KoishiKomeiji.Powers;
 global using KoishiKomeiji.Relics;
 global using KoishiKomeiji.Rules;
 global using MegaCrit.Sts2.Core.Combat;

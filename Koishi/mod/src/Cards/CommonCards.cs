@@ -24,6 +24,25 @@ public sealed class KoishiPebbles() : UnconsciousCard(0, CardType.Attack, CardRa
         Attack(choiceContext, cardPlay, Extra.IntValue * Instinct.PlayedBefore(cardPlay));
 
     protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(2);
+
+    /// <summary>Creates copies with Exhaust, for the effects which give some.</summary>
+    public static async Task AddToHand(Player player, int count, bool upgraded)
+    {
+        List<CardModel> pebbles = [];
+        for (int i = 0; i < count; i++)
+        {
+            CardModel pebble = player.Creature.CombatState!.CreateCard<KoishiPebbles>(player);
+            if (upgraded)
+            {
+                CardCmd.Upgrade(pebble);
+            }
+
+            pebble.AddKeyword(CardKeyword.Exhaust);
+            pebbles.Add(pebble);
+        }
+
+        await CardPileCmd.AddGeneratedCardsToCombat(pebbles, PileType.Hand, player);
+    }
 }
 
 public sealed class KoishiAbsentSwing() : UnconsciousCard(1, CardType.Attack, CardRarity.Common, TargetType.AllEnemies)
@@ -197,13 +216,7 @@ public sealed class KoishiOnAWhim() : KoishiCard(0, CardType.Skill, CardRarity.C
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         await Draw(choiceContext, DynamicVars.Cards.IntValue);
-        List<CardModel> moved = [];
-        while (moved.Count < Moves.IntValue
-            && await HandOrder.Choose(choiceContext, Owner, SelectionScreenPrompt, card => !moved.Contains(card)) is { } chosen)
-        {
-            HandOrder.MoveToFarLeft(chosen);
-            moved.Add(chosen);
-        }
+        await HandOrder.ChooseToFarLeft(choiceContext, Owner, SelectionScreenPrompt, Moves.IntValue);
     }
 
     protected override void OnUpgrade() => Moves.UpgradeValueBy(1);

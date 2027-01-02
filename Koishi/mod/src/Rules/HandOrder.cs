@@ -9,7 +9,7 @@ namespace KoishiKomeiji.Rules;
 /// <summary>The order of the hand, which the effects of cards can change.</summary>
 public static class HandOrder
 {
-    /// <summary>Moves a card within the hand. Only from the effect of a card, which the game runs on every machine.</summary>
+    /// <summary>Moves a card within the hand. Only from the effect of a card or a power, which the game runs on every machine.</summary>
     /// <param name="index">From the left, once the card is taken out.</param>
     public static void Move(CardModel card, int index)
     {
@@ -29,6 +29,17 @@ public static class HandOrder
     {
         // With a source, the chosen card would stay out of the hand on screen until the end of its effect.
         return (await CardSelectCmd.FromHand(context, player, new CardSelectorPrefs(prompt, 1), filter, null!)).FirstOrDefault();
+    }
+
+    /// <summary>The player chooses cards one by one, each put at the far left.</summary>
+    public static async Task ChooseToFarLeft(PlayerChoiceContext context, Player player, LocString prompt, int count)
+    {
+        List<CardModel> moved = [];
+        while (moved.Count < count && await Choose(context, player, prompt, card => !moved.Contains(card)) is { } chosen)
+        {
+            MoveToFarLeft(chosen);
+            moved.Add(chosen);
+        }
     }
 
     /// <summary>Puts the cards on screen in the order of the pile. Those being dragged or chosen are elsewhere, and come back at their place.</summary>

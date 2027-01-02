@@ -3,6 +3,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat.History.Entries;
 using MegaCrit.Sts2.Core.Hooks;
 using KoishiKomeiji.Cards;
+using KoishiKomeiji.Powers;
 
 namespace KoishiKomeiji.Rules;
 
@@ -33,6 +34,11 @@ public sealed class InstinctSequence(int unspentEnergy, int instinct, IEnumerabl
         int index = Order.IndexOf(card);
         return index > 0 ? Order[index - 1] : null;
     }
+
+    public CardModel? RightOf(CardModel card) => AllRightOf(card).FirstOrDefault();
+
+    public IEnumerable<CardModel> AllRightOf(CardModel card) =>
+        Order.IndexOf(card) is >= 0 and int index ? Order.Skip(index + 1) : [];
 
     /// <summary>Whether the card to its left was played by this sequence.</summary>
     public bool LeftWasPlayed(CardModel card) => LeftOf(card) is { } left && _played.Contains(left);
@@ -89,14 +95,23 @@ public static class Instinct
         int instinct = sequence?.Remaining ?? Expected(player), played = CardsPlayedThisTurn(player);
         IEnumerable<CardModel> cards = sequence?.Order.Skip(sequence.Tried) ?? PileType.Hand.GetPile(player).Cards;
         List<InstinctForecast> forecast = [];
-        foreach (CardModel card in cards.Where(card => card.Pile?.Type == PileType.Hand && IsUnconscious(card)))
+        bool heldBack = false;
+        foreach (CardModel card in cards)
         {
+            bool plays = !heldBack;
+            heldBack = false;
+            if (card.Pile?.Type != PileType.Hand || !IsUnconscious(card))
+            {
+                continue;
+            }
+
             int cost = CostNow(card, instinct, played);
-            bool plays = cost <= instinct;
+            plays &= cost <= instinct;
             if (plays)
             {
                 instinct -= cost;
                 played++;
+                heldBack = HoldsBackRightCard(card);
             }
 
             forecast.Add(new InstinctForecast(card, cost, plays));
@@ -114,6 +129,13 @@ public static class Instinct
 
     /// <summary>Whether this play, or the one it replays, is the first Unconscious card of the turn.</summary>
     public static bool IsFirstOfTurn(CardPlay play) => PlayedBefore(play) == 0;
+
+    /// <summary>Whether this play made its card the Unconscious card number n of the turn. Once per turn: not for a replay.</summary>
+    public static bool IsNthOfTurn(CardPlay play, int n)
+    {
+        List<CardModel> cards = PlayedThisTurn(play.Player).Select(other => other.Card).ToList();
+        return play.IsFirstInSeries && cards.Count(card => card == play.Card) == 1 && cards.Distinct().ToList().IndexOf(play.Card) == n - 1;
+    }
 
     /// <summary>A random Unconscious card of the draw pile, null if it has none.</summary>
     public static CardModel? RandomInDrawPile(Player player) =>
@@ -160,6 +182,7 @@ public static class Instinct
 
     private static async Task Play(PlayerChoiceContext context, Player player, InstinctSequence sequence)
     {
+        bool skipped = false;
         // Each card is tried once, so that a card drawn again or a gain of Instinct cannot loop.
         while (sequence.Tried < sequence.Order.Count && !CombatManager.Instance.IsOverOrEnding && player.Creature.IsAlive)
         {
@@ -172,6 +195,12 @@ public static class Instinct
             int cost = CostNow(card, sequence.Remaining, CardsPlayedThisTurn(player));
             if (cost > sequence.Remaining)
             {
+                if (!skipped && player.Creature.GetPower<KoishiOutOfSightPower>() is { } power)
+                {
+                    await power.OnFirstTooCostly();
+                }
+
+                skipped = true;
                 continue;
             }
 
@@ -183,6 +212,10 @@ public static class Instinct
             if (PlayedThisTurn(player).Skip(before).Any(play => play.Card == card))
             {
                 sequence.NotePlayed(card);
+                if (HoldsBackRightCard(card) && sequence.Tried < sequence.Order.Count)
+                {
+                    sequence.Tried++;
+                }
             }
 
             sequence.Order.AddRange(PileType.Hand.GetPile(player).Cards.Except(sequence.Order).ToList());
@@ -191,6 +224,8 @@ public static class Instinct
 
     private static int CostNow(CardModel card, int instinct, int played) =>
         card is UnconsciousCard unconscious ? unconscious.InstinctCostNow(instinct, played) : 0;
+
+    private static bool HoldsBackRightCard(CardModel card) => card is UnconsciousCard { HoldsBackRightCard: true };
 
     private static int CardsPlayedThisTurn(Player player) => PlayedThisTurn(player).Select(play => play.Card).Distinct().Count();
 

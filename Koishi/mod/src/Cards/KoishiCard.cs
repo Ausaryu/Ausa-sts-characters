@@ -6,6 +6,8 @@ namespace KoishiKomeiji.Cards;
 public abstract class KoishiCard(int cost, CardType type, CardRarity rarity, TargetType target)
     : CardModel(cost, type, rarity, target)
 {
+    protected const string InstinctKey = "Instinct";
+
     public override bool GainsBlock => CanonicalVars.Any(v => v is BlockVar);
 
     /// <summary>The second number of the card, added to its damage or its Block under a condition.</summary>
@@ -39,11 +41,15 @@ public abstract class KoishiCard(int cost, CardType type, CardRarity rarity, Tar
         await CardCmd.Discard(context, await CardSelectCmd.FromHandForDiscard(context, Owner, prefs, null, this));
     }
 
+    protected void GainInstinct() => Instinct.Gain(Owner, DynamicVars[InstinctKey].IntValue);
+
     protected static DamageVar Damage(decimal amount) => new(amount, ValueProp.Move);
 
     protected static BlockVar Block(decimal amount) => new(amount, ValueProp.Move);
 
     protected static DynamicVar ExtraVar(decimal amount) => new(nameof(Extra), amount);
+
+    protected static DynamicVar InstinctVar(decimal amount) => new(InstinctKey, amount);
 
     /// <summary>For the cards which mention the keyword without having it.</summary>
     protected static IHoverTip UnconsciousTip => HoverTipFactory.FromKeyword(Instinct.Unconscious);
@@ -57,6 +63,9 @@ public abstract class UnconsciousCard(int instinctCost, CardType type, CardRarit
 
     /// <summary>The cost when its turn comes, from the Instinct left and the number of Unconscious cards already played this turn.</summary>
     public virtual int InstinctCostNow(int instinct, int played) => InstinctCost;
+
+    /// <summary>Whether the card to its right loses its turn once this one is played.</summary>
+    public virtual bool HoldsBackRightCard => false;
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [Instinct.Unconscious];
 

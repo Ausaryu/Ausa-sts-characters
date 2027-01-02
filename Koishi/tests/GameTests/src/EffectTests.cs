@@ -4,9 +4,13 @@ using MegaCrit.Sts2.Core.Combat.History;
 namespace KoishiTest;
 
 /// <summary>L'effet chiffré de chaque carte commune, de base et améliorée. Les Inconscientes se jouent par une vraie fin de tour.</summary>
-public static class EffectTests
+public static partial class EffectTests
 {
-    private sealed record Effect(int Damage = 0, int Block = 0, int Other = 0, int Weak = 0);
+    private sealed record Effect(int Damage = 0, int Block = 0, int Other = 0, int Weak = 0, int Vulnerable = 0, int OtherWeak = 0, int OtherVulnerable = 0)
+    {
+        public static Effect operator -(Effect a, Effect b) => new(a.Damage - b.Damage, a.Block - b.Block, a.Other - b.Other,
+            a.Weak - b.Weak, a.Vulnerable - b.Vulnerable, a.OtherWeak - b.OtherWeak, a.OtherVulnerable - b.OtherVulnerable);
+    }
 
     /// <summary>L'état du combat après chaque carte jouée, rejeux compris, avant le tour des ennemis.</summary>
     private static readonly List<(CardModel Card, Effect Total)> s_plays = [];
@@ -165,7 +169,7 @@ public static class EffectTests
     }
 
     /// <summary>Donne la carte entre celles de gauche et de droite, termine le tour, et compare ce qu'elle a fait, rejeux additionnés.</summary>
-    private static async Task EndTurn<T>(string when, Effect normal, Effect upgraded, Func<Task>? left = null, Func<Task>? right = null, int energy = 5, int hand = 5, bool replay = false)
+    private static async Task EndTurn<T>(string when, Effect normal, Effect upgraded, Func<Task>? left = null, Func<Task>? right = null, int energy = 5, int hand = 5, bool replay = false, Action<CardModel>? after = null)
         where T : UnconsciousCard
     {
         foreach (bool up in new[] { false, true })
@@ -181,12 +185,11 @@ public static class EffectTests
                 int first = s_plays.FindIndex(play => play.Card == card), last = s_plays.FindLastIndex(play => play.Card == card);
                 if (Report.Equal("plays", replay ? 2 : 1, first < 0 ? 0 : last - first + 1))
                 {
-                    Effect before = first > 0 ? s_plays[first - 1].Total : new(), after = s_plays[last].Total;
-                    Report.Equal("effect", up ? upgraded : normal,
-                        new(after.Damage - before.Damage, after.Block - before.Block, after.Other - before.Other, after.Weak - before.Weak));
+                    Report.Equal("effect", up ? upgraded : normal, s_plays[last].Total - (first > 0 ? s_plays[first - 1].Total : new()));
                 }
 
                 Report.Equal("next hand", hand, Bench.Pile(PileType.Hand));
+                after?.Invoke(card);
             });
         }
     }
@@ -246,7 +249,8 @@ public static class EffectTests
         Report.Check(what, hand.SequenceEqual(expected), string.Join(", ", hand.Select(card => card.Id.Entry)));
     }
 
-    private static Effect Now() => new(Bench.Lost(s_target), Bench.Hero.Block, Bench.Lost(s_other), Bench.Amount<WeakPower>(s_target));
+    private static Effect Now() => new(Bench.Lost(s_target), Bench.Hero.Block, Bench.Lost(s_other), Bench.Amount<WeakPower>(s_target),
+        Bench.Amount<VulnerablePower>(s_target), Bench.Amount<WeakPower>(s_other), Bench.Amount<VulnerablePower>(s_other));
 
     private static async Task Test(string name, Func<Task> body)
     {
