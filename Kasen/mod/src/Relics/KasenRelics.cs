@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using KasenIbaraki.Cards;
 using KasenIbaraki.Rules;
 using MegaCrit.Sts2.Core.Entities.Relics;
@@ -25,8 +26,10 @@ public abstract class KasenRelic(RelicRarity rarity, Term terms = Term.None) : R
 /// </summary>
 public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 {
+    /// <summary>Kept by player: the sync which starts a multiplayer fight replaces the relics, this one included.</summary>
+    private static readonly ConditionalWeakTable<Player, Question> s_questions = [];
+
     private int _actsAnswered;
-    private bool _isOffering;
 
     public static IEnumerable<KasenAnimal> Animals =>
         [ModelDb.Relic<KasenTiger>(), ModelDb.Relic<KasenEagle>(), ModelDb.Relic<KasenRaiju>(), ModelDb.Relic<KasenYoungDragon>()];
@@ -48,31 +51,42 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 
     private async Task OfferOncePerAct()
     {
-        int act = Owner.RunState.CurrentActIndex + 1;
-        // A player who leaves the map while the act still fades in reaches both hooks at once.
-        if (KasenActsAnswered >= act || _isOffering)
+        Player player = Owner;
+        int act = player.RunState.CurrentActIndex + 1;
+        if (KasenActsAnswered >= act)
         {
             return;
         }
 
-        _isOffering = true;
-        try
+        // Asked once even when a fight starts before the answer: the other players get a single one. After a sync which was
+        // older than the answer, the new flute applies it again instead of asking.
+        if (!s_questions.TryGetValue(player, out Question? question) || question.Act != act
+            || (question.Flute == this && question.Answer.IsCompleted))
         {
-            await Offer(act);
+            question = new Question(act, this, Ask());
+            s_questions.AddOrUpdate(player, question);
         }
-        finally
-        {
-            _isOffering = false;
-        }
+
+        RelicModel? picked = await question.Answer;
+        await player.Relics.OfType<KasenFlute>().First().Apply(act, picked);
     }
 
-    private async Task Offer(int act)
+    private Task<RelicModel?> Ask()
     {
         List<KasenBond> offers = Animals.Append<KasenBond>(ModelDb.Relic<KasenBandagedArm>())
             .Select(bond => Owned(bond) ?? (KasenBond)bond.ToMutable())
             .Where(bond => bond.KasenLevel < KasenBond.MaxLevel)
             .ToList();
-        RelicModel? picked = await RelicSelectCmd.FromChooseARelicScreen(Owner, offers);
+        return RelicSelectCmd.FromChooseARelicScreen(Owner, offers);
+    }
+
+    private async Task Apply(int act, RelicModel? picked)
+    {
+        if (KasenActsAnswered >= act)
+        {
+            return;
+        }
+
         KasenActsAnswered = act;
         if (picked is not KasenBond bond)
         {
@@ -87,10 +101,12 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
             return;
         }
 
-        await RelicCmd.Obtain(bond, Owner);
+        await RelicCmd.Obtain(bond.CanonicalInstance.ToMutable(), Owner);
     }
 
     private KasenBond? Owned(KasenBond bond) => Owner.Relics.OfType<KasenBond>().FirstOrDefault(owned => owned.Id == bond.Id);
+
+    private sealed record Question(int Act, KasenFlute Flute, Task<RelicModel?> Answer);
 }
 
 public sealed class KasenHermitFlute : KasenFlute;

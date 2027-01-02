@@ -1,6 +1,7 @@
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Nodes.Events;
+using MegaCrit.Sts2.Core.Saves.Runs;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
 
 namespace KasenTest;
@@ -38,7 +39,30 @@ public static class MechanicsTests
         await ArmTests();
         await PackTests();
         await VowTests();
+        await SyncDuringChoice();
     }
+
+    /// <summary>La synchronisation d'avant-combat remplace les reliques. En dernier : l'écran du joueur local ne la suit pas.</summary>
+    private static async Task SyncDuringChoice() =>
+        await Test("a fight which starts during the choice asks nothing more", async () =>
+        {
+            Flute.KasenActsAnswered--;
+            RelicChoice.Offers.Clear();
+            int levels = Levels();
+            SerializablePlayer beforeAnswer = Bench.Me.ToSerializable();
+            Task first = Flute.AfterActEntered();
+            Bench.Me.SyncWithSerializedPlayer(beforeAnswer);
+            await Task.WhenAll(first, Flute.AfterActEntered());
+            Report.Equal("one screen", 1, RelicChoice.Offers.Count);
+            Report.Equal("one level", levels + 1, Levels());
+
+            Bench.Me.SyncWithSerializedPlayer(beforeAnswer);
+            await Flute.AfterActEntered();
+            Report.Equal("still one screen", 1, RelicChoice.Offers.Count);
+            Report.Equal("the answer is not lost", levels + 1, Levels());
+
+            static int Levels() => Bench.Me.Relics.OfType<KasenBond>().Sum(bond => bond.KasenLevel);
+        });
 
     private static async Task ActChoices()
     {
