@@ -340,6 +340,7 @@ public static partial class EffectTests
             await Played(card);
             Hand("one exhausted, then the draw", [a, c, .. drawn]);
             Report.Equal("exhausted", PileType.Exhaust, b.Pile?.Type);
+            Report.Equal("exhausted itself", PileType.Exhaust, card.Pile?.Type);
         });
         await Play<KoishiSelectiveAmnesia>("Selective Amnesia, empty hand", 0, new(), new(), async (card, up) =>
         {

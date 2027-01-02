@@ -3,6 +3,10 @@
 Rules: `docs/versionnage.md` (in French). Version numbers follow semantic versioning. Entries describe what the
 player sees.
 
+## [0.5.2] (2027-01-02)
+### Changed
+- Selective Amnesia now Exhausts. It could empty the deck for free and set up endless turns.
+
 ## [0.5.1] (2027-01-02)
 ### Added
 - New character: Koishi Komeiji (Touhou Project), with 91 cards, 9 relics and 3 potions, in English and French.
