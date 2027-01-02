@@ -14,7 +14,7 @@
 - Une nouvelle carte = son effet de base et amélioré testé dans `tests/GameTests/src` (`EffectTests.cs`, `UncommonTests.cs` ou
   `RareTests.cs`), et le total de `BootTests.cs` ajusté. Reliques et potions : `RelicTests.cs`.
 - Tout changement visuel se vérifie sur les captures de la suite `visuals`, et de la suite `rig` pour le modèle.
-- Textes : `mod/pck/Koishi/localization`. Images : `scripts/images.py`. Modèle : `scripts/model_layers.py`, puis `model_rig.py`,
+- Textes : `mod/pck/KoishiKomeiji/localization`. Images : `scripts/images.py`. Modèle : `scripts/model_layers.py`, puis `model_rig.py`,
   qui écrit toutes les scènes du personnage : ne pas les retoucher à la main.
 - Les patchs d'animation reconnaissent le squelette de Koishi à sa scène : ceux de Doremy et de Momiji ont les mêmes noms de nœuds.
 - `reference/` contient du code et des ressources propriétaires : ne jamais le commiter ni le publier.

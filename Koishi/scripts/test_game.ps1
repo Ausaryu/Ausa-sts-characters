@@ -25,9 +25,9 @@ $quiet = '-c', 'Release', '-v', 'q', '-clp:NoSummary', '-nodeReuse:false'
 Invoke-Dotnet build "$repo\mod\Koishi.csproj" @quiet $data
 Invoke-Dotnet build "$repo\tools\PckBuilder" @quiet
 Invoke-Dotnet build "$repo\tests\GameTests\KoishiTest.csproj" @quiet $data
-New-Item -ItemType Directory -Force "$game\mods\Koishi", "$game\mods\KoishiTest", $runs | Out-Null
-Copy-Item "$repo\mod\bin\Release\Koishi.dll", "$repo\mod\Koishi.json" "$game\mods\Koishi"
-Invoke-Dotnet "$repo\tools\PckBuilder\bin\Release\PckBuilder.dll" "$repo\mod\pck" "$game\mods\Koishi\Koishi.pck"
+New-Item -ItemType Directory -Force "$game\mods\KoishiKomeiji", "$game\mods\KoishiTest", $runs | Out-Null
+Copy-Item "$repo\mod\bin\Release\KoishiKomeiji.dll", "$repo\mod\KoishiKomeiji.json" "$game\mods\KoishiKomeiji"
+Invoke-Dotnet "$repo\tools\PckBuilder\bin\Release\PckBuilder.dll" "$repo\mod\pck" "$game\mods\KoishiKomeiji\KoishiKomeiji.pck"
 Copy-Item "$repo\tests\GameTests\.godot\mono\temp\bin\Release\KoishiTest.dll", "$repo\tests\GameTests\KoishiTest.json" "$game\mods\KoishiTest"
 python -X utf8 "$repo\tests\multiplayer.py" "$Root\scenarios"
 if ($LASTEXITCODE) { throw 'multiplayer.py' }

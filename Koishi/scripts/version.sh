@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Versionnage du mod (règles : docs/versionnage.md).
 #   version.sh              affiche la version (csproj)
-#   version.sh set X.Y.Z    fixe la version dans le csproj et le manifeste Koishi.json
+#   version.sh set X.Y.Z    fixe la version dans le csproj et le manifeste KoishiKomeiji.json
 #   version.sh check        vérifie csproj = manifeste et la présence d'une entrée CHANGELOG
 #   version.sh tag          pose le tag annoté koishi-vX.Y.Z sur HEAD (dossier Koishi propre exigé), et le pousse s'il y a un dépôt distant
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CSPROJ="$ROOT/mod/Koishi.csproj"
-MANIFEST="$ROOT/mod/Koishi.json"
+MANIFEST="$ROOT/mod/KoishiKomeiji.json"
 CHANGELOG="$ROOT/CHANGELOG.md"
 
 current() { sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' "$CSPROJ" | head -1; }

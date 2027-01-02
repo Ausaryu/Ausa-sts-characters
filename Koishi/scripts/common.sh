@@ -9,7 +9,7 @@ for sdk in "$TOOLS/dotnet" "$HOME/.local/share/sts2-tools/dotnet"; do
   if [ -x "$sdk/dotnet" ]; then DOTNET="$sdk/dotnet"; export DOTNET_ROOT="$sdk"; break; fi
 done
 export DOTNET_NOLOGO=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
-OUT="$ROOT/build/Koishi"
+OUT="$ROOT/build/KoishiKomeiji"
 
 # Dossier des DLL du jeu, sous Linux ou Windows.
 game_data() {

@@ -7,7 +7,7 @@ namespace KoishiKomeiji;
 [ModInitializer(nameof(Initialize))]
 public static class KoishiMod
 {
-    public const string ModId = "Koishi";
+    public const string ModId = "KoishiKomeiji";
 
     internal static ModLogger Logger { get; } = ModLogger.For(ModId);
 

@@ -5,9 +5,9 @@
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
-    <AssemblyName>Koishi</AssemblyName>
+    <AssemblyName>KoishiKomeiji</AssemblyName>
     <RootNamespace>KoishiKomeiji</RootNamespace>
-    <Version>0.5.2</Version>
+    <Version>0.5.3</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <!-- Le jeu lit chaque *.json du dossier d'un mod comme un manifeste : pas de deps.json. -->

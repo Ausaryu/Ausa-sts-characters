@@ -11,13 +11,13 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
     <EnableDynamicLoading>true</EnableDynamicLoading>
-    <KoishiDll Condition="'$(KoishiDll)' == ''">../../mod/bin/Release/Koishi.dll</KoishiDll>
+    <KoishiDll Condition="'$(KoishiDll)' == ''">../../mod/bin/Release/KoishiKomeiji.dll</KoishiDll>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="sts2"><HintPath>$(Sts2Data)/sts2.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(Sts2Data)/0Harmony.dll</HintPath><Private>false</Private></Reference>
-    <Reference Include="Koishi"><HintPath>$(KoishiDll)</HintPath><Private>false</Private></Reference>
+    <Reference Include="KoishiKomeiji"><HintPath>$(KoishiDll)</HintPath><Private>false</Private></Reference>
   </ItemGroup>
 </Project>

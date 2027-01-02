@@ -11,7 +11,7 @@ public static class BootTests
 {
     public static void Run()
     {
-        foreach (string id in new[] { "Koishi", "KoishiTest" })
+        foreach (string id in new[] { "KoishiKomeiji", "KoishiTest" })
         {
             Report.Equal($"mod {id} loaded", ModLoadState.Loaded, ModManager.Mods.First(m => m.manifest?.id == id).state);
         }

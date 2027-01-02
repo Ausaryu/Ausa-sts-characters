@@ -54,14 +54,14 @@ setup() {
     name="$(basename "$f")"
     [ "$name" = SlayTheSpire2 ] || [ "$name" = mods ] || ln -sfn "$f" "$APP/$name"
   done
-  rm -rf "$APP/mods" && mkdir -p "$APP/mods/KoishiTest" "$APP/mods/Koishi"
+  rm -rf "$APP/mods" && mkdir -p "$APP/mods/KoishiTest" "$APP/mods/KoishiKomeiji"
   # Copie privée des sources, assemblée par build.sh : ni mod/ ni build/ ne sont touchés, même modifiés pendant le test.
   local src="$SANDBOX/src"
   mkdir -p "$src" && rsync -a --delete --exclude=bin --exclude=obj "$ROOT/mod" "$ROOT/scripts" "$ROOT/tools" "$src/"
   TOOLS_DIR="$TOOLS" bash "$src/scripts/build.sh" > "$SANDBOX/build.log" 2>&1 || { tail -20 "$SANDBOX/build.log" >&2; exit 2; }
-  cp "$src/build/Koishi"/* "$APP/mods/Koishi/"
+  cp "$src/build/KoishiKomeiji"/* "$APP/mods/KoishiKomeiji/"
   local extra_mod; while IFS= read -r extra_mod; do [ -z "$extra_mod" ] || cp -r "$extra_mod" "$APP/mods/"; done <<< "${EXTRA_MODS:-}"
-  "$DOTNET" build "$ROOT/tests/GameTests/KoishiTest.csproj" -c Release -v q -clp:NoSummary "-p:Sts2Data=$(game_data)" -p:KoishiDll="$APP/mods/Koishi/Koishi.dll" || exit 2
+  "$DOTNET" build "$ROOT/tests/GameTests/KoishiTest.csproj" -c Release -v q -clp:NoSummary "-p:Sts2Data=$(game_data)" -p:KoishiDll="$APP/mods/KoishiKomeiji/KoishiKomeiji.dll" || exit 2
   cp "$ROOT/tests/GameTests/.godot/mono/temp/bin/Release/KoishiTest.dll" "$ROOT/tests/GameTests/KoishiTest.json" "$APP/mods/KoishiTest/"
   python3 "$ROOT/tests/multiplayer.py" "$SANDBOX/scenarios" || exit 2
 }

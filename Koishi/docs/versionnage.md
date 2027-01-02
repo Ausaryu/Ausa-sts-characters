@@ -24,7 +24,7 @@ Première version complète, validée par l'utilisateur en solo et en multijoueu
 
 ## 3. Une source unique
 - Le numéro est défini **uniquement** par `<Version>` dans `mod/Koishi.csproj`.
-- `bash scripts/version.sh set X.Y.Z` le modifie et le recopie dans le manifeste `mod/Koishi.json`.
+- `bash scripts/version.sh set X.Y.Z` le modifie et le recopie dans le manifeste `mod/KoishiKomeiji.json`.
 - `scripts/build.sh` refuse de compiler si les deux diffèrent.
 
 ## 4. Publier une version (toute installation dans le jeu, ou tout envoi à quelqu'un)

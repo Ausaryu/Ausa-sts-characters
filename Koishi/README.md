@@ -36,7 +36,7 @@ Les sons sont empruntés au Soldat de fer.
 ## Commandes
 
 ```sh
-bash scripts/build.sh       # compile contre le jeu, assemble build/Koishi
+bash scripts/build.sh       # compile contre le jeu, assemble build/KoishiKomeiji
 bash scripts/test_game.sh   # tests dans le vrai jeu, en bac à sable, sous Linux
 pwsh scripts/test_game.ps1  # les mêmes sous Windows, dans une copie isolée du jeu ; -Window : captures
 bash scripts/install.sh     # assemble et installe dans le dossier mods/ du jeu (jeu fermé)
