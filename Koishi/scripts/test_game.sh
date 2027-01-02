@@ -26,6 +26,7 @@ SUITES=(
   "autoslay-3      autoslay:KOISHI3         ${AUTOSLAY_TIMEOUT:-600}"
   "boot            boot                     60"
   "mechanics       mechanics                90"
+  "effects         effects                  120"
   "items           items                    90"
   "ending          ending                   60"
   "visuals         visuals                  120"
@@ -34,6 +35,7 @@ SUITES=(
   "cards-lethal    cards:0/1:lethal         120"
   "multi-instinct  multi                    300"
   "multi-ironclad  multi                    300"
+  "multi-hand      multi                    300"
 )
 
 fingerprint() { find "$SAVES" "$STS2_DIR" -type f -printf '%T@ %s %p\n' 2>/dev/null | sort -k3; }

@@ -63,6 +63,24 @@ public static class MultiplayerTests
         }
     }
 
+    /// <summary>Chaque déplacement se fait sur les deux machines. Leurs mains sont ensuite comparées, ordre compris, par « expect in-sync ».</summary>
+    [HarmonyPatch(typeof(HandOrder), nameof(HandOrder.Move))]
+    private static class MovedCard
+    {
+        private static void Postfix(CardModel card, int index)
+        {
+            if (!s_active)
+            {
+                return;
+            }
+            Log.Info($"[KoishiTest] {card.Owner.NetId} moved {card.Id.Entry} to {index}");
+            if (PileType.Hand.GetPile(card.Owner).Cards[index] != card)
+            {
+                Log.Error($"[KoishiTest] {card.Id.Entry} is not at {index}");
+            }
+        }
+    }
+
     /// <summary>Les cartes Inconscientes visent l'ennemi que leur joueur a visé, pas celui de l'autre. Une erreur fait échouer le scénario.</summary>
     [HarmonyPatch(typeof(MegaCrit.Sts2.Core.Combat.History.CombatHistory), nameof(MegaCrit.Sts2.Core.Combat.History.CombatHistory.CardPlayStarted))]
     private static class OwnTarget

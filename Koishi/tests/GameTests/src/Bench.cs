@@ -34,6 +34,9 @@ public static class Bench
     public const int Hp = 5000;
     public static readonly Selector Selector = new();
 
+    /// <summary>Le libérer rend les choix au vrai écran.</summary>
+    public static IDisposable? SelectorScope;
+
     public static RunState Run => RunManager.Instance.DebugOnlyGetState()!;
     public static Player Me => Run.Players[0];
     public static Creature Hero => Me.Creature;
@@ -61,7 +64,7 @@ public static class Bench
         Player player = Player.CreateForNewRun(ModelDb.Character<KoishiCharacter>(), new UnlockState(SaveManager.Instance.Progress), 1uL);
         await NGame.Instance!.StartNewSingleplayerRun(player, shouldSave: false, ActModel.GetDefaultList(), Array.Empty<ModifierModel>(), seed, GameMode.Standard, isCustomGame: false)
             .WaitAsync(TimeSpan.FromSeconds(60));
-        CardSelectorStack.SetTestSelector(Selector);
+        SelectorScope = CardSelectorStack.SetTestSelector(Selector);
         Report.Info($"run started after {Report.Elapsed:0.0}s, character {Me.Character.Id}");
     }
 

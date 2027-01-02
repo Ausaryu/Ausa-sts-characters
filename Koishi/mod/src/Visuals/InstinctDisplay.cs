@@ -21,13 +21,17 @@ internal static class InstinctCostPatch
     {
         // Card nodes are reused: the color goes back to normal for the next model.
         ____energyIcon.SelfModulate = Colors.White;
-        if (__instance.Visibility != ModelVisibility.Visible || __instance.Model is not UnconsciousCard card)
+        if (__instance.Visibility != ModelVisibility.Visible || __instance.Model is not { } card || !Instinct.IsUnconscious(card))
         {
             return;
         }
 
-        ____energyLabel.SetTextAutoSize(card.InstinctCost.ToString());
-        ____energyLabel.AddThemeColorOverride(ThemeConstants.Label.FontColor, StsColors.cream);
+        int baseCost = (card as UnconsciousCard)?.InstinctCost ?? 0;
+        int cost = card is { IsMutable: true, Pile.Type: PileType.Hand }
+            ? Instinct.Forecast(card.Owner).Find(forecast => forecast.Card == card)?.Cost ?? baseCost
+            : baseCost;
+        ____energyLabel.SetTextAutoSize(cost.ToString());
+        ____energyLabel.AddThemeColorOverride(ThemeConstants.Label.FontColor, cost < baseCost ? StsColors.green : StsColors.cream);
         ____energyIcon.Visible = true;
         ____energyIcon.SelfModulate = Tint;
         ____unplayableEnergyIcon.Visible = false;
@@ -40,8 +44,8 @@ internal static class PlannedCardPatch
 {
     private static void Postfix(NHandCardHolder __instance)
     {
-        if (__instance.CardNode is { Model: UnconsciousCard { Owner.PlayerCombatState.Phase: PlayerTurnPhase.Play } card } node
-            && Instinct.Planned(card.Owner).Contains(card))
+        if (__instance.CardNode is { Model: { Owner.PlayerCombatState.Phase: PlayerTurnPhase.Play } card } node
+            && Instinct.Forecast(card.Owner).Exists(forecast => forecast.Card == card && forecast.Plays))
         {
             node.CardHighlight.AnimShow();
             node.CardHighlight.Modulate = NCardHighlight.gold;

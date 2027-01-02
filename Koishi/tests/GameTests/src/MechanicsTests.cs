@@ -22,8 +22,137 @@ public static class MechanicsTests
         await Bench.StartRun();
         await Bench.Fight();
         await Sequence();
+        await Rules();
         await Targets();
         await Ends();
+    }
+
+    private static async Task Rules()
+    {
+        await Test("an ordinary card with the keyword", async () =>
+        {
+            await Bench.Clear(0);
+            await Deck();
+            CardModel strike = await Bench.Give<StrikeKoishi>(PileType.Hand), defend = await Bench.Give<DefendKoishi>(PileType.Hand);
+            CardModel impulse = await Bench.Give<KoishiImpulse>(PileType.Hand), thorn = await Bench.Give<KoishiStrayThorn>(PileType.Hand);
+            await PlayerCmd.SetEnergy(1, Bench.Me);
+            strike.AddKeyword(Instinct.Unconscious);
+            defend.AddKeyword(Instinct.Unconscious);
+            Report.Check("not by hand", !strike.CanPlay() && !await Bench.Play(strike));
+            Report.Equal("forecast: free", "0, 0, 1, 1", string.Join(", ", Instinct.Forecast(Bench.Me).Select(f => f.Cost)));
+            await EndTurn();
+            Order("played in turn", strike, defend, impulse, thorn);
+            Report.Equal("the Impulse is not the first one", "5", string.Join(", ", s_blocks));
+            Report.Equal("damage 6 + 7 + 7 + 4", 24, Bench.Lost(Left));
+        });
+        await Test("a card played by hand before it got the keyword", async () =>
+        {
+            CardModel strike = await Bench.Give<StrikeKoishi>(PileType.Hand);
+            await Bench.Play(strike, Left);
+            strike.AddKeyword(Instinct.Unconscious);
+            await Bench.Give<KoishiImpulse>(PileType.Hand);
+            await EndTurn();
+            Report.Equal("the Impulse is still the first one", "4", string.Join(", ", s_blocks));
+        });
+        await Test("Instinct gained this turn", async () =>
+        {
+            await Bench.Clear(0);
+            await Deck();
+            for (int i = 0; i < 4; i++)
+            {
+                await Bench.Give<KoishiImpulse>(PileType.Hand);
+            }
+            Instinct.Gain(Bench.Me, 1);
+            Instinct.Gain(Bench.Me, 1);
+            Report.Equal("expected Instinct", 3, Instinct.Expected(Bench.Me));
+            Report.Equal("forecast", 3, Instinct.Forecast(Bench.Me).Count(f => f.Plays));
+            await EndTurn();
+            Report.Equal("played", 3, s_plays.Count);
+            Report.Equal("not counted as unspent energy", 0, Instinct.LastSequence(Bench.Me)!.UnspentEnergy);
+            await PlayerCmd.SetEnergy(0, Bench.Me);
+            Report.Equal("gone on the next turn", 1, Instinct.Expected(Bench.Me));
+        });
+        await Test("Instinct gained during the sequence", async () =>
+        {
+            await Bench.Clear(0);
+            await Deck();
+            CardModel first = await Bench.Give<KoishiImpulse>(PileType.Hand), second = await Bench.Give<KoishiImpulse>(PileType.Hand);
+            await Bench.Give<KoishiImpulse>(PileType.Hand);
+            s_during = () =>
+            {
+                Instinct.Gain(Bench.Me, 1);
+                return Task.CompletedTask;
+            };
+            await EndTurn();
+            Order("one more card", first, second);
+            await PlayerCmd.SetEnergy(0, Bench.Me);
+            Report.Equal("nothing kept", 1, Instinct.Expected(Bench.Me));
+        });
+        await Test("the neighbor is the one of the start", async () =>
+        {
+            CardModel first = await Bench.Give<KoishiImpulse>(PileType.Hand);
+            CardModel leaving = await Bench.Give<KoishiImpulse>(PileType.Hand), thorn = await Bench.Give<KoishiStrayThorn>(PileType.Hand);
+            s_during = () => CardCmd.Discard(Bench.Ctx, leaving);
+            await EndTurn();
+            Order("one left the hand", first, thorn);
+            Report.Equal("no bonus: 7 + 7", 14, Bench.Lost(Left));
+        });
+        await Test("a skipped neighbor was not played", async () =>
+        {
+            await Bench.Clear(1);
+            await Deck();
+            CardModel costly = await Bench.Give<KoishiImpulse>(PileType.Hand), thorn = await Bench.Give<KoishiStrayThorn>(PileType.Hand);
+            (s_costly, s_cost) = (costly, 9);
+            await EndTurn();
+            Order("only the thorn", thorn);
+            Report.Equal("no bonus", 7, Bench.Lost(Left));
+        });
+        await Test("no neighbor outside the sequence", async () =>
+        {
+            CardModel first = await Bench.Give<KoishiImpulse>(PileType.Hand), thorn = await Bench.Give<KoishiStrayThorn>(PileType.Hand);
+            first.AddKeyword(CardKeyword.Retain);
+            thorn.AddKeyword(CardKeyword.Retain);
+            await EndTurn();
+            int lost = Bench.Lost(Left);
+            await CardPileCmd.Add(thorn, PileType.Hand);
+            await CardCmd.AutoPlay(Bench.Ctx, thorn, Left);
+            Report.Equal("no bonus from the turn before", 7, Bench.Lost(Left) - lost);
+            await CardPileCmd.Add(await Bench.Give<KoishiDriftingBlow>(PileType.Hand), PileType.Hand);
+            await PlayerCmd.SetEnergy(2, Bench.Me);
+            lost = Bench.Lost(Left);
+            await CardCmd.AutoPlay(Bench.Ctx, PileType.Hand.GetPile(Bench.Me).Cards.OfType<KoishiDriftingBlow>().Single(), Left);
+            Report.Equal("unspent energy is the one left now: 4 + 2 x 2", 8, Bench.Lost(Left) - lost);
+        });
+        await Test("a card drawn during the sequence takes the far right", async () =>
+        {
+            await Bench.Give<KoishiImpulse>(PileType.Hand);
+            CardModel behind = await Bench.Give<KoishiRightBehindYou>(PileType.Hand);
+            s_during = () => Bench.Give<StrikeKoishi>(PileType.Hand);
+            await EndTurn();
+            Report.Equal("7 + 6, not twice", 13, Bench.Lost(Left));
+            Report.Equal("it was the rightmost at the start", behind, Instinct.LastSequence(Bench.Me)!.Order[1]);
+        });
+        await Test("moving a card within the hand", async () =>
+        {
+            CardModel a = await Bench.Give<StrikeKoishi>(PileType.Hand), b = await Bench.Give<KoishiImpulse>(PileType.Hand);
+            CardModel c = await Bench.Give<KoishiStrayThorn>(PileType.Hand), d = await Bench.Give<DefendKoishi>(PileType.Hand);
+            await Moved("far left", () => HandOrder.MoveToFarLeft(c), c, a, b, d);
+            await Moved("already at the far left", () => HandOrder.MoveToFarLeft(c), c, a, b, d);
+            await Moved("far right", () => HandOrder.MoveToFarRight(a), c, b, d, a);
+            await Moved("in between", () => HandOrder.Move(a, 1), c, a, b, d);
+            await EndTurn();
+            Order("the sequence follows", c, b);
+        });
+    }
+
+    /// <summary>L'écran et la pile doivent dire la même chose.</summary>
+    private static async Task Moved(string what, Action move, params CardModel[] expected)
+    {
+        await Bench.Settle();
+        move();
+        await Bench.Settle();
+        Report.Check($"{what}: hand", PileType.Hand.GetPile(Bench.Me).Cards.SequenceEqual(expected));
+        Report.Check($"{what}: screen", VisualTests.ShownHand().SequenceEqual(expected), string.Join(", ", VisualTests.ShownHand().Select(card => card.Id.Entry)));
     }
 
     private static async Task Sequence()
@@ -103,7 +232,7 @@ public static class MechanicsTests
             CardModel costly = await Bench.Give<KoishiImpulse>(PileType.Hand, upgraded: true);
             CardModel last = await Bench.Give<KoishiImpulse>(PileType.Hand);
             s_costly = costly;
-            Report.Check("planned without it", Instinct.Planned(Bench.Me).SequenceEqual([first, last]));
+            Report.Check("planned without it", Instinct.Forecast(Bench.Me).Where(f => f.Plays).Select(f => f.Card).SequenceEqual([first, last]));
             await EndTurn();
             Order("the next affordable one is played", first, last);
         });
@@ -318,6 +447,9 @@ public static class MechanicsTests
     private static CardModel? s_costly;
     private static int s_cost;
 
+    /// <summary>Coûte 5, moins 2 par carte Inconsciente déjà jouée ce tour.</summary>
+    internal static CardModel? Discounted;
+
     [HarmonyPatch(typeof(CombatHistory), nameof(CombatHistory.CardPlayStarted))]
     private static class NotePlay
     {
@@ -328,11 +460,15 @@ public static class MechanicsTests
     [HarmonyPatch(typeof(UnconsciousCard), nameof(UnconsciousCard.InstinctCostNow))]
     private static class Costly
     {
-        private static void Postfix(UnconsciousCard __instance, ref int __result)
+        private static void Postfix(UnconsciousCard __instance, int played, ref int __result)
         {
             if (__instance == s_costly)
             {
                 __result = s_cost;
+            }
+            else if (__instance == Discounted)
+            {
+                __result = 5 - 2 * played;
             }
         }
     }

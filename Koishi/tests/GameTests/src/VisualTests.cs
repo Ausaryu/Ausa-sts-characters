@@ -1,4 +1,6 @@
 using MegaCrit.Sts2.Core.Nodes.Cards;
+using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
+using MegaCrit.Sts2.Core.Nodes.Combat;
 using MegaCrit.Sts2.Core.Nodes.GodotExtensions;
 using Godot;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
@@ -29,7 +31,12 @@ public static class VisualTests
         await Step("rest site", () => Room(RoomType.RestSite, MapPointType.RestSite, "rest_site"));
         // En dernier : Bench.Clear retire des cartes affichées, et le jeu s'en plaint quand on quitte ensuite ce combat (vu aussi avec des Frappes).
         await Step("combat", Combat);
+        await Step("cost computed on the card", ComputedCost);
+        await Step("choice in the hand", Choice);
     }
+
+    /// <summary>Les cartes de la main telles qu'affichées, de gauche à droite.</summary>
+    public static List<CardModel> ShownHand() => NPlayerHand.Instance!.ActiveHolders.Select(holder => holder.CardNode!.Model!).ToList();
 
     private static async Task CharacterSelect()
     {
@@ -72,6 +79,87 @@ public static class VisualTests
         await Shown("0 energy", 1, [true, false, false]);
         await PlayerCmd.SetEnergy(3, Bench.Me);
         await Shown("3 energy", 4, [true, true, true]);
+    }
+
+    /// <summary>Le coût affiché est celui que la carte aura à son tour : ici, 2 de moins par carte Inconsciente déjà jouée.</summary>
+    private static async Task ComputedCost()
+    {
+        await Bench.Clear(1);
+        CardModel strike = await Bench.Give<StrikeKoishi>(PileType.Hand);
+        await Bench.Give<KoishiImpulse>(PileType.Hand);
+        MechanicsTests.Discounted = await Bench.Give<KoishiImpulse>(PileType.Hand);
+        strike.AddKeyword(Instinct.Unconscious);
+        // Une carte jouée rafraîchit la main après son effet ; ici, rien ne l'a été.
+        PileType.Hand.GetPile(Bench.Me).InvokeContentsChanged();
+        Report.Equal("ordinary card free, then 1, then 5 less 2 per card", "0, 1, 1", await Costs());
+        HandOrder.MoveToFarLeft(MechanicsTests.Discounted);
+        Report.Equal("the discounted one first", "5, 0, 1", await Costs());
+        Instinct.Gain(Bench.Me, 1);
+        await Task.Delay(300);
+        Label label = UiHelper.FindAll<Label>(NCombatRoom.Instance!.Ui).Single(l => l.Name == "KoishiInstinct");
+        Report.Check("expected Instinct follows a gain", label.Text.Contains('3'), label.Text);
+        await Shot("cost");
+        MechanicsTests.Discounted = null;
+    }
+
+    private static async Task<string> Costs()
+    {
+        await Bench.Settle();
+        await Task.Delay(300);
+        return string.Join(", ", NPlayerHand.Instance!.ActiveHolders.Select(holder => holder.CardNode!.GetNode<Label>("%EnergyLabel").Text));
+    }
+
+    /// <summary>Par le vrai écran de choix : la carte choisie revient dans la main à sa nouvelle place.</summary>
+    private static async Task Choice()
+    {
+        await Bench.Clear(3);
+        await Bench.Give<DefendKoishi>(PileType.Draw);
+        CardModel a = await Bench.Give<StrikeKoishi>(PileType.Hand), b = await Bench.Give<DefendKoishi>(PileType.Hand), c = await Bench.Give<KoishiImpulse>(PileType.Hand);
+        CardModel whim = await Bench.Give<KoishiOnAWhim>(PileType.Hand, upgraded: true), low = await Bench.Give<KoishiHatPulledLow>(PileType.Hand);
+        await Bench.Settle();
+        Bench.SelectorScope!.Dispose();
+        try
+        {
+            CardModel drawn = PileType.Draw.GetPile(Bench.Me).Cards[0];
+            Report.Check("On a Whim+ played", whim.TryManualPlay(null));
+            await Pick(c, "choice");
+            await Pick(b);
+            await Bench.Settle();
+            await Task.Delay(500);
+            SameOrder("two cards to the far left", b, c, a, low, drawn);
+            Report.Check("Hat Pulled Low played", low.TryManualPlay(null));
+            await Pick(c);
+            await Bench.Settle();
+            await Task.Delay(500);
+            SameOrder("one card to the far right", b, a, drawn, c);
+            await Shot("moved");
+        }
+        finally
+        {
+            Bench.SelectorScope = CardSelectorStack.SetTestSelector(Bench.Selector);
+        }
+    }
+
+    private static async Task Pick(CardModel card, string? shot = null)
+    {
+        NPlayerHand hand = NPlayerHand.Instance!;
+        await Bench.WaitUntil(() => hand.IsInCardSelection && ShownHand().Contains(card), 10, "choice of " + card.Id.Entry);
+        await Task.Delay(300);
+        if (shot != null)
+        {
+            await Shot(shot);
+        }
+        NCardHolder holder = hand.GetCardHolder(card)!;
+        holder.EmitSignal(NCardHolder.SignalName.Pressed, holder);
+        await Task.Delay(300);
+        HarmonyLib.AccessTools.Method(typeof(NPlayerHand), "OnSelectModeConfirmButtonPressed").Invoke(hand, [null]);
+    }
+
+    private static void SameOrder(string what, params CardModel[] expected)
+    {
+        IReadOnlyList<CardModel> pile = PileType.Hand.GetPile(Bench.Me).Cards;
+        Report.Check($"{what}: hand", pile.SequenceEqual(expected), string.Join(", ", pile.Select(card => card.Id.Entry)));
+        Report.Check($"{what}: screen", ShownHand().SequenceEqual(expected), string.Join(", ", ShownHand().Select(card => card.Id.Entry)));
     }
 
     /// <summary>L'Instinct prévu près de l'énergie, le coût de chaque carte Inconsciente et celles qui partiraient, en or.</summary>

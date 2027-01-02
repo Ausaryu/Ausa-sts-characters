@@ -1,5 +1,4 @@
 using MegaCrit.Sts2.Core.Entities.Relics;
-using KoishiKomeiji.Cards;
 using KoishiKomeiji.Rules;
 
 namespace KoishiKomeiji.Relics;
@@ -18,8 +17,7 @@ public sealed class KoishiClosedThirdEye : RelicModel
             return;
         }
 
-        List<UnconsciousCard> cards = PileType.Draw.GetPile(player).Cards.OfType<UnconsciousCard>().ToList();
-        if (player.RunState.Rng.CombatCardSelection.NextItem(cards) is { } card)
+        if (Instinct.RandomInDrawPile(player) is { } card)
         {
             Flash();
             await CardPileCmd.Add(card, PileType.Hand);

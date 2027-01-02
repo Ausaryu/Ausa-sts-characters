@@ -1,3 +1,4 @@
+using MegaCrit.Sts2.Core.Commands.Builders;
 using KoishiKomeiji.Rules;
 
 namespace KoishiKomeiji.Cards;
@@ -7,21 +8,45 @@ public abstract class KoishiCard(int cost, CardType type, CardRarity rarity, Tar
 {
     public override bool GainsBlock => CanonicalVars.Any(v => v is BlockVar);
 
-    protected async Task Attack(PlayerChoiceContext context, CardPlay play)
+    /// <summary>The second number of the card, added to its damage or its Block under a condition.</summary>
+    protected DynamicVar Extra => DynamicVars[nameof(Extra)];
+
+    /// <param name="bonus">Added to each hit.</param>
+    protected async Task Attack(PlayerChoiceContext context, CardPlay play, int bonus = 0, int hits = 1)
     {
-        ArgumentNullException.ThrowIfNull(play.Target);
-        await DamageCmd.Attack(DynamicVars.Damage.BaseValue)
+        AttackCommand attack = DamageCmd.Attack(DynamicVars.Damage.BaseValue + bonus)
             .FromCard(this, play)
-            .WithHitFx("vfx/vfx_attack_slash")
-            .Targeting(play.Target)
-            .Execute(context);
+            .WithHitCount(hits)
+            .WithHitFx("vfx/vfx_attack_slash");
+        if (TargetType == TargetType.AllEnemies)
+        {
+            await attack.TargetingAllOpponents(CombatState!).Execute(context);
+            return;
+        }
+
+        ArgumentNullException.ThrowIfNull(play.Target);
+        await attack.Targeting(play.Target).Execute(context);
     }
 
-    protected Task GainBlock(CardPlay play) => CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block, play);
+    protected Task GainBlock(CardPlay play, int bonus = 0) =>
+        CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.BaseValue + bonus, DynamicVars.Block.Props, play);
+
+    protected Task Draw(PlayerChoiceContext context, int count) => CardPileCmd.Draw(context, count, Owner);
+
+    protected async Task Discard(PlayerChoiceContext context, int count)
+    {
+        CardSelectorPrefs prefs = new(CardSelectorPrefs.DiscardSelectionPrompt, count);
+        await CardCmd.Discard(context, await CardSelectCmd.FromHandForDiscard(context, Owner, prefs, null, this));
+    }
 
     protected static DamageVar Damage(decimal amount) => new(amount, ValueProp.Move);
 
     protected static BlockVar Block(decimal amount) => new(amount, ValueProp.Move);
+
+    protected static DynamicVar ExtraVar(decimal amount) => new(nameof(Extra), amount);
+
+    /// <summary>For the cards which mention the keyword without having it.</summary>
+    protected static IHoverTip UnconsciousTip => HoverTipFactory.FromKeyword(Instinct.Unconscious);
 }
 
 /// <summary>A card its owner cannot play: it plays itself at the end of the turn, for Instinct. See <see cref="Instinct"/>.</summary>
@@ -35,6 +60,6 @@ public abstract class UnconsciousCard(int instinctCost, CardType type, CardRarit
 
     public override IEnumerable<CardKeyword> CanonicalKeywords => [Instinct.Unconscious];
 
-    // Not the Unplayable keyword: CardCmd.AutoPlay discards such a card instead of playing it.
-    protected override bool IsPlayable => false;
+    /// <summary>Whether the card to its left was played this turn, by the same sequence.</summary>
+    protected bool LeftWasPlayed => Instinct.CurrentSequence(Owner)?.LeftWasPlayed(this) == true;
 }

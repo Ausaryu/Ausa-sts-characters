@@ -65,6 +65,11 @@ public static class CardTests
             {
                 played = await Bench.Play(card).WaitAsync(TimeSpan.FromSeconds(Timeout));
             }
+            if (CombatManager.Instance.IsOverOrEnding)
+            {
+                // Le jeu ferme un combat gagné après l'action en cours : il n'y en a pas quand le test joue la carte lui-même.
+                await CombatManager.Instance.CheckWinCondition();
+            }
             List<string> errors = Report.TakeErrors();
             if (!CombatManager.Instance.IsInProgress)
             {

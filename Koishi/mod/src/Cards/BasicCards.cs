@@ -51,9 +51,8 @@ public sealed class KoishiWandering() : KoishiCard(0, CardType.Skill, CardRarity
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)
     {
         int count = DynamicVars.Cards.IntValue;
-        await CardPileCmd.Draw(choiceContext, count, Owner);
-        CardSelectorPrefs prefs = new(CardSelectorPrefs.DiscardSelectionPrompt, count);
-        await CardCmd.Discard(choiceContext, await CardSelectCmd.FromHandForDiscard(choiceContext, Owner, prefs, null, this));
+        await Draw(choiceContext, count);
+        await Discard(choiceContext, count);
     }
 
     protected override void OnUpgrade() => DynamicVars.Cards.UpgradeValueBy(1);
