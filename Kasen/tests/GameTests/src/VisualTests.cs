@@ -35,6 +35,7 @@ public static class VisualTests
         await Step("rest site", () => Room(RoomType.RestSite, MapPointType.RestSite, "rest_site"));
         // En dernier : Bench.Clear retire des cartes affichées, et le jeu s'en plaint quand on quitte ensuite ce combat (vu aussi avec des Frappes).
         await Step("combat", Combat);
+        await Step("pack", FullPack);
     }
 
     private static async Task CharacterSelect()
@@ -74,6 +75,57 @@ public static class VisualTests
         await Task.Delay(800);
         Report.Equal("cards shown in hand", 4, UiHelper.FindAll<NCard>(NCombatRoom.Instance!.Ui.Hand).Count(c => c.Model != null));
         await Shot("combat");
+    }
+
+    /// <summary>Quatre animaux dont un fatigué et un au niveau 3, une proie et un Vœu, puis ce qui bouge : actions, bras et Écart.</summary>
+    private static async Task FullPack()
+    {
+        await Bench.Clear();
+        await Bench.Bonds(ModelDb.Relic<KasenTiger>(), ModelDb.Relic<KasenEagle>(), ModelDb.Relic<KasenRaiju>(), ModelDb.Relic<KasenYoungDragon>());
+        List<KasenAnimal> pack = Pack.Of(Bench.Me).ToList();
+        pack[1].IsTired = true;
+        pack[2].KasenLevel = KasenBond.MaxLevel;
+        Creature small = Bench.Enemies[1], large = Bench.Enemies[0];
+        await Arm.Hold(Bench.Ctx, Bench.Me, large, 2, null);
+        await Vows.Take<KasenVowPatiencePower>(Bench.Ctx, Bench.Me, 1, await Bench.Give<KasenVowPatience>(PileType.Hand));
+        await Frames("pack", 900);
+        Report.Equal("animals shown", 4, Shown("KasenFight").Count(node => node is not Sprite2D));
+        Report.Check("vow badge shown", Shown("KasenFight").OfType<Sprite2D>().Any());
+
+        await Arm.Tighten(Bench.Ctx, Bench.Me, 3, null);
+        await Frames("grip_2", 500);
+        Task move = Arm.Hold(Bench.Ctx, Bench.Me, small, 1, null);
+        while (Arm.HoldOf(Bench.Me)?.Owner != small)
+        {
+            await Task.Delay(10);
+        }
+
+        await Frames("arm_flying", 60);
+        await move;
+        await Arm.Tighten(Bench.Ctx, Bench.Me, Arm.MaxGrip, null);
+        await Frames("grip_3", 700);
+
+        Task order = Pack.OrderAll(Bench.Ctx, Bench.Me, null);
+        await Frames("acting", 130);
+        await order;
+        await Vows.Break(Bench.Ctx, Bench.Me);
+        await Frames("lapse", 250);
+        await Frames("all_tired", 1200);
+        await CreatureCmd.Kill(small);
+        await Frames("returning", 120);
+        await Task.Delay(1500);
+        await Shot("after_death");
+        Report.Check("the arm is back", Arm.HoldOf(Bench.Me) is null);
+
+
+        static async Task Frames(string name, int wait)
+        {
+            await Task.Delay(wait);
+            await Shot(name);
+        }
+
+        static IEnumerable<Node2D> Shown(string name) =>
+            NCombatRoom.Instance!.GetCreatureNode(Bench.Hero)!.Visuals.GetNode(name).GetChildren().OfType<Node2D>().Where(node => node.Visible);
     }
 
     private static async Task Room(RoomType type, MapPointType point, string name)

@@ -11,5 +11,7 @@
 - Une nouvelle carte = sa ligne chiffrée dans `tests/GameTests/src/EffectTests.cs` ; un effet particulier = un cas dans `MechanicsTests.cs`.
 - Règles : `mod/src/Rules/Arm.cs` (le bras), `Pack.cs` (les animaux et les Ordres), `Vows.cs` (les Vœux et les Écarts).
   Un animal est une relique : c'est ce qui le sauvegarde et le synchronise.
+- `mod/src/Visuals` montre les animaux, le bras et le Vœu en combat. Il lit l'état à chaque image et ne le change jamais : les règles
+  ne l'attendent pas, sinon deux joueurs divergeraient.
 - Textes : `mod/pck/Kasen/localization`. Images fournies : `tools/card_art.py`. Ne jamais dessiner Kasen à la place de l'illustrateur.
 - `reference/` contient du code et des ressources propriétaires : ne jamais le commiter ni le publier.

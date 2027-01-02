@@ -14,6 +14,10 @@ public static class Vows
 
     public static KasenVow? Current(Player player) => player.Creature.Powers.OfType<KasenVow>().FirstOrDefault();
 
+    /// <summary>In the whole fight. Only the pictures of the fight look at it.</summary>
+    public static int LapsesOf(Player player) =>
+        player.PlayerCombatState is { } state && s_records.TryGetValue(state, out Record? record) ? record.Lapses : 0;
+
     public static bool IsUnderVow(CardModel card) => card.IsMutable && card.Owner is { } owner && Current(owner) is not null;
 
     public static bool LapsedThisTurn(CardModel card) =>
@@ -49,7 +53,9 @@ public static class Vows
         }
 
         await PowerCmd.Remove(vow);
-        s_records.GetOrCreateValue(state).LapseTurn = state.TurnNumber;
+        Record record = s_records.GetOrCreateValue(state);
+        record.LapseTurn = state.TurnNumber;
+        record.Lapses++;
 
         // Called here, in the order the game keeps them, so that every client does the same.
         foreach (KasenPower listener in player.Creature.Powers.OfType<KasenPower>().ToList())
@@ -90,5 +96,6 @@ public static class Vows
     {
         public int LapseTurn = -1;
         public int KeptTurn = -1;
+        public int Lapses;
     }
 }

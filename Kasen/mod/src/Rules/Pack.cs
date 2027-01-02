@@ -100,6 +100,7 @@ public static class Pack
     private static async Task Act(PlayerChoiceContext context, Player player, KasenAnimal animal, CardModel? source, bool tires)
     {
         animal.IsTired = tires;
+        animal.Acts++;
         await animal.Act(context, source);
         await Acted(context, player);
     }

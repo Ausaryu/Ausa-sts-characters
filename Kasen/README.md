@@ -33,7 +33,9 @@ Textes en français et en anglais.
 
 Toutes les images sont fournies, et rangées dans le mod par `tools/card_art.py`.
 En combat, chez le marchand et au feu de camp, Kasen est une image fixe, sans geste.
-Le compteur d'énergie et les sons sont empruntés au Soldat de fer. Le bras détaché et les animaux ne se voient pas en combat.
+Ses animaux se tiennent à côté d'elle, prêts ou fatigués, et son bras détaché tient la proie, plus fort à mesure que la Prise monte.
+À trois joueurs ou plus, la place manque : chacun ne voit que ses propres animaux.
+Le compteur d'énergie et les sons sont empruntés au Soldat de fer.
 
 ## Commandes
 

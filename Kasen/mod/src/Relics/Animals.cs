@@ -50,6 +50,9 @@ public abstract class KasenAnimal(int first, int perLevel) : KasenBond(Term.Orde
     /// <summary>Already acted this turn.</summary>
     public bool IsTired { get; set; }
 
+    /// <summary>How many times it acted. Only the pictures of the fight look at it.</summary>
+    public int Acts { get; set; }
+
     public abstract CardModel ChoiceCard { get; }
 
     public int ActingLevel => KasenLevel + Owner.Creature.GetPowerAmount<KasenTrustPower>();

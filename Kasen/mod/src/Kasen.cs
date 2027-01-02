@@ -2,6 +2,7 @@ using Godot;
 using KasenIbaraki.Cards;
 using KasenIbaraki.Core;
 using KasenIbaraki.Relics;
+using KasenIbaraki.Visuals;
 using MegaCrit.Sts2.Core.Entities.Characters;
 using MegaCrit.Sts2.Core.Nodes.Vfx;
 
@@ -36,6 +37,8 @@ public sealed class Kasen : CharacterModel, IVisualFallback
     ];
 
     public override IReadOnlyList<RelicModel> StartingRelics => [ModelDb.Relic<KasenHermitFlute>()];
+
+    protected override IEnumerable<string> ExtraAssetPaths => FightView.AssetPaths;
 
     public override float AttackAnimDelay => 0.25f;
 

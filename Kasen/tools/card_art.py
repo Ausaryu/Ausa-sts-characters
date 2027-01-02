@@ -2,8 +2,8 @@
 
     uv run --with pillow,numpy,scipy tools/card_art.py <dossier d'images>
 
-Le dossier contient cartes/, choix/, reliques/, potions/ et pouvoirs/ (une image par modèle, nommée comme lui), interface/ et
-base/kasen_base.png. Les images sont seulement recadrées, réduites, assombries, converties et détourées (cutout.py), jamais retouchées.
+Le dossier contient cartes/, choix/, reliques/, potions/ et pouvoirs/ (une image par modèle, nommée comme lui), interface/,
+animaux/, bras/ et base/kasen_base.png. Les images sont seulement recadrées, réduites, assombries, converties et détourées (cutout.py), jamais retouchées.
 """
 import sys
 from pathlib import Path
@@ -85,6 +85,23 @@ def interface(folder: Path) -> None:
     save(outline(icon), "ui/top_panel/character_icon_kasen_outline", lossless=True)
 
 
+def fight(source: Path) -> None:
+    """Les animaux, le bras détaché et les pastilles, deux fois plus grands qu'en combat et coupés au ras du dessin."""
+    def place(path: Path, scale: float) -> None:
+        image = Image.open(path).convert("RGBA")
+        image = image.crop(image.getchannel("A").point(lambda a: 255 * (a > 128)).getbbox())
+        save(small(image, round(image.width * scale), round(image.height * scale)), f"kasen/fight/{path.stem}", lossless=True)
+
+    for animal, height in (("tiger", 340), ("young_dragon", 306), ("eagle", 272), ("raiju", 170)):
+        top, bottom = Image.open(source / f"animaux/kasen_{animal}_idle.png").getchannel("A").getbbox()[1::2]
+        for state in ("idle", "up", "act", "tired"):
+            place(source / f"animaux/kasen_{animal}_{state}.png", height / (bottom - top))
+    for path in sorted((source / "bras").glob("*.png")):
+        place(path, .55)
+    for path in sorted((source / "interface").glob("badge_*.png")):
+        place(path, .7)
+
+
 def model(path: Path) -> None:
     image = cut(Image.open(path))
     image = image.crop(image.getchannel("A").getbbox())   # les pieds touchent le bas de l'image
@@ -97,6 +114,7 @@ def main() -> None:
     count = cards(source / "cartes", "kasen") + cards(source / "choix", "token")
     marks = icons(source)
     interface(source / "interface")
+    fight(source)
     model(source / "base/kasen_base.png")
     print(f"{count} illustrations de cartes et {marks} icônes rangées, avec l'interface et le modèle")
 
