@@ -94,7 +94,7 @@ public static class VisualTests
         // Une carte jouée rafraîchit la main après son effet ; ici, rien ne l'a été.
         PileType.Hand.GetPile(Bench.Me).InvokeContentsChanged();
         Report.Equal("ordinary card free, then 1, then 5 less 2 per card", "0, 1, 1", await Costs());
-        HandOrder.MoveToFarLeft(MechanicsTests.Discounted);
+        await HandOrder.MoveToFarLeft(MechanicsTests.Discounted);
         Report.Equal("the discounted one first", "5, 0, 1", await Costs());
         Instinct.Gain(Bench.Me, 1);
         await Task.Delay(300);

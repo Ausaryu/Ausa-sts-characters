@@ -1,7 +1,6 @@
 using Godot;
-using MegaCrit.Sts2.Core.Models.CardPools;
-using MegaCrit.Sts2.Core.Unlocks;
 using KoishiKomeiji.Cards;
+using KoishiKomeiji.Potions;
 using KoishiKomeiji.Relics;
 
 namespace KoishiKomeiji;
@@ -88,12 +87,38 @@ public sealed class KoishiCardPool : CardPoolModel
         ModelDb.Card<KoishiNonchalance>(),
         ModelDb.Card<KoishiOutOfSight>(),
         ModelDb.Card<KoishiMaryCalls>(),
-    ];
 
-    // Provisional, until Koishi has rare cards: what only offers rare cards, such as Arcane Scroll, throws without any.
-    protected override IEnumerable<CardModel> FilterThroughEpochs(UnlockState unlockState, IEnumerable<CardModel> cards) =>
-        cards.Concat(ModelDb.CardPool<IroncladCardPool>().GetUnlockedCards(unlockState, CardMultiplayerConstraint.None)
-            .Where(card => card.Rarity != CardRarity.Basic));
+        ModelDb.Card<KoishiHatedPhilosophy>(),
+        ModelDb.Card<KoishiAncestorsBedside>(),
+        ModelDb.Card<KoishiRoseHell>(),
+        ModelDb.Card<KoishiSubconsciousGenetics>(),
+        ModelDb.Card<KoishiPerfectMindControl>(),
+        ModelDb.Card<KoishiActingOut>(),
+        ModelDb.Card<KoishiBlindSpot>(),
+        ModelDb.Card<KoishiConfinedInnocent>(),
+        ModelDb.Card<KoishiStreamOfUnconsciousness>(),
+        ModelDb.Card<KoishiImaginaryDouble>(),
+        ModelDb.Card<KoishiSecondNature>(),
+        ModelDb.Card<KoishiBlankOut>(),
+        ModelDb.Card<KoishiErasedPresence>(),
+        ModelDb.Card<KoishiSealedHeart>(),
+        ModelDb.Card<KoishiRekindledHeart>(),
+        ModelDb.Card<KoishiShikigamiOfTheId>(),
+        ModelDb.Card<KoishiFreeAssociation>(),
+        ModelDb.Card<KoishiEchoOfTheId>(),
+        ModelDb.Card<KoishiBrambleSwarm>(),
+        ModelDb.Card<KoishiLoveOfEmbers>(),
+        ModelDb.Card<KoishiFixation>(),
+        ModelDb.Card<KoishiOverflow>(),
+        ModelDb.Card<KoishiFullBloom>(),
+        ModelDb.Card<KoishiHartmannsYoukaiGirl>(),
+        ModelDb.Card<KoishiDominoEffect>(),
+        ModelDb.Card<KoishiSilentMind>(),
+        ModelDb.Card<KoishiHatTrick>(),
+
+        ModelDb.Card<KoishiRoseOfTheDeep>(),
+        ModelDb.Card<KoishiUnconsciousForm>(),
+    ];
 }
 
 public sealed class KoishiRelicPool : RelicPoolModel
@@ -102,7 +127,18 @@ public sealed class KoishiRelicPool : RelicPoolModel
 
     public override Color LabOutlineColor => new("8fd18a");
 
-    protected override IEnumerable<RelicModel> GenerateAllRelics() => [ModelDb.Relic<KoishiClosedThirdEye>()];
+    protected override IEnumerable<RelicModel> GenerateAllRelics() =>
+    [
+        ModelDb.Relic<KoishiClosedThirdEye>(),
+        ModelDb.Relic<KoishiDreamingThirdEye>(),
+        ModelDb.Relic<KoishiRibbonedHat>(),
+        ModelDb.Relic<KoishiBorrowedPhone>(),
+        ModelDb.Relic<KoishiEmptyTeacup>(),
+        ModelDb.Relic<KoishiBlueRose>(),
+        ModelDb.Relic<KoishiPebbleJar>(),
+        ModelDb.Relic<KoishiRibbonKnot>(),
+        ModelDb.Relic<KoishiFamilyPortrait>(),
+    ];
 }
 
 public sealed class KoishiPotionPool : PotionPoolModel
@@ -111,5 +147,10 @@ public sealed class KoishiPotionPool : PotionPoolModel
 
     public override Color LabOutlineColor => new("8fd18a");
 
-    protected override IEnumerable<PotionModel> GenerateAllPotions() => [];
+    protected override IEnumerable<PotionModel> GenerateAllPotions() =>
+    [
+        ModelDb.Potion<KoishiRoseWater>(),
+        ModelDb.Potion<KoishiOblivionDrops>(),
+        ModelDb.Potion<KoishiIdElixir>(),
+    ];
 }

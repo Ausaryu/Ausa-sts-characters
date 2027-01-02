@@ -324,11 +324,11 @@ public sealed class KoishiTidyThoughts() : KoishiCard(0, CardType.Skill, CardRar
             return;
         }
 
-        HandOrder.MoveToFarLeft(first);
+        await HandOrder.MoveToFarLeft(first);
         LocString prompt = new("cards", Id.Entry + ".secondSelectionScreenPrompt");
         if (await HandOrder.Choose(choiceContext, Owner, prompt, card => card != first) is { } second)
         {
-            HandOrder.MoveToFarRight(second);
+            await HandOrder.MoveToFarRight(second);
         }
     }
 
@@ -375,6 +375,8 @@ public sealed class KoishiRecollection() : KoishiCard(1, CardType.Skill, CardRar
 
 public sealed class KoishiDoNothing() : KoishiCard(0, CardType.Skill, CardRarity.Uncommon, TargetType.Self)
 {
+    public override bool EndsTurn => true;
+
     protected override IEnumerable<DynamicVar> CanonicalVars => [Block(4)];
 
     protected override async Task OnPlay(PlayerChoiceContext choiceContext, CardPlay cardPlay)

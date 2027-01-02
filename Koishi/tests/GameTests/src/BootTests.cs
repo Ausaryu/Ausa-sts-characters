@@ -25,10 +25,10 @@ public static class BootTests
         Report.Check("character in ModelDb.AllCharacters", ModelDb.AllCharacters.Any(c => c is KoishiCharacter));
 
         List<CardModel> cards = ModelDb.CardPool<KoishiCardPool>().AllCards.ToList();
-        Report.Equal("cards in pool", 62, cards.Count);
+        Report.Equal("cards in pool", 91, cards.Count);
         Report.Info("rarities " + string.Join(", ", cards.GroupBy(c => c.Rarity).Select(g => $"{g.Key}={g.Count()}")));
-        Report.Equal("relics in pool", 1, ModelDb.RelicPool<KoishiRelicPool>().AllRelics.Count());
-        Report.Equal("potions in pool", 0, ModelDb.PotionPool<KoishiPotionPool>().AllPotions.Count());
+        Report.Equal("relics in pool", 9, ModelDb.RelicPool<KoishiRelicPool>().AllRelics.Count());
+        Report.Equal("potions in pool", 3, ModelDb.PotionPool<KoishiPotionPool>().AllPotions.Count());
 
         string start = LocManager.Instance.Language;
         foreach (string language in new[] { "eng", "fra" })

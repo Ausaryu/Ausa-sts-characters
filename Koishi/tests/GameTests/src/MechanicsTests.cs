@@ -146,10 +146,10 @@ public static class MechanicsTests
     }
 
     /// <summary>L'écran et la pile doivent dire la même chose.</summary>
-    private static async Task Moved(string what, Action move, params CardModel[] expected)
+    private static async Task Moved(string what, Func<Task> move, params CardModel[] expected)
     {
         await Bench.Settle();
-        move();
+        await move();
         await Bench.Settle();
         Report.Check($"{what}: hand", PileType.Hand.GetPile(Bench.Me).Cards.SequenceEqual(expected));
         Report.Check($"{what}: screen", VisualTests.ShownHand().SequenceEqual(expected), string.Join(", ", VisualTests.ShownHand().Select(card => card.Id.Entry)));

@@ -211,7 +211,7 @@ public static partial class EffectTests
         {
             CardModel other = await Bench.Give<DefendKoishi>(PileType.Hand);
             Report.Equal("free", 0, card.EnergyCost.GetAmountToSpend());
-            HandOrder.MoveToFarRight(card);
+            await HandOrder.MoveToFarRight(card);
             Report.Equal("no longer", (1, 1), (card.EnergyCost.GetAmountToSpend(), other.EnergyCost.GetAmountToSpend()));
             await Played(card);
         });

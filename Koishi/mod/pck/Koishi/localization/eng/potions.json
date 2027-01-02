@@ -1,0 +1,8 @@
+{
+  "KOISHI_ROSE_WATER.title": "Rose Water",
+  "KOISHI_ROSE_WATER.description": "Gain [blue]{Instinct}[/blue] [gold]Instinct[/gold] this turn.",
+  "KOISHI_OBLIVION_DROPS.title": "Oblivion Drops",
+  "KOISHI_OBLIVION_DROPS.description": "Choose 1 of [blue]{Cards}[/blue] [gold]Unconscious[/gold] cards to add into your hand. It costs 0 [gold]Instinct[/gold] this turn.",
+  "KOISHI_ID_ELIXIR.title": "Elixir of the Id",
+  "KOISHI_ID_ELIXIR.description": "This turn, your next [blue]{Plays}[/blue] [gold]Unconscious[/gold] cards are played an extra time."
+}

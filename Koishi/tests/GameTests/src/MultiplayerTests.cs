@@ -100,7 +100,8 @@ public static class MultiplayerTests
             }
             else if (cardPlay.Card is UnconsciousCard)
             {
-                bool chosen = s_aimed.TryGetValue(player, out Creature? aimed) && aimed.IsAlive && aimed.CombatState == target.CombatState;
+                // Hors de tout combat : une cible visée au combat d'avant, et celle qu'un rejeu trouve déjà morte.
+                bool chosen = s_aimed.TryGetValue(player, out Creature? aimed) && aimed.IsAlive && aimed.CombatState is { } combat && combat == target.CombatState;
                 Log.Info($"[KoishiTest] {player} {cardPlay.Card.Id.Entry} on {target.SlotName}, {(chosen ? "chosen" : "leftmost")}");
                 if (chosen && aimed != target)
                 {

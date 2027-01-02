@@ -65,7 +65,7 @@ public static class CardTests
             {
                 int turn = Bench.Me.PlayerCombatState!.TurnNumber;
                 played = await Bench.Play(card).WaitAsync(TimeSpan.FromSeconds(Timeout));
-                if (card is KoishiDoNothing)
+                if (card is KoishiCard { EndsTurn: true })
                 {
                     await Bench.WaitUntil(() => Bench.Me.PlayerCombatState?.TurnNumber > turn && Bench.Me.PlayerCombatState.Phase == PlayerTurnPhase.Play, Timeout, "next turn");
                     await Bench.Settle();
@@ -88,8 +88,8 @@ public static class CardTests
             string diff = string.Join(", ", after.Keys.Union(before.Keys).Where(k => before.GetValueOrDefault(k) != after.GetValueOrDefault(k))
                 .Select(k => $"{k}:{before.GetValueOrDefault(k, "-")}>{after.GetValueOrDefault(k, "-")}"));
             string pile = card.Pile?.Type.ToString() ?? "none";
-            // Ne penser à rien a pu être repiochée au tour suivant.
-            string expected = card.TargetType == TargetType.AnyAlly || card is KoishiDoNothing ? pile : ExpectedPile(card);
+            // Une carte qui termine le tour a pu être repiochée au suivant.
+            string expected = card.TargetType == TargetType.AnyAlly || card is KoishiCard { EndsTurn: true } ? pile : ExpectedPile(card);
             bool ok = played && errors.Count == 0 && pile == expected;
             Report.Check(name, ok, $"cost {cost}{(played ? "" : " NOT PLAYABLE")} pile {pile}{(pile == expected ? "" : $" (expected {expected})")} [{diff}] text \"{text}\" {string.Join(" || ", errors)}");
         }
@@ -109,8 +109,10 @@ public static class CardTests
             }
             await Bench.Give<StrikeKoishi>(PileType.Discard);
             await Bench.Give<DefendKoishi>(PileType.Discard);
-            await Bench.Give<DefendKoishi>(PileType.Hand);
-            await Bench.Give<DefendKoishi>(PileType.Hand);
+            // Angle mort ne se joue qu'entre des Inconscientes.
+            CardModel other = canonical is KoishiBlindSpot ? ModelDb.Card<KoishiImpulse>() : ModelDb.Card<DefendKoishi>();
+            await Bench.Give(other, PileType.Hand);
+            await Bench.Give(other, PileType.Hand);
         }
         CardModel card = await Bench.Give(canonical, PileType.Hand, upgraded);
         await PlayerCmd.SetEnergy(3, Bench.Me);

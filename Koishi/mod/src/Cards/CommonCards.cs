@@ -92,7 +92,7 @@ public sealed class KoishiHatToss() : KoishiCard(1, CardType.Attack, CardRarity.
         await Attack(choiceContext, cardPlay);
         if (await HandOrder.Choose(choiceContext, Owner, SelectionScreenPrompt) is { } card)
         {
-            HandOrder.MoveToFarLeft(card);
+            await HandOrder.MoveToFarLeft(card);
         }
     }
 
@@ -289,7 +289,7 @@ public sealed class KoishiHatPulledLow() : KoishiCard(1, CardType.Skill, CardRar
         await GainBlock(cardPlay);
         if (await HandOrder.Choose(choiceContext, Owner, SelectionScreenPrompt) is { } card)
         {
-            HandOrder.MoveToFarRight(card);
+            await HandOrder.MoveToFarRight(card);
         }
     }
 

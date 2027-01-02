@@ -1,3 +1,4 @@
+using System.Reflection;
 using Godot;
 using HarmonyLib;
 using MegaCrit.Sts2.addons.mega_text;
@@ -30,11 +31,30 @@ internal static class InstinctCostPatch
         int cost = card is { IsMutable: true, Pile.Type: PileType.Hand }
             ? Instinct.Forecast(card.Owner).Find(forecast => forecast.Card == card)?.Cost ?? baseCost
             : baseCost;
-        ____energyLabel.SetTextAutoSize(cost.ToString());
+        ____energyLabel.SetTextAutoSize(card is UnconsciousCard { HasInstinctCostX: true } && cost > 0 ? "X" : cost.ToString());
         ____energyLabel.AddThemeColorOverride(ThemeConstants.Label.FontColor, cost < baseCost ? StsColors.green : StsColors.cream);
         ____energyIcon.Visible = true;
         ____energyIcon.SelfModulate = Tint;
         ____unplayableEnergyIcon.Visible = false;
+    }
+}
+
+/// <summary>The texts of the Unconscious cards say what they are. An ordinary card which became one says it too.</summary>
+[HarmonyPatch]
+internal static class AddedKeywordPatch
+{
+    private static MethodBase TargetMethod() =>
+        AccessTools.GetDeclaredMethods(typeof(CardModel))
+            .Single(method => method.Name == nameof(CardModel.GetDescriptionForPile) && method.GetParameters().Length == 3);
+
+    private static void Postfix(CardModel __instance, ref string __result)
+    {
+        if (__instance is not UnconsciousCard && Instinct.IsUnconscious(__instance))
+        {
+            // As the game writes its own keywords on a card.
+            string title = new LocString("card_keywords", $"{(int)Instinct.Unconscious}.title").GetFormattedText();
+            __result = $"[gold]{title}[/gold]{new LocString("card_keywords", "PERIOD").GetRawText()}\n{__result}";
+        }
     }
 }
 

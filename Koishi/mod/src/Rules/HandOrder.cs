@@ -3,6 +3,7 @@ using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.Nodes.Cards.Holders;
 using MegaCrit.Sts2.Core.Nodes.Combat;
+using KoishiKomeiji.Powers;
 
 namespace KoishiKomeiji.Rules;
 
@@ -11,18 +12,20 @@ public static class HandOrder
 {
     /// <summary>Moves a card within the hand. Only from the effect of a card or a power, which the game runs on every machine.</summary>
     /// <param name="index">From the left, once the card is taken out.</param>
-    public static void Move(CardModel card, int index)
+    /// <remarks>The card has moved when this returns. What the move triggers is in the task.</remarks>
+    public static Task Move(CardModel card, int index)
     {
         CardPile hand = PileType.Hand.GetPile(card.Owner);
         hand.RemoveInternal(card, silent: true);
         hand.AddInternal(card, index, silent: true);
         Show(card.Owner);
         hand.InvokeContentsChanged();
+        return card.Owner.Creature.GetPower<KoishiHatTrickPower>()?.OnCardMoved() ?? Task.CompletedTask;
     }
 
-    public static void MoveToFarLeft(CardModel card) => Move(card, 0);
+    public static Task MoveToFarLeft(CardModel card) => Move(card, 0);
 
-    public static void MoveToFarRight(CardModel card) => Move(card, PileType.Hand.GetPile(card.Owner).Cards.Count - 1);
+    public static Task MoveToFarRight(CardModel card) => Move(card, PileType.Hand.GetPile(card.Owner).Cards.Count - 1);
 
     /// <summary>The player chooses a card of the hand, null if there is none.</summary>
     public static async Task<CardModel?> Choose(PlayerChoiceContext context, Player player, LocString prompt, Func<CardModel, bool>? filter = null)
@@ -37,7 +40,7 @@ public static class HandOrder
         List<CardModel> moved = [];
         while (moved.Count < count && await Choose(context, player, prompt, card => !moved.Contains(card)) is { } chosen)
         {
-            MoveToFarLeft(chosen);
+            await MoveToFarLeft(chosen);
             moved.Add(chosen);
         }
     }

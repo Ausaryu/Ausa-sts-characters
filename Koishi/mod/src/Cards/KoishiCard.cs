@@ -10,6 +10,8 @@ public abstract class KoishiCard(int cost, CardType type, CardRarity rarity, Tar
 
     public override bool GainsBlock => CanonicalVars.Any(v => v is BlockVar);
 
+    public virtual bool EndsTurn => false;
+
     /// <summary>The second number of the card, added to its damage or its Block under a condition.</summary>
     protected DynamicVar Extra => DynamicVars[nameof(Extra)];
 
@@ -59,10 +61,23 @@ public abstract class KoishiCard(int cost, CardType type, CardRarity rarity, Tar
 public abstract class UnconsciousCard(int instinctCost, CardType type, CardRarity rarity, TargetType target)
     : KoishiCard(-1, type, rarity, target)
 {
-    public int InstinctCost => instinctCost;
+    private int _freeOnTurn;
+
+    public virtual int InstinctCost => instinctCost;
+
+    /// <summary>A cost of X takes all the Instinct left, and at least 1.</summary>
+    public virtual bool HasInstinctCostX => false;
+
+    public bool IsFreeThisTurn => IsMutable && Owner?.PlayerCombatState?.TurnNumber == _freeOnTurn;
+
+    public void MakeFreeThisTurn()
+    {
+        AssertMutable();
+        _freeOnTurn = Owner.PlayerCombatState!.TurnNumber;
+    }
 
     /// <summary>The cost when its turn comes, from the Instinct left and the number of Unconscious cards already played this turn.</summary>
-    public virtual int InstinctCostNow(int instinct, int played) => InstinctCost;
+    public virtual int InstinctCostNow(int instinct, int played) => HasInstinctCostX ? Math.Max(1, instinct) : InstinctCost;
 
     /// <summary>Whether the card to its right loses its turn once this one is played.</summary>
     public virtual bool HoldsBackRightCard => false;

@@ -97,10 +97,44 @@ def allies():
     return lines + next_turn()
 
 
+def rares():
+    """Les rares et les anciennes : l'allié, les choix, une carte qui termine le tour, et un choix pendant la séquence."""
+    def give(*cards):
+        return [f"all: card KOISHI_{card}" for card in cards]
+
+    def each(*cards):
+        return [line for card in cards for line in [*together(f"play KOISHI_{card}", f"play KOISHI_{card}"), "all: expect in-sync"]]
+
+    lines = ["players KOISHI KOISHI", *start(1), "all: energy 9", "all: card KOISHI_SHIKIGAMI_OF_THE_ID", "all: card STRIKE_KOISHI"]
+    lines += together("play KOISHI_SHIKIGAMI_OF_THE_ID 1", "play KOISHI_SHIKIGAMI_OF_THE_ID 0") + ["all: expect in-sync"]
+    lines += together("play STRIKE_KOISHI 2", "play STRIKE_KOISHI 3") + ["all: expect in-sync", *next_turn()]
+
+    # Le choix automatique prend la carte de droite : la dernière donnée qui convient.
+    lines += start(2) + ["all: energy 9", *give("HAT_TRICK", "STREAM_OF_UNCONSCIOUSNESS", "IMAGINARY_DOUBLE", "ROSE_OF_THE_DEEP")]
+    lines += each("HAT_TRICK", "STREAM_OF_UNCONSCIOUSNESS", "IMAGINARY_DOUBLE") + next_turn()
+    lines += give("SECOND_NATURE", "HAT_TOSS") + ["all: energy 1"] + each("SECOND_NATURE") + next_turn()
+
+    # L'hôte finit son tour par sa carte, le client joue encore, puis finit le sien.
+    lines += start(3) + ["all: energy 3", "host: card KOISHI_BLANK_OUT", "client: card KOISHI_ACTING_OUT", *give("FREE_ASSOCIATION", "REKINDLED_HEART")]
+    lines += ["host: play KOISHI_BLANK_OUT", "client: play KOISHI_ACTING_OUT 3"]
+    lines += ["client: endturn", "all: wait turn-started", "all: block 500", "all: expect in-sync", *next_turn()]
+
+    lines += start(4) + ["all: energy 20", *give("ECHO_OF_THE_ID", "BRAMBLE_SWARM", "DOMINO_EFFECT", "HARTMANNS_YOUKAI_GIRL")]
+    lines += each("ECHO_OF_THE_ID", "BRAMBLE_SWARM", "DOMINO_EFFECT", "HARTMANNS_YOUKAI_GIRL")
+    lines += [*next_turn(), *give("SUBCONSCIOUS_GENETICS", "ROSE_HELL"), *next_turn()]
+
+    lines += start(5) + ["all: energy 20", *give("LOVE_OF_EMBERS", "FIXATION", "OVERFLOW", "SILENT_MIND")]
+    lines += each("LOVE_OF_EMBERS", "FIXATION", "OVERFLOW", "SILENT_MIND")
+    lines += [*next_turn(), *give("PERFECT_MIND_CONTROL", "ANCESTORS_BEDSIDE", "HATED_PHILOSOPHY"), *next_turn()]
+
+    lines += start(6) + ["all: energy 9", *give("UNCONSCIOUS_FORM", "FULL_BLOOM")] + each("UNCONSCIOUS_FORM", "FULL_BLOOM")
+    return lines + [*give("CONFINED_INNOCENT", "SEALED_HEART"), *next_turn(), *give("ERASED_PRESENCE"), *next_turn()]
+
+
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    for name, lines in {"multi-instinct": both("KOISHI"), "multi-ironclad": both("IRONCLAD"), "multi-hand": hand(), "multi-allies": allies()}.items():
+    for name, lines in {"multi-instinct": both("KOISHI"), "multi-ironclad": both("IRONCLAD"), "multi-hand": hand(), "multi-allies": allies(), "multi-rares": rares()}.items():
         (out / f"{name}.txt").write_text("\n".join(lines) + "\n")
 
 

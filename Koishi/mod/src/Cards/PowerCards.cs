@@ -87,3 +87,67 @@ public sealed class KoishiMaryCalls() : KoishiPowerCard<KoishiMaryCallsPower>(1,
 
     protected override void OnUpgrade() => Increase.UpgradeValueBy(1);
 }
+
+public sealed class KoishiEchoOfTheId() : KoishiPowerCard<KoishiEchoOfTheIdPower>(3, CardRarity.Rare, 1)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip];
+
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+}
+
+public sealed class KoishiBrambleSwarm() : KoishiPowerCard<KoishiBrambleSwarmPower>(2, CardRarity.Rare, 2)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip];
+
+    protected override void OnUpgrade() => Power.UpgradeValueBy(1);
+}
+
+public sealed class KoishiLoveOfEmbers() : KoishiPowerCard<KoishiLoveOfEmbersPower>(2, CardRarity.Rare, 2)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [HoverTipFactory.FromPower<StrengthPower>()];
+
+    protected override void OnUpgrade() => Power.UpgradeValueBy(1);
+}
+
+public sealed class KoishiFixation() : KoishiPowerCard<KoishiFixationPower>(1, CardRarity.Rare, 1)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip];
+
+    protected override void OnUpgrade() => AddKeyword(CardKeyword.Innate);
+}
+
+public sealed class KoishiOverflow() : KoishiPowerCard<KoishiOverflowPower>(1, CardRarity.Rare, 3)
+{
+    protected override void OnUpgrade() => Power.UpgradeValueBy(1);
+}
+
+public sealed class KoishiFullBloom() : KoishiPowerCard<KoishiFullBloomPower>(2, CardRarity.Rare, 1)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip, HoverTipFactory.FromPower<StrengthPower>()];
+
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+}
+
+public sealed class KoishiHartmannsYoukaiGirl() : KoishiPowerCard<KoishiHartmannsYoukaiGirlPower>(2, CardRarity.Rare, 1)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip];
+
+    protected override void OnUpgrade() => EnergyCost.UpgradeBy(-1);
+}
+
+public sealed class KoishiDominoEffect() : KoishiPowerCard<KoishiDominoEffectPower>(2, CardRarity.Rare, 5)
+{
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => [UnconsciousTip];
+
+    protected override void OnUpgrade() => Power.UpgradeValueBy(2);
+}
+
+public sealed class KoishiSilentMind() : KoishiPowerCard<KoishiSilentMindPower>(2, CardRarity.Rare, 14)
+{
+    protected override void OnUpgrade() => Power.UpgradeValueBy(5);
+}
+
+public sealed class KoishiHatTrick() : KoishiPowerCard<KoishiHatTrickPower>(1, CardRarity.Rare, 6)
+{
+    protected override void OnUpgrade() => Power.UpgradeValueBy(3);
+}

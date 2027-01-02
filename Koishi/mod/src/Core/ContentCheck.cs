@@ -92,13 +92,25 @@ internal static class ContentCheck
             Expect(LocString.Exists("relics", relic.Id.Entry + ".description"), $"no text relics/{relic.Id.Entry}.description");
         }
 
+        foreach (PotionModel potion in character.PotionPool.AllPotions)
+        {
+            ExpectLoads($"image of {potion.Id.Entry}", () => potion.Image);
+            ExpectLoads($"outline of {potion.Id.Entry}", () => potion.Outline);
+            Expect(ResourceLoader.Exists(potion.LargeImagePath), $"missing resource {potion.LargeImagePath}");
+            Expect(LocString.Exists("potions", potion.Id.Entry + ".title"), $"no text potions/{potion.Id.Entry}.title");
+            Expect(LocString.Exists("potions", potion.Id.Entry + ".description"), $"no text potions/{potion.Id.Entry}.description");
+        }
+
         // Powers have no pool: check those defined in the character's assembly.
         Assembly assembly = registered.CharacterType.Assembly;
         foreach (PowerModel power in ModelDb.AllPowers.Where(p => p.GetType().Assembly == assembly))
         {
             ExpectLoads($"icon of {power.Id.Entry}", () => power.Icon);
-            Expect(LocString.Exists("powers", power.Id.Entry + ".title"), $"no text powers/{power.Id.Entry}.title");
-            Expect(LocString.Exists("powers", power.Id.Entry + ".description"), $"no text powers/{power.Id.Entry}.description");
+            // Not by the id: the game names a temporary Strength after the card which gives it.
+            foreach (LocString text in new[] { power.Title, power.Description })
+            {
+                Expect(LocString.Exists(text.LocTable, text.LocEntryKey), $"no text {text.LocTable}/{text.LocEntryKey}");
+            }
         }
 
         foreach (string problem in problems)
