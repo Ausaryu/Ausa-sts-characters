@@ -1,8 +1,10 @@
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.Models.Relics;
 using MegaCrit.Sts2.Core.Nodes.Events;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
 using MegaCrit.Sts2.Core.Saves.Runs;
+using MegaCrit.Sts2.Core.Settings;
 using MegaCrit.Sts2.Core.AutoSlay.Helpers;
 
 namespace KasenTest;
@@ -105,10 +107,23 @@ public static class MechanicsTests
             await RunManager.Instance.EnterAct(1).WaitAsync(TimeSpan.FromSeconds(30));
             Report.Equal("offered", 1, RelicChoice.Offers.Count);
             Report.Equal("level 3", 3, Level<KasenTiger>());
+            Report.Check("the map is open again", NMapScreen.Instance!.IsOpen);
             Flute.KasenActsAnswered = 1;
             await Bench.Fight();
             Report.Check("no tiger any more", RelicChoice.Offers.Last().All(relic => relic is not KasenTiger));
             Report.Equal("the eagle instead", 1, Level<KasenEagle>());
+        });
+        await Test("the choice before a fight shows through the fade to black", async () =>
+        {
+            FastModeType speed = SaveManager.Instance.PrefsSave.FastMode;
+            SaveManager.Instance.PrefsSave.FastMode = FastModeType.Normal;
+            Flute.KasenActsAnswered = 1;
+            RelicChoice.Offers.Clear();
+            await RunManager.Instance.FadeOut();
+            await Bench.Fight();
+            Report.Equal("offered", 1, RelicChoice.Offers.Count);
+            Report.Equal("answered", 2, Flute.KasenActsAnswered);
+            SaveManager.Instance.PrefsSave.FastMode = speed;
         });
         await Test("two hooks at once open one screen", async () =>
         {

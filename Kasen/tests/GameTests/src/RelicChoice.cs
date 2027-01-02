@@ -1,6 +1,7 @@
 using HarmonyLib;
 using MegaCrit.Sts2.Core.Nodes.Relics;
 using MegaCrit.Sts2.Core.Nodes.Screens;
+using MegaCrit.Sts2.Core.Nodes.Screens.ScreenContext;
 
 namespace KasenTest;
 
@@ -34,7 +35,12 @@ public static class RelicChoice
     {
         await Task.Delay(400);
         await WhileOpen();
-        if (!Godot.GodotObject.IsInstanceValid(screen) || !screen.IsInsideTree())
+        while (IsOpen(screen) && !CanBeClicked(screen))
+        {
+            await Task.Delay(100);
+        }
+
+        if (!IsOpen(screen))
         {
             return;
         }
@@ -48,4 +54,10 @@ public static class RelicChoice
         NRelicBasicHolder holder = screen.GetNode("RelicRow").GetChildren().OfType<NRelicBasicHolder>().ElementAt(index);
         AccessTools.Method(typeof(NChooseARelicSelection), "SelectHolder").Invoke(screen, [holder]);
     }
+
+    private static bool IsOpen(NChooseARelicSelection screen) => Godot.GodotObject.IsInstanceValid(screen) && screen.IsInsideTree();
+
+    /// <summary>Un joueur ne voit pas l'écran sous la carte ni sous le fondu au noir : la question reste alors sans réponse.</summary>
+    private static bool CanBeClicked(NChooseARelicSelection screen) =>
+        ActiveScreenContext.Instance.IsCurrent(screen) && NGame.Instance!.Transition.MouseFilter != Godot.Control.MouseFilterEnum.Stop;
 }

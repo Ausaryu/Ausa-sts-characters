@@ -5,7 +5,10 @@ using MegaCrit.Sts2.Core.Context;
 using MegaCrit.Sts2.Core.Entities.Relics;
 using MegaCrit.Sts2.Core.GameActions;
 using MegaCrit.Sts2.Core.Multiplayer.Game;
+using MegaCrit.Sts2.Core.Nodes;
+using MegaCrit.Sts2.Core.Nodes.CommonUi;
 using MegaCrit.Sts2.Core.Nodes.Screens;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
 using MegaCrit.Sts2.Core.Saves;
@@ -53,7 +56,24 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 
     public override Task AfterActEntered() => OfferOncePerAct();
 
-    public override Task BeforeRoomEntered(AbstractRoom room) => room is CombatRoom ? OfferOncePerAct() : Task.CompletedTask;
+    public override Task BeforeRoomEntered(AbstractRoom room) => room is CombatRoom ? OfferBeforeFight() : Task.CompletedTask;
+
+    /// <summary>The game enters a room behind a black screen, which would hide the question and block every player.</summary>
+    private async Task OfferBeforeFight()
+    {
+        NTransition transition = NGame.Instance!.Transition;
+        bool isBlack = transition.InTransition;
+        Task offer = OfferOncePerAct();
+        if (offer.IsCompleted || !isBlack || !LocalContext.IsMe(Owner))
+        {
+            await offer;
+            return;
+        }
+
+        await transition.RoomFadeIn();
+        await offer;
+        await transition.RoomFadeOut();
+    }
 
     private async Task OfferOncePerAct()
     {
@@ -106,7 +126,7 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
         NetGameType game = RunManager.Instance.NetService.Type;
         if (game == NetGameType.Singleplayer)
         {
-            return () => RelicSelectCmd.FromChooseARelicScreen(player, offers);
+            return () => AboveMap(RelicSelectCmd.FromChooseARelicScreen(player, offers));
         }
 
         PlayerChoiceSynchronizer choices = RunManager.Instance.PlayerChoiceSynchronizer;
@@ -118,11 +138,26 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 
         return async () =>
         {
-            RelicModel? picked = (await NChooseARelicSelection.ShowScreen(offers)!.RelicsSelected()).FirstOrDefault();
+            RelicModel? picked = (await AboveMap(NChooseARelicSelection.ShowScreen(offers)!.RelicsSelected())).FirstOrDefault();
             offers.ForEach(SaveManager.Instance.MarkRelicAsSeen);
             choices.SyncLocalChoice(player, id, PlayerChoiceResult.FromIndex(offers.FindIndex(offer => offer == picked)));
             return picked;
         };
+    }
+
+    /// <summary>From act 2, an act starts on the open map, and the game hides every choice screen while the map is open.</summary>
+    private static async Task<T> AboveMap<T>(Task<T> answer)
+    {
+        NMapScreen map = NMapScreen.Instance!;
+        if (!map.IsOpen)
+        {
+            return await answer;
+        }
+
+        map.Close(animateOut: false);
+        T picked = await answer;
+        map.Open();
+        return picked;
     }
 
     private async Task Apply(int act, RelicModel? picked)
