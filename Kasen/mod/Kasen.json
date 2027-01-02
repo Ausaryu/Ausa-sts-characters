@@ -1,0 +1,12 @@
+{
+  "id": "Kasen",
+  "name": "Kasen Ibaraki",
+  "author": "Ausaryu",
+  "description": "Adds Kasen Ibaraki (Touhou Project), a hermit who gives orders to the animals she adopts and sends her own arm to hold her prey, as a playable character.",
+  "version": "0.1.0",
+  "has_pck": true,
+  "has_dll": true,
+  "dependencies": [],
+  "affects_gameplay": true,
+  "min_game_version": "0.115.0"
+}

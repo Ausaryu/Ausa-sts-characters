@@ -1,0 +1,205 @@
+using KasenIbaraki.Cards;
+using KasenIbaraki.Rules;
+using MegaCrit.Sts2.Core.Entities.Relics;
+using MegaCrit.Sts2.Core.Rooms;
+using MegaCrit.Sts2.Core.Saves.Runs;
+
+namespace KasenIbaraki.Relics;
+
+public abstract class KasenRelic(RelicRarity rarity, Term terms = Term.None) : RelicModel
+{
+    public override RelicRarity Rarity => rarity;
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips => Terms.HoverTips(terms);
+
+    public virtual Task OnVowKept(PlayerChoiceContext context) => Task.CompletedTask;
+
+    public virtual Task OnLapse(PlayerChoiceContext context) => Task.CompletedTask;
+
+    protected bool IsFirstTurnOf(Player player) => player == Owner && player.PlayerCombatState?.TurnNumber == 1;
+}
+
+/// <summary>
+/// Starter relic: once per act, adopt an animal, improve one, or strengthen the arm. Offered when the act starts, or before the next
+/// room if the game was closed in between.
+/// </summary>
+public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
+{
+    private int _actsAnswered;
+
+    public static IEnumerable<KasenAnimal> Animals =>
+        [ModelDb.Relic<KasenTiger>(), ModelDb.Relic<KasenEagle>(), ModelDb.Relic<KasenRaiju>(), ModelDb.Relic<KasenYoungDragon>()];
+
+    [SavedProperty]
+    public int KasenActsAnswered
+    {
+        get => _actsAnswered;
+        set
+        {
+            AssertMutable();
+            _actsAnswered = value;
+        }
+    }
+
+    public override Task AfterActEntered() => OfferOncePerAct();
+
+    public override Task BeforeRoomEntered(AbstractRoom room) => room is CombatRoom ? OfferOncePerAct() : Task.CompletedTask;
+
+    private async Task OfferOncePerAct()
+    {
+        int act = Owner.RunState.CurrentActIndex + 1;
+        if (KasenActsAnswered >= act)
+        {
+            return;
+        }
+
+        List<KasenBond> offers = Animals.Append<KasenBond>(ModelDb.Relic<KasenBandagedArm>())
+            .Select(bond => Owned(bond) ?? (KasenBond)bond.ToMutable())
+            .Where(bond => bond.KasenLevel < KasenBond.MaxLevel)
+            .ToList();
+        RelicModel? picked = await RelicSelectCmd.FromChooseARelicScreen(Owner, offers);
+        KasenActsAnswered = act;
+        if (picked is not KasenBond bond)
+        {
+            return;
+        }
+
+        Flash();
+        if (Owned(bond) is { } owned)
+        {
+            owned.KasenLevel++;
+            owned.Flash();
+            return;
+        }
+
+        await RelicCmd.Obtain(bond, Owner);
+    }
+
+    private KasenBond? Owned(KasenBond bond) => Owner.Relics.OfType<KasenBond>().FirstOrDefault(owned => owned.Id == bond.Id);
+}
+
+public sealed class KasenHermitFlute : KasenFlute;
+
+/// <summary>What Touch of Orobas makes of <see cref="KasenHermitFlute"/>.</summary>
+public sealed class KasenCelestialFlute : KasenFlute
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<KasenTirelessPower>(2)];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (IsFirstTurnOf(player))
+        {
+            Flash();
+            await PowerCmd.Apply<KasenTirelessPower>(
+                choiceContext, Owner.Creature, DynamicVars["KasenTirelessPower"].BaseValue, Owner.Creature, null);
+        }
+    }
+
+    /// <summary>The act in progress was already answered with the former flute.</summary>
+    public override Task AfterObtained()
+    {
+        KasenActsAnswered = Owner.RunState.CurrentActIndex + 1;
+        return Task.CompletedTask;
+    }
+}
+
+public sealed class KasenRiceBall() : KasenRelic(RelicRarity.Common, Term.Order)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<KasenTirelessPower>(1)];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (IsFirstTurnOf(player))
+        {
+            Flash();
+            await PowerCmd.Apply<KasenTirelessPower>(
+                choiceContext, Owner.Creature, DynamicVars["KasenTirelessPower"].BaseValue, Owner.Creature, null);
+        }
+    }
+}
+
+public sealed class KasenSpareBandage() : KasenRelic(RelicRarity.Common, Term.Hold)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(3, ValueProp.Unpowered)];
+
+    public override async Task BeforeSideTurnEnd(PlayerChoiceContext choiceContext, CombatSide side, IEnumerable<Creature> participants)
+    {
+        if (participants.Contains(Owner.Creature) && Arm.HoldOf(Owner) is not null)
+        {
+            Flash();
+            await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.BaseValue, ValueProp.Unpowered, null);
+        }
+    }
+}
+
+public sealed class KasenStrawBell() : KasenRelic(RelicRarity.Uncommon, Term.Vow)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new BlockVar(5, ValueProp.Unpowered)];
+
+    public override async Task OnVowKept(PlayerChoiceContext context)
+    {
+        Flash();
+        await CreatureCmd.GainBlock(Owner.Creature, DynamicVars.Block.BaseValue, ValueProp.Unpowered, null);
+    }
+}
+
+public sealed class KasenTrainingWeights() : KasenRelic(RelicRarity.Uncommon, Term.Hold)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Grip", 3)];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        // The first of the strongest enemies, in their order, so that every client picks the same.
+        if (IsFirstTurnOf(player) && Owner.Creature.CombatState!.HittableEnemies.MaxBy(enemy => enemy.CurrentHp) is { } strongest)
+        {
+            Flash();
+            await Arm.Hold(choiceContext, Owner, strongest, DynamicVars["Grip"].IntValue, null);
+        }
+    }
+}
+
+public sealed class KasenMeasuringBox() : KasenRelic(RelicRarity.Rare, Term.Lapse)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<VigorPower>(5)];
+
+    public override async Task OnLapse(PlayerChoiceContext context)
+    {
+        Flash();
+        await PowerCmd.Apply<VigorPower>(context, Owner.Creature, DynamicVars["VigorPower"].BaseValue, Owner.Creature, null);
+    }
+}
+
+public sealed class KasenShedScale() : KasenRelic(RelicRarity.Rare)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new PowerVar<WeakPower>(1), new PowerVar<VulnerablePower>(1)];
+
+    protected override IEnumerable<IHoverTip> ExtraHoverTips =>
+        [HoverTipFactory.FromPower<WeakPower>(), HoverTipFactory.FromPower<VulnerablePower>()];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (!IsFirstTurnOf(player))
+        {
+            return;
+        }
+
+        Flash();
+        List<Creature> enemies = Owner.Creature.CombatState!.HittableEnemies.ToList();
+        await PowerCmd.Apply<WeakPower>(choiceContext, enemies, DynamicVars.Weak.BaseValue, Owner.Creature, null);
+        await PowerCmd.Apply<VulnerablePower>(choiceContext, enemies, DynamicVars.Vulnerable.BaseValue, Owner.Creature, null);
+    }
+}
+
+public sealed class KasenSweetsBag() : KasenRelic(RelicRarity.Shop, Term.Order)
+{
+    protected override IEnumerable<DynamicVar> CanonicalVars => [new IntVar("Turns", 3)];
+
+    public override async Task AfterPlayerTurnStart(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player == Owner && player.PlayerCombatState!.TurnNumber % DynamicVars["Turns"].IntValue == 0)
+        {
+            Flash();
+            await Pack.Order(choiceContext, Owner, null);
+        }
+    }
+}

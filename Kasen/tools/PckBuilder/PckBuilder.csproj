@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Packs the folder mod/pck/ into Kasen.pck, a Godot 4.5 resource pack the game loads (has_pck).
+    PNG images become imported textures (.ctex + .import); every other file is copied as is.
+    No Godot editor needed. Called by scripts/pack.sh. Written by fabien5525 for The Drowned.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>PckBuilder</RootNamespace>
+  </PropertyGroup>
+</Project>

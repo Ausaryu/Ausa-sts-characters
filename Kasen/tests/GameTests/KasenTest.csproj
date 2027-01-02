@@ -1,0 +1,23 @@
+<Project Sdk="Godot.NET.Sdk/4.5.1">
+  <!-- Mod de test seulement : jamais distribué. KasenDll est fourni par scripts/test_game.sh. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>KasenTest</AssemblyName>
+    <RootNamespace>KasenTest</RootNamespace>
+    <Version>0.1.0</Version>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GodotDisabledSourceGenerators>GodotPluginsInitializer</GodotDisabledSourceGenerators>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <KasenDll Condition="'$(KasenDll)' == ''">../../mod/bin/Release/Kasen.dll</KasenDll>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2Data)/sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2Data)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Kasen"><HintPath>$(KasenDll)</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
