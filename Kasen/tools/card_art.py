@@ -2,14 +2,13 @@
 
     uv run --with pillow,numpy,scipy tools/card_art.py <dossier d'images>
 
-Le dossier contient cartes/ et choix/ (une image par carte, nommée comme elle), interface/ et base/kasen_base.png.
-Les images sont seulement recadrées, réduites, assombries, converties et détourées (cutout.py), jamais retouchées.
-tools/placeholders.py ne redessine pas ce qui a son illustration.
+Le dossier contient cartes/, choix/, reliques/, potions/ et pouvoirs/ (une image par modèle, nommée comme lui), interface/ et
+base/kasen_base.png. Les images sont seulement recadrées, réduites, assombries, converties et détourées (cutout.py), jamais retouchées.
 """
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from cutout import bleed, cut
 
@@ -21,7 +20,17 @@ def save(image: Image.Image, name: str, **options) -> None:
     path = IMG / f"{name}.webp"
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, method=6, exact=True, **options)   # exact : garde les couleurs sous la transparence
-    path.with_suffix(".png").unlink(missing_ok=True)   # l'image provisoire porterait le même nom
+
+
+def small(image: Image.Image, width: int, height: int | None = None) -> Image.Image:
+    return bleed(image.resize((width, height or width), Image.LANCZOS))
+
+
+def outline(image: Image.Image) -> Image.Image:
+    """La silhouette élargie de deux pixels, en blanc : le jeu la teinte et la met sous l'icône."""
+    flat = Image.new("RGBA", image.size, (255, 255, 255, 0))
+    flat.putalpha(image.getchannel("A").filter(ImageFilter.MaxFilter(5)))
+    return flat
 
 
 def cards(folder: Path, pool: str) -> int:
@@ -37,7 +46,28 @@ def cards(folder: Path, pool: str) -> int:
     return len(files)
 
 
+def icons(source: Path) -> int:
+    count = 0
+    for folder, kind, plural, size in (("reliques", "relic", "relics", 84), ("potions", "potion", "potions", 80), ("pouvoirs", "power", "powers", 64)):
+        for path in sorted((source / folder).glob("*.png")):
+            image = bleed(Image.open(path).convert("RGBA"))
+            save(image, f"{plural}/{path.stem}", lossless=True)
+            icon = small(image, size)
+            save(icon, f"kasen/atlases/{kind}_atlas/{path.stem}", lossless=True)
+            if kind != "power":
+                save(outline(icon), f"kasen/atlases/{kind}_outline_atlas/{path.stem}", lossless=True)
+            count += 1
+    return count
+
+
 def interface(folder: Path) -> None:
+    for name, place, size in (
+        ("energy_kasen", "packed/energy_icons", (147, 147)),
+        ("kasen_energy_icon", "packed/sprite_fonts", (24, 24)),
+        ("map_marker_kasen", "packed/map/icons", (49, 64)),
+    ):
+        save(small(Image.open(folder / f"{name}.png").convert("RGBA"), *size), f"{place}/{name}", lossless=True)
+
     save(Image.open(folder / "char_select_bg.png").convert("RGB"), "kasen/char_select_bg", quality=92)
     save(cut(Image.open(folder / "char_select_hero.png")), "kasen/char_select_hero", lossless=True)
 
@@ -50,11 +80,9 @@ def interface(folder: Path) -> None:
     disc = Image.new("L", face.size)
     ImageDraw.Draw(disc).ellipse((0, 0, face.width - 1, face.height - 1), fill=255)
     face.putalpha(disc)
-    icon = face.resize((85, 85), Image.LANCZOS)
+    icon = small(face, 85)
     save(icon, "ui/top_panel/character_icon_kasen", lossless=True)
-    outline = Image.new("RGBA", icon.size, (255, 255, 255, 0))   # le jeu la teinte
-    outline.putalpha(icon.getchannel("A"))
-    save(outline, "ui/top_panel/character_icon_kasen_outline", lossless=True)
+    save(outline(icon), "ui/top_panel/character_icon_kasen_outline", lossless=True)
 
 
 def model(path: Path) -> None:
@@ -67,9 +95,10 @@ def model(path: Path) -> None:
 def main() -> None:
     source = Path(sys.argv[1])
     count = cards(source / "cartes", "kasen") + cards(source / "choix", "token")
+    marks = icons(source)
     interface(source / "interface")
     model(source / "base/kasen_base.png")
-    print(f"{count} illustrations de cartes rangées, avec l'interface et le modèle")
+    print(f"{count} illustrations de cartes et {marks} icônes rangées, avec l'interface et le modèle")
 
 
 main()

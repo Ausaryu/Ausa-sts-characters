@@ -9,5 +9,4 @@ player sees.
   adopts, sends her arm to Hold an enemy, and takes Vows she may keep or break.
 - At the start of each act, adopt an animal, improve one, or refuse and strengthen her arm.
 - She does not need BaseLib.
-- She stands as a still picture. The icons of her relics, potions and powers are placeholders, and she borrows the Ironclad's
-  energy counter and sounds for now.
+- She stands as a still picture, and borrows the Ironclad's energy counter and sounds for now.
