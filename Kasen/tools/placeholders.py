@@ -1,4 +1,4 @@
-"""Dessine les images provisoires de Kasen dans mod/pck : aplats, symboles abstraits et nom de la carte, une couleur par style.
+"""Dessine les images provisoires de Kasen dans mod/pck : aplats, symboles abstraits, nom ou initiales, une couleur par style.
 Une image fournie dans art/ sous le même nom (kasen_grip.png) remplace la provisoire.
 
     uv run --with pillow tools/placeholders.py
@@ -80,7 +80,9 @@ def icon(name, size, color):
     draw = ImageDraw.Draw(image)
     margin = size * .12
     draw.ellipse((margin, margin, 2 * size - margin, 2 * size - margin), fill=(*color[1], 255), outline=(*LIGHT, 255), width=round(size * .07))
-    symbol(draw, size, size, size * .55, seed_of(name), (*color[0], 255))
+    words = [word for word in re.sub(r"kasen_|_kasen|_power$", "", name).split("_") if word != "the"]
+    letters = words[0][:2] if len(words) == 1 else "".join(word[0] for word in words[:3])
+    draw.text((size, size), letters.upper(), fill=(*color[0], 255), font=font(size * (.9 if len(letters) < 3 else .65)), anchor="mm")
     return image.resize((size, size), Image.LANCZOS)
 
 

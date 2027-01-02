@@ -15,7 +15,7 @@ public static class RelicChoice
     public static Func<IReadOnlyList<RelicModel>, int> Next = _ => 0;
 
     /// <summary>Appelé pendant que l'écran est ouvert.</summary>
-    public static Action WhileOpen = () => { };
+    public static Func<Task> WhileOpen = () => Task.CompletedTask;
 
     public static List<List<RelicModel>> Offers { get; } = [];
 
@@ -33,7 +33,7 @@ public static class RelicChoice
     private static async Task Answer(NChooseARelicSelection screen, int index)
     {
         await Task.Delay(400);
-        WhileOpen();
+        await WhileOpen();
         if (index < 0)
         {
             AccessTools.Method(typeof(NChooseARelicSelection), "OnSkipButtonReleased").Invoke(screen, [null]);

@@ -14,9 +14,13 @@ public static class MechanicsTests
     public static async Task Run()
     {
         bool neowBehind = false;
-        RelicChoice.WhileOpen = () => neowBehind = UiHelper.FindAll<NEventOptionButton>(NRun.Instance!).Count > 0;
+        RelicChoice.WhileOpen = () =>
+        {
+            neowBehind = UiHelper.FindAll<NEventOptionButton>(NRun.Instance!).Count > 0;
+            return Task.CompletedTask;
+        };
         await Bench.StartRun();
-        RelicChoice.WhileOpen = () => { };
+        RelicChoice.WhileOpen = () => Task.CompletedTask;
         Report.Check("act 1: the choice opens over Neow's room", neowBehind);
         Report.Equal("act 1: four animals and the arm are offered", "KasenTiger, KasenEagle, KasenRaiju, KasenYoungDragon, KasenBandagedArm",
             string.Join(", ", RelicChoice.Offers.Single().Select(relic => relic.GetType().Name)));

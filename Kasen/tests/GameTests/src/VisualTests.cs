@@ -21,7 +21,13 @@ public static class VisualTests
     public static async Task Run()
     {
         await Step("character select", CharacterSelect);
+        RelicChoice.WhileOpen = async () =>
+        {
+            await Task.Delay(1200);
+            await Shot("act_choice");
+        };
         await Bench.StartRun();
+        RelicChoice.WhileOpen = () => Task.CompletedTask;
         SaveManager.Instance.PrefsSave.FastMode = FastModeType.Normal;
         await Step("own assets", OwnAssets);
         await Step("fight left with the drawn hand", Bench.Fight);
