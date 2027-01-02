@@ -1,0 +1,8 @@
+{
+  "KOISHI_ROSE_WATER.title": "Eau de rose",
+  "KOISHI_ROSE_WATER.description": "Gagnez [blue]{Instinct}[/blue] d'[gold]Instinct[/gold] ce tour.",
+  "KOISHI_OBLIVION_DROPS.title": "Gouttes d'oubli",
+  "KOISHI_OBLIVION_DROPS.description": "Choisissez 1 carte [gold]Inconsciente[/gold] parmi [blue]{Cards}[/blue] et ajoutez-la à votre main. Elle coûte 0 [gold]Instinct[/gold] ce tour.",
+  "KOISHI_ID_ELIXIR.title": "Élixir du Ça",
+  "KOISHI_ID_ELIXIR.description": "Ce tour, vos [blue]{Plays}[/blue] prochaines cartes [gold]Inconscientes[/gold] sont jouées une fois de plus."
+}

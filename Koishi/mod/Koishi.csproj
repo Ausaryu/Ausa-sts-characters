@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Aucune dépendance à BaseLib : le jeu, Harmony et GodotSharp suffisent. Ils sont référencés, jamais copiés. -->
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>KoishiKomeiji</AssemblyName>
+    <RootNamespace>KoishiKomeiji</RootNamespace>
+    <Version>0.5.3</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <!-- Le jeu lit chaque *.json du dossier d'un mod comme un manifeste : pas de deps.json. -->
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <PathMap>$(MSBuildProjectDirectory)=/_/Koishi</PathMap>
+  </PropertyGroup>
+  <!-- Sts2Data : dossier data_sts2_* du jeu, donné par scripts/common.sh. -->
+  <ItemGroup>
+    <Reference Include="sts2"><HintPath>$(Sts2Data)/sts2.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony"><HintPath>$(Sts2Data)/0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="GodotSharp"><HintPath>$(Sts2Data)/GodotSharp.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>
