@@ -81,6 +81,13 @@ public static class MechanicsTests
             Report.Check("no tiger any more", RelicChoice.Offers.Last().All(relic => relic is not KasenTiger));
             Report.Equal("the eagle instead", 1, Level<KasenEagle>());
         });
+        await Test("two hooks at once open one screen", async () =>
+        {
+            Flute.KasenActsAnswered = 1;
+            RelicChoice.Offers.Clear();
+            await Task.WhenAll(Flute.AfterActEntered(), Flute.AfterActEntered());
+            Report.Equal("one screen", 1, RelicChoice.Offers.Count);
+        });
         await Test("Touch of Orobas", async () =>
         {
             RelicChoice.Offers.Clear();

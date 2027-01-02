@@ -4,7 +4,10 @@ using MegaCrit.Sts2.Core.Nodes.Screens;
 
 namespace KasenTest;
 
-/// <summary>Répond à l'écran de choix d'une relique par un clic, comme un joueur. La partie automatique du jeu y répond seule.</summary>
+/// <summary>
+/// Répond à l'écran de choix d'une relique par un clic, comme un joueur. La partie automatique du jeu n'y répond que chez Neow :
+/// ailleurs, elle ne s'attend à aucun écran sur la carte.
+/// </summary>
 [HarmonyPatch(typeof(NChooseARelicSelection), nameof(NChooseARelicSelection.ShowScreen))]
 public static class RelicChoice
 {
@@ -18,7 +21,7 @@ public static class RelicChoice
 
     private static void Postfix(NChooseARelicSelection? __result, IReadOnlyList<RelicModel> relics)
     {
-        if (__result is null || AutoSlayTests.Active)
+        if (__result is null || (AutoSlayTests.Active && RunManager.Instance.DebugOnlyGetState()!.CurrentActIndex == 0))
         {
             return;
         }

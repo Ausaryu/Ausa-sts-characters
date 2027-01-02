@@ -26,6 +26,7 @@ public abstract class KasenRelic(RelicRarity rarity, Term terms = Term.None) : R
 public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
 {
     private int _actsAnswered;
+    private bool _isOffering;
 
     public static IEnumerable<KasenAnimal> Animals =>
         [ModelDb.Relic<KasenTiger>(), ModelDb.Relic<KasenEagle>(), ModelDb.Relic<KasenRaiju>(), ModelDb.Relic<KasenYoungDragon>()];
@@ -48,11 +49,25 @@ public abstract class KasenFlute() : KasenRelic(RelicRarity.Starter, Term.Order)
     private async Task OfferOncePerAct()
     {
         int act = Owner.RunState.CurrentActIndex + 1;
-        if (KasenActsAnswered >= act)
+        // A player who leaves the map while the act still fades in reaches both hooks at once.
+        if (KasenActsAnswered >= act || _isOffering)
         {
             return;
         }
 
+        _isOffering = true;
+        try
+        {
+            await Offer(act);
+        }
+        finally
+        {
+            _isOffering = false;
+        }
+    }
+
+    private async Task Offer(int act)
+    {
         List<KasenBond> offers = Animals.Append<KasenBond>(ModelDb.Relic<KasenBandagedArm>())
             .Select(bond => Owned(bond) ?? (KasenBond)bond.ToMutable())
             .Where(bond => bond.KasenLevel < KasenBond.MaxLevel)
