@@ -5,6 +5,7 @@ Personnages non officiels pour Slay the Spire 2. Chacun est un mod indépendant,
 | Personnage | Dossier | Changelog |
 |---|---|---|
 | Doremy Sweet | [Doremi](Doremi/README.md) | [Doremi/CHANGELOG.md](Doremi/CHANGELOG.md) |
+| Kasen Ibaraki (prototype) | [Kasen](Kasen/README.md) | [Kasen/CHANGELOG.md](Kasen/CHANGELOG.md) |
 | Momiji Inubashiri | [Momiji](Momiji/README.md) | [Momiji/CHANGELOG.md](Momiji/CHANGELOG.md) |
 
 Le [changelog global](CHANGELOG.md) liste seulement les personnages ajoutés.

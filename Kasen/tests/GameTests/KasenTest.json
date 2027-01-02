@@ -1,0 +1,11 @@
+{
+  "id": "KasenTest",
+  "name": "Kasen test bench",
+  "author": "ausa",
+  "description": "Automated in-game tests. Sandbox only.",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "dependencies": [ { "id": "Kasen" } ],
+  "affects_gameplay": true
+}

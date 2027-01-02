@@ -1,0 +1,12 @@
+{
+  "KASEN_ORDER.title": "Order",
+  "KASEN_ORDER.description": "Choose one of your animals. It acts, then is [gold]Tired[/gold] until your next turn.\nWithout any animal, your arm deals 5 damage to your prey.\nYour prey is the enemy you [gold]Hold[/gold], or else the one with the least HP.",
+  "KASEN_HOLD.title": "Hold",
+  "KASEN_HOLD.description": "Your arm leaves to hold an enemy and applies 1 [gold]Weak[/gold] to it. Its [gold]Grip[/gold] (10 at most) reduces the first hit of that enemy each turn. Each debuff you apply to it adds 1.\nFrom another enemy, your arm keeps half of its [gold]Grip[/gold].\nWhile it is away, your Attacks deal 2 less damage.",
+  "KASEN_RECALL.title": "Recall",
+  "KASEN_RECALL.description": "Your arm comes back and deals 3 damage per [gold]Grip[/gold] to the enemy it held.",
+  "KASEN_VOW.title": "Vow",
+  "KASEN_VOW.description": "A limit for this turn, which also counts the cards played before. One at a time, and the cards which take a [gold]Vow[/gold] do not count.\nKept: you get its reward and 1 [gold]Tireless[/gold], so that an [gold]Order[/gold] does not tire your animal.\nBroken: you [gold]Lapse[/gold].",
+  "KASEN_LAPSE.title": "Lapse",
+  "KASEN_LAPSE.description": "Break your [gold]Vow[/gold]. You lose its reward. Without a [gold]Vow[/gold], nothing happens."
+}

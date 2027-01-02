@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Screens/Shops/NMerchantCharacter.cs" id="script"]
+[ext_resource type="Texture2D" path="res://images/kasen/model.png" id="model"]
+
+[node name="KasenMerchant" type="Node2D"]
+script = ExtResource("script")
+
+[node name="KasenStill" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("model")
+offset = Vector2(0, -330)
+

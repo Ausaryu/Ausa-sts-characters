@@ -1,0 +1,12 @@
+{
+  "KASEN_ORDER.title": "Ordre",
+  "KASEN_ORDER.description": "Choisissez un de vos animaux. Il agit, puis il est [gold]Fatigué[/gold] jusqu'à votre prochain tour.\nSans animal, votre bras inflige 5 dégâts à votre proie.\nVotre proie est l'ennemi que vous [gold]tenez[/gold], sinon celui qui a le moins de PV.",
+  "KASEN_HOLD.title": "Empoigner",
+  "KASEN_HOLD.description": "Votre bras part tenir un ennemi et lui applique 1 de [gold]Faiblesse[/gold]. Sa [gold]Prise[/gold] (10 au plus) réduit le premier coup de cet ennemi à chaque tour. Chaque affaiblissement que vous lui appliquez en ajoute 1.\nS'il tenait un autre ennemi, il garde la moitié de sa [gold]Prise[/gold].\nTant qu'il est parti, vos Attaques infligent 2 dégâts de moins.",
+  "KASEN_RECALL.title": "Rappeler",
+  "KASEN_RECALL.description": "Votre bras revient et inflige 3 dégâts par point de [gold]Prise[/gold] à l'ennemi qu'il tenait.",
+  "KASEN_VOW.title": "Vœu",
+  "KASEN_VOW.description": "Une contrainte pour ce tour, qui compte aussi les cartes déjà jouées. Un seul à la fois, et les cartes qui énoncent un [gold]Vœu[/gold] ne comptent pas.\nTenu : vous recevez sa récompense et 1 d'[gold]Infatigable[/gold], grâce auquel un [gold]Ordre[/gold] ne fatigue pas votre animal.\nRompu : c'est un [gold]Écart[/gold].",
+  "KASEN_LAPSE.title": "Écart",
+  "KASEN_LAPSE.description": "Rompez votre [gold]Vœu[/gold]. Vous perdez sa récompense. Sans [gold]Vœu[/gold], il ne se passe rien."
+}
