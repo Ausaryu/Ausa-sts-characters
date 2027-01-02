@@ -1,0 +1,10 @@
+{
+  "STRIKE_KOISHI.title": "Frappe",
+  "STRIKE_KOISHI.description": "Infligez {Damage:diff()} dégâts.",
+  "DEFEND_KOISHI.title": "Défense",
+  "DEFEND_KOISHI.description": "Gagnez {Block:diff()} d'[gold]Armure[/gold].",
+  "KOISHI_IMPULSE.title": "Pulsion",
+  "KOISHI_IMPULSE.description": "[gold]Inconsciente[/gold].\nInfligez {Damage:diff()} dégâts.\nSi c'est la première carte [gold]Inconsciente[/gold] du tour, gagnez {Block:diff()} d'[gold]Armure[/gold].",
+  "KOISHI_WANDERING.title": "Errance",
+  "KOISHI_WANDERING.description": "Piochez {Cards:diff()} {Cards:plural:carte|cartes}.\nDéfaussez {Cards:diff()} {Cards:plural:carte|cartes}."
+}

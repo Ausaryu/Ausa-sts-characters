@@ -1,0 +1,10 @@
+{
+  "STRIKE_KOISHI.title": "Strike",
+  "STRIKE_KOISHI.description": "Deal {Damage:diff()} damage.",
+  "DEFEND_KOISHI.title": "Defend",
+  "DEFEND_KOISHI.description": "Gain {Block:diff()} [gold]Block[/gold].",
+  "KOISHI_IMPULSE.title": "Impulse",
+  "KOISHI_IMPULSE.description": "[gold]Unconscious[/gold].\nDeal {Damage:diff()} damage.\nIf this is the first [gold]Unconscious[/gold] card of the turn, gain {Block:diff()} [gold]Block[/gold].",
+  "KOISHI_WANDERING.title": "Wandering",
+  "KOISHI_WANDERING.description": "Draw {Cards:diff()} {Cards:plural:card|cards}.\nDiscard {Cards:diff()} {Cards:plural:card|cards}."
+}
