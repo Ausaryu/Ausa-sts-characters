@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Vfx/NCardTrailVfx.cs" id="vfx"]
+[ext_resource type="Script" path="res://src/Core/Nodes/Vfx/NCardTrail.cs" id="line"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/trail.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/trail2.png" id="ribbon2"]
+[ext_resource type="Texture2D" path="res://images/packed/vfx/small_card_silhouette.png" id="card"]
+[ext_resource type="Texture2D" path="res://images/koishi/character/trail_heart.png" id="heart"]
+[ext_resource type="Texture2D" path="res://images/vfx/brush_particle_2.png" id="brush"]
+
+[sub_resource type="CanvasItemMaterial" id="add"]
+blend_mode = 1
+
+[sub_resource type="Curve" id="width"]
+_data = [Vector2(0, 0.05), 0.0, 1.2, 0, 0, Vector2(0.9, 0.95), 0.0, 0.0, 0, 0, Vector2(1, 0.7), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="tail"]
+offsets = PackedFloat32Array(0, 0.3, 0.8)
+colors = PackedColorArray(0, 0, 0, 0, 0.3, 0.4, 0.35, 0.4, 1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="KoishiCardTrail" type="Node2D"]
+show_behind_parent = true
+script = ExtResource("vfx")
+
+[node name="Trails" type="Node2D" parent="."]
+
+[node name="OuterTrail" type="Line2D" parent="Trails"]
+modulate = Color(0.16, 0.8, 0.42, 0.75)
+material = SubResource("add")
+width = 92.0
+width_curve = SubResource("width")
+gradient = SubResource("tail")
+texture = ExtResource("ribbon")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("line")
+
+[node name="InnerTrail" type="Line2D" parent="Trails"]
+modulate = Color(0.35, 0.6, 1, 0.6)
+material = SubResource("add")
+width = 48.0
+width_curve = SubResource("width")
+gradient = SubResource("tail")
+texture = ExtResource("ribbon2")
+texture_mode = 2
+joint_mode = 2
+script = ExtResource("line")
+
+[node name="Sprites" type="Node2D" parent="."]
+
+[node name="Mist" type="CPUParticles2D" parent="Sprites"]
+modulate = Color(0.3, 0.9, 0.5, 0.5)
+material = SubResource("add")
+amount = 30
+lifetime = 1.4
+randomness = 0.6
+lifetime_randomness = 0.6
+local_coords = false
+texture = ExtResource("brush")
+emission_shape = 3
+emission_rect_extents = Vector2(26, 32)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 12.0
+initial_velocity_max = 30.0
+angle_min = -180.0
+angle_max = 180.0
+scale_amount_min = 0.2
+scale_amount_max = 0.7
+color_ramp = SubResource("fade")
+
+[node name="Hearts" type="CPUParticles2D" parent="Sprites"]
+modulate = Color(0.4, 0.66, 1, 1)
+material = SubResource("add")
+amount = 18
+lifetime = 1.1
+randomness = 0.6
+lifetime_randomness = 0.6
+local_coords = false
+texture = ExtResource("heart")
+emission_shape = 3
+emission_rect_extents = Vector2(26, 32)
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, -50)
+initial_velocity_min = 24.0
+initial_velocity_max = 80.0
+angular_velocity_min = -40.0
+angular_velocity_max = 40.0
+angle_min = -25.0
+angle_max = 25.0
+scale_amount_min = 0.14
+scale_amount_max = 0.38
+color_ramp = SubResource("fade")
+
+[node name="CardGlow" type="Sprite2D" parent="Sprites"]
+modulate = Color(0.16, 0.85, 0.42, 0.75)
+material = SubResource("add")
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("card")
+
+[node name="CardCore" type="Sprite2D" parent="Sprites"]
+modulate = Color(0.45, 0.7, 1, 0.5)
+material = SubResource("add")
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("card")

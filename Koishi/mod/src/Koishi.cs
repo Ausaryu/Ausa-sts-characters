@@ -9,7 +9,7 @@ namespace KoishiKomeiji;
 
 public sealed class Koishi : CharacterModel, IVisualFallback
 {
-    /// <summary>Until she has her own: the combat sprite, the energy counter and the sounds are borrowed.</summary>
+    /// <summary>Only the sounds are still borrowed.</summary>
     public string FallbackVisualEntry => "IRONCLAD";
 
     public override CharacterGender Gender => CharacterGender.Feminine;

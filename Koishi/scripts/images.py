@@ -5,7 +5,7 @@
 
 Le dossier source contient cartes, pouvoirs, reliques, potions et personnage, chaque fichier portant l'identifiant du jeu en
 minuscules. Une carte et son pouvoir ont le même nom : seul le dossier les distingue. Les sources ne sont jamais modifiées.
-Le modèle animé (modele, visages, feu_de_camp) n'est pas traité ici, mais cutout() convient à ses fonds.
+Le modèle animé, le feu de camp et l'orbe (dossier personnage) sont traités par model_layers.py.
 """
 import sys
 from pathlib import Path

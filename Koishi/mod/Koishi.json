@@ -3,7 +3,7 @@
   "name": "Koishi Komeiji",
   "author": "Ausaryu",
   "description": "Adds Koishi Komeiji (Touhou Project), whose Unconscious cards play themselves at the end of the turn, as a playable character.",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "has_pck": true,
   "has_dll": true,
   "dependencies": [],

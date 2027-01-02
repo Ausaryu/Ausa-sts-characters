@@ -1,0 +1,161 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://src/Core/Nodes/Combat/NEnergyCounter.cs" id="script"]
+[ext_resource type="Script" path="res://src/Core/Nodes/Vfx/Utilities/NParticlesContainer.cs" id="particles"]
+[ext_resource type="Texture2D" path="res://images/koishi/character/orb_glass.png" id="orb_glass"]
+[ext_resource type="Texture2D" path="res://images/koishi/character/orb_ring.png" id="orb_ring"]
+[ext_resource type="Texture2D" path="res://images/koishi/character/trail_heart.png" id="heart"]
+[ext_resource type="FontVariation" path="res://themes/kreon_bold_shared.tres" id="font"]
+[ext_resource type="Script" path="res://addons/mega_text/MegaLabel.cs" id="label"]
+
+[sub_resource type="Curve" id="fade_c"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.6, 0.9), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="fade"]
+curve = SubResource("fade_c")
+
+[sub_resource type="ParticleProcessMaterial" id="burst_70"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 30.0
+angle_min = -25.0
+angle_max = 25.0
+direction = Vector3(0, -1, 0)
+spread = 110.0
+initial_velocity_min = 70.0
+initial_velocity_max = 170.0
+gravity = Vector3(0, -40, 0)
+damping_min = 60.0
+damping_max = 120.0
+scale_min = 0.25
+scale_max = 0.6
+alpha_curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="burst_60"]
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 30.0
+angle_min = -25.0
+angle_max = 25.0
+direction = Vector3(0, -1, 0)
+spread = 110.0
+initial_velocity_min = 60.0
+initial_velocity_max = 140.0
+gravity = Vector3(0, -40, 0)
+damping_min = 60.0
+damping_max = 120.0
+scale_min = 0.25
+scale_max = 0.6
+alpha_curve = SubResource("fade")
+
+[node name="KoishiEnergyCounter" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 128.0
+offset_bottom = 128.0
+pivot_offset = Vector2(64, 64)
+script = ExtResource("script")
+
+[node name="EnergyVfxBack" type="Node2D" parent="." node_paths=PackedStringArray("_particles")]
+unique_name_in_owner = true
+position = Vector2(64, 64)
+script = ExtResource("particles")
+_particles = [NodePath("Hearts")]
+
+[node name="Hearts" type="GPUParticles2D" parent="EnergyVfxBack"]
+modulate = Color(0.35, 0.62, 1, 1)
+emitting = false
+amount = 8
+texture = ExtResource("heart")
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("burst_70")
+
+[node name="Layers" type="Control" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+
+[node name="orb_glass" type="TextureRect" parent="Layers"]
+layout_mode = 0
+offset_left = 15.90
+offset_top = 16.71
+offset_right = 111.83
+offset_bottom = 112.10
+pivot_offset = Vector2(48.10, 47.29)
+mouse_filter = 2
+texture = ExtResource("orb_glass")
+expand_mode = 1
+
+[node name="RotationLayers" type="Control" parent="Layers"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+pivot_offset = Vector2(64, 64)
+mouse_filter = 2
+
+[node name="orb_ring" type="TextureRect" parent="Layers/RotationLayers"]
+layout_mode = 0
+offset_left = 0.81
+offset_top = 2.16
+offset_right = 127.46
+offset_bottom = 124.50
+pivot_offset = Vector2(63.19, 61.84)
+mouse_filter = 2
+texture = ExtResource("orb_ring")
+expand_mode = 1
+
+[node name="EnergyVfxFront" type="Node2D" parent="." node_paths=PackedStringArray("_particles")]
+unique_name_in_owner = true
+position = Vector2(64, 64)
+script = ExtResource("particles")
+_particles = [NodePath("Hearts")]
+
+[node name="Hearts" type="GPUParticles2D" parent="EnergyVfxFront"]
+modulate = Color(0.35, 0.62, 1, 1)
+emitting = false
+amount = 5
+texture = ExtResource("heart")
+lifetime = 0.9
+one_shot = true
+explosiveness = 1.0
+process_material = SubResource("burst_60")
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -29.0
+offset_right = -16.0
+offset_bottom = 29.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.9647, 0.8863, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.1882)
+theme_override_colors/font_outline_color = Color(0.122, 0.29, 0.173, 1)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/outline_size = 16
+theme_override_constants/shadow_outline_size = 16
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 36
+text = "3/3"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("label")
+MinFontSize = 32
+MaxFontSize = 36

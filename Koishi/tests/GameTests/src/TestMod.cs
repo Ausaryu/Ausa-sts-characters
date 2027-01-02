@@ -5,7 +5,7 @@ using MegaCrit.Sts2.Core.Modding;
 
 namespace KoishiTest;
 
-/// <summary>Point d'entrée. La suite est choisie par KOISHI_TEST (boot, cards:i/n:variante, mechanics, effects, uncommons, rares, items, visuals, ending, autoslay:graine[:acte], multi).</summary>
+/// <summary>Point d'entrée. La suite est choisie par KOISHI_TEST (boot, cards:i/n:variante, mechanics, effects, uncommons, rares, items, visuals, rig, ending, autoslay:graine[:acte], multi).</summary>
 [ModInitializer(nameof(Initialize))]
 public static class TestMod
 {
@@ -39,6 +39,7 @@ public static class TestMod
                 case "items": await ItemTests.Run(); await EffectTests.RunItems(); break;
                 case "visuals": await VisualTests.Run(); break;
                 case "ending": await VisualTests.Ending(); break;
+                case "rig": await RigTests.Run(); break;
                 case "multi": MultiplayerTests.Start(); return;
                 case "autoslay": AutoSlayTests.Start(parts[1], parts.ElementAtOrDefault(2)); return;
                 default: Report.Check("suite", false, $"unknown suite {suite}"); break;

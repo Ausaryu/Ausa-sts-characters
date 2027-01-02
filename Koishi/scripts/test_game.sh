@@ -32,6 +32,7 @@ SUITES=(
   "items           items                    180"
   "ending          ending                   60"
   "visuals         visuals                  240"
+  "rig             rig                      300"
   "cards-rich      cards:0/1:rich           120"
   "cards-bare      cards:0/1:bare           120"
   "cards-lethal    cards:0/1:lethal         120"
