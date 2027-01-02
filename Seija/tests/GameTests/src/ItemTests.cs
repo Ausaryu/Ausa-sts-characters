@@ -24,10 +24,12 @@ public static class ItemTests
                 Report.Equal($"Flawless Mirror: turn {turn}", first + 1, Bench.Pile(PileType.Hand));
             }
         });
-        await Relic<SeijaUpsideDownSandals>(() =>
+        await Relic<SeijaUpsideDownSandals>(async () =>
         {
             Report.Check("Sandals: Reversed on turn 1", Sense.IsReversed(Bench.Me));
-            return Task.CompletedTask;
+            Report.Equal("Sandals: starting Reversed is not a flip", 0, Sense.FlipsThisTurn(Bench.Me));
+            await Sense.Flip(Bench.Ctx, Bench.Me);
+            Report.Equal("Sandals: the first real flip", (false, 1), (Sense.IsReversed(Bench.Me), Sense.FlipsThisTurn(Bench.Me)));
         });
         await Relic<SeijaMalletReplica>(async () =>
         {

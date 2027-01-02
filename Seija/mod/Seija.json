@@ -3,7 +3,7 @@
   "name": "Seija Kijin",
   "author": "Ausaryu",
   "description": "Adds Seija Kijin (Touhou Project), an amanojaku whose two-faced cards change every time the world turns over, as a playable character.",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "has_pck": true,
   "has_dll": true,
   "dependencies": [],

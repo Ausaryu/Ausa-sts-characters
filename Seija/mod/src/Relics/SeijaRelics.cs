@@ -52,7 +52,7 @@ public sealed class SeijaUpsideDownSandals() : SeijaRelic(RelicRarity.Common, Te
         if (player == Owner && player.PlayerCombatState?.TurnNumber == 1)
         {
             Flash();
-            await Sense.Set(choiceContext, Owner, reversed: true);
+            await Sense.StartReversed(choiceContext, Owner);
         }
     }
 }

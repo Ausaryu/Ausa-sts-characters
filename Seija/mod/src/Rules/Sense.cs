@@ -34,22 +34,7 @@ public static class Sense
     /// <summary>Does nothing if the player already has this sense: only a change counts as a flip.</summary>
     public static async Task Set(PlayerChoiceContext context, Player player, bool reversed, CardModel? source = null)
     {
-        if (CombatManager.Instance.IsOverOrEnding || player.Creature.IsDead || player.PlayerCombatState is not { } state
-            || IsReversed(player) == reversed)
-        {
-            return;
-        }
-
-        if (reversed)
-        {
-            await PowerCmd.Apply<SeijaReversedPower>(context, player.Creature, 1m, player.Creature, source, silent: true);
-        }
-        else if (player.Creature.GetPower<SeijaReversedPower>() is { } power)
-        {
-            await PowerCmd.Remove(power);
-        }
-
-        if (IsReversed(player) != reversed)
+        if (player.PlayerCombatState is not { } state || !await TryChange(context, player, reversed, source))
         {
             return;
         }
@@ -70,6 +55,34 @@ public static class Sense
         {
             await listener.OnFlipped(context, count.Flips);
         }
+    }
+
+    /// <summary>The player starts the combat Reversed: nobody turned over, so it is not a flip for any card, power or relic.</summary>
+    public static async Task StartReversed(PlayerChoiceContext context, Player player)
+    {
+        if (await TryChange(context, player, reversed: true, source: null))
+        {
+            RefreshHand(player);
+        }
+    }
+
+    private static async Task<bool> TryChange(PlayerChoiceContext context, Player player, bool reversed, CardModel? source)
+    {
+        if (CombatManager.Instance.IsOverOrEnding || player.Creature.IsDead || IsReversed(player) == reversed)
+        {
+            return false;
+        }
+
+        if (reversed)
+        {
+            await PowerCmd.Apply<SeijaReversedPower>(context, player.Creature, 1m, player.Creature, source, silent: true);
+        }
+        else if (player.Creature.GetPower<SeijaReversedPower>() is { } power)
+        {
+            await PowerCmd.Remove(power);
+        }
+
+        return IsReversed(player) == reversed;
     }
 
     /// <summary>The cards in hand show their other face.</summary>
