@@ -38,6 +38,15 @@ public static class RigTests
         {
             Report.Check($"{name} ends where it starts", Gap(player.GetAnimation(name)) < 0.02, Gap(player.GetAnimation(name)).ToString("0.000"));
         }
+        // Les squelettes des autres personnages du dépôt portent les mêmes noms de nœuds.
+        Node2D foreign = new();
+        Node2D foreignRig = new() { Name = "Visuals" };
+        foreign.AddChild(foreignRig);
+        foreignRig.AddChild(new AnimationPlayer { Name = "AnimationPlayer" });
+        System.Reflection.MethodInfo playerOf = HarmonyLib.AccessTools.Method("KoishiKomeiji.Core.Patches.RigAnimations:PlayerOf");
+        Report.Check("her rig is animated by her mod", playerOf.Invoke(null, [visuals]) == player);
+        Report.Check("the rig of another character is left alone", playerOf.Invoke(null, [foreign]) is null);
+        foreign.Free();
         if (DisplayServer.GetName() == "headless")
         {
             visuals.Free();

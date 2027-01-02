@@ -14,8 +14,8 @@ using MegaCrit.Sts2.Core.Nodes.Screens.Shops;
 namespace KoishiKomeiji.Core.Patches;
 
 /// <summary>
-/// Plays the animations of a Godot rig (scripts/model_rig.py) where the game only drives Spine ones. Acts on visuals whose
-/// "Visuals" node holds an AnimationPlayer: the other characters and the monsters are left alone.
+/// Plays the animations of Koishi's Godot rig (scripts/model_rig.py) where the game only drives Spine ones. The other
+/// characters and the monsters are left alone.
 /// </summary>
 internal static class RigAnimations
 {
@@ -24,7 +24,11 @@ internal static class RigAnimations
     // Same motion under a second name, so that two hits in a row blend instead of snapping back to the first frame.
     private const string Again = "_again";
 
-    internal static AnimationPlayer? PlayerOf(Node? visuals) => visuals?.GetNodeOrNull<AnimationPlayer>("Visuals/AnimationPlayer");
+    private const string RigScene = "res://scenes/koishi/koishi_rig.tscn";
+
+    // By its scene: the rigs of other modded characters, such as Doremy and Momiji, give their nodes the same names.
+    internal static AnimationPlayer? PlayerOf(Node? visuals) =>
+        visuals?.GetNodeOrNull("Visuals") is { SceneFilePath: RigScene } rig ? rig.GetNode<AnimationPlayer>("AnimationPlayer") : null;
 
     private static string RestOf(Creature creature) => creature.GetHpPercentRemaining() <= 0.25 ? LowHealth : Idle;
 
