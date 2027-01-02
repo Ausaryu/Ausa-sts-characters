@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=2 format=3]
 
 [ext_resource type="Texture2D" path="res://images/koishi/char_select_bg.png" id="1"]
-[ext_resource type="Texture2D" path="res://images/koishi/char_select_hero.png" id="2"]
 
 [node name="KoishiBg" type="Control"]
 layout_mode = 3
@@ -20,15 +19,11 @@ pivot_offset = Vector2(1280, 600)
 
 [node name="TextureRect" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = -297.0
-offset_top = -86.0
-offset_right = 2173.0
-offset_bottom = 1088.0
+offset_left = -187.3
+offset_top = -49.7
+offset_right = 2203.6
+offset_bottom = 1123.0
 texture = ExtResource("1")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Hero" type="Sprite2D" parent="."]
-position = Vector2(1350, 1130)
-texture = ExtResource("2")
-offset = Vector2(0, -490)

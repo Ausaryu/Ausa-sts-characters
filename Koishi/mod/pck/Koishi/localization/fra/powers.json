@@ -35,7 +35,7 @@
   "KOISHI_BRAMBLE_SWARM_POWER.title": "Nuée de ronces",
   "KOISHI_BRAMBLE_SWARM_POWER.description": "Chaque fois qu'une carte [gold]Inconsciente[/gold] se joue, infligez des dégâts à TOUS les ennemis.",
   "KOISHI_BRAMBLE_SWARM_POWER.smartDescription": "Chaque fois qu'une carte [gold]Inconsciente[/gold] se joue, infligez [blue]{Amount}[/blue] dégâts à TOUS les ennemis.",
-  "KOISHI_LOVE_OF_EMBERS_POWER.title": "Coeur sous la cendre",
+  "KOISHI_LOVE_OF_EMBERS_POWER.title": "Cœur sous la cendre",
   "KOISHI_LOVE_OF_EMBERS_POWER.description": "Si vous terminez votre tour avec au moins 2 énergies, gagnez de la [gold]Force[/gold].",
   "KOISHI_LOVE_OF_EMBERS_POWER.smartDescription": "Si vous terminez votre tour avec au moins 2 énergies, gagnez [blue]{Amount}[/blue] de [gold]Force[/gold].",
   "KOISHI_FIXATION_POWER.title": "Idée fixe",

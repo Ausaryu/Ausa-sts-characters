@@ -9,10 +9,15 @@ using MegaCrit.Sts2.Core.Localization;
 using MegaCrit.Sts2.Core.Map;
 using MegaCrit.Sts2.Core.Nodes.Events;
 using MegaCrit.Sts2.Core.Nodes.Rooms;
+using MegaCrit.Sts2.Core.Nodes.Potions;
+using MegaCrit.Sts2.Core.Nodes.Screens;
 using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using MegaCrit.Sts2.Core.Nodes.Screens.GameOverScreen;
 using MegaCrit.Sts2.Core.Nodes.Screens.MainMenu;
+using MegaCrit.Sts2.Core.Nodes.Screens.Map;
 using MegaCrit.Sts2.Core.Nodes.Screens.Overlays;
+using MegaCrit.Sts2.Core.Nodes.Screens.PotionLab;
+using MegaCrit.Sts2.Core.Nodes.Screens.RelicCollection;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Settings;
 
@@ -23,6 +28,8 @@ public static class VisualTests
 {
     public static async Task Run()
     {
+        await Step("relic collection", RelicPages);
+        await Step("potion lab", PotionPages);
         await Step("character select", CharacterSelect);
         await Bench.StartRun();
         SaveManager.Instance.PrefsSave.FastMode = FastModeType.Normal;
@@ -35,6 +42,111 @@ public static class VisualTests
         await Step("cost computed on the card", ComputedCost);
         await Step("choice in the hand", Choice);
         await Step("longest texts in French", LongestTexts);
+        await Step("ancient cards", Ancients);
+        await Step("power icons", PowerIcons);
+        await Step("map", Map);
+    }
+
+    private static Task RelicPages()
+    {
+        List<RelicModel> own = ModelDb.RelicPool<KoishiRelicPool>().AllRelics.ToList();
+        own.ForEach(SaveManager.Instance.MarkRelicAsSeen);
+        return Pages<NRelicCollection, NRelicCollectionEntry>("relics", own.Count, entry => own.Any(relic => relic.Id == entry.relic.Id));
+    }
+
+    private static Task PotionPages()
+    {
+        List<PotionModel> own = ModelDb.PotionPool<KoishiPotionPool>().AllPotions.ToList();
+        own.ForEach(SaveManager.Instance.MarkPotionAsSeen);
+        return Pages<NPotionLab, NLabPotionHolder>("potions", own.Count,
+            holder => UiHelper.FindAll<NPotion>(holder).Any(node => own.Any(potion => potion.Id == node.Model.Id)));
+    }
+
+    /// <summary>Une page du recueil du menu principal, captée à la hauteur de chaque rangée où se trouve un objet de Koishi.</summary>
+    private static async Task Pages<TScreen, TEntry>(string name, int expected, Func<TEntry, bool> own) where TScreen : NSubmenu where TEntry : Control
+    {
+        NMainMenuSubmenuStack stack = NGame.Instance!.MainMenu!.SubmenuStack;
+        TScreen screen = stack.PushSubmenuType<TScreen>();
+        await Bench.WaitUntil(() => UiHelper.FindAll<TEntry>(screen).Count(own) >= expected, 15, name + " loaded");
+        await Task.Delay(1000);
+        NScrollableContainer scroll = screen.GetNode<NScrollableContainer>("%ScreenContents");
+        System.Reflection.FieldInfo target = HarmonyLib.AccessTools.Field(typeof(NScrollableContainer), "_targetDragPosY");
+        float scrolled = 0;
+        int shot = 0;
+        List<float> rows = UiHelper.FindAll<TEntry>(screen).Where(own).Select(entry => entry.GlobalPosition.Y).Distinct().Order().ToList();
+        for (int i = 0; i < rows.Count; i++)
+        {
+            if (shot > 0 && rows[i] + scrolled < 900)
+            {
+                continue;   // Déjà sur la capture précédente.
+            }
+            scrolled = Math.Min(0, 300 - rows[i]);
+            target.SetValue(scroll, scrolled);
+            await Task.Delay(1200);
+            await Shot($"{name}{++shot}");
+        }
+        Report.Check($"{name}: all of Koishi's shown", UiHelper.FindAll<TEntry>(screen).Count(own) == expected, $"{rows.Count} rows, {shot} shots");
+        stack.Pop();
+        await Task.Delay(500);
+    }
+
+    /// <summary>Les deux anciennes, puis les mêmes améliorées, en grand.</summary>
+    private static async Task Ancients()
+    {
+        CanvasLayer layer = new() { Layer = 100 };
+        NGame.Instance!.AddChild(layer);
+        layer.AddChild(new ColorRect { Color = new Color(0.25f, 0.25f, 0.3f), Size = new Vector2(1920, 1080) });
+        try
+        {
+            CardModel[] ancients = [ModelDb.Card<KoishiRoseOfTheDeep>(), ModelDb.Card<KoishiUnconsciousForm>()];
+            for (int i = 0; i < 4; i++)
+            {
+                CardModel card = Bench.Combat.CreateCard(ancients[i % 2], Bench.Me);
+                if (i > 1)
+                {
+                    CardCmd.Upgrade(card);
+                }
+                NCard node = NCard.Create(card)!;
+                layer.AddChild(node);
+                node.Position = new Vector2(270 + 460 * i, 540);
+                node.Scale = Vector2.One * 1.4f;
+                node.UpdateVisuals(PileType.None, CardPreviewMode.Normal);
+            }
+            await Task.Delay(500);
+            await Shot("ancients");
+        }
+        finally
+        {
+            layer.QueueFree();
+        }
+    }
+
+    /// <summary>Tous les pouvoirs du mod à la fois sous Koishi, et les deux anciennes dans la main.</summary>
+    private static async Task PowerIcons()
+    {
+        await Bench.Clear(3);
+        await Bench.Give<KoishiRoseOfTheDeep>(PileType.Hand);
+        await Bench.Give<KoishiUnconsciousForm>(PileType.Hand);
+        List<PowerModel> powers = ModelDb.AllPowers.Where(power => power.GetType().Assembly == typeof(KoishiCharacter).Assembly).ToList();
+        foreach (PowerModel power in powers)
+        {
+            await PowerCmd.Apply(Bench.Ctx, power.ToMutable(), Bench.Hero, 2, Bench.Hero, null);
+        }
+        await Bench.Settle();
+        await Task.Delay(2500);
+        Report.Info($"{powers.Count} powers applied, {Bench.Hero.Powers.Count} on Koishi");
+        await Shot("powers");
+    }
+
+    private static async Task Map()
+    {
+        NMapScreen.Instance!.Open();
+        // Le bandeau de l'acte cache la carte pendant quelques secondes.
+        await Task.Delay(5000);
+        NMapScreen.Instance.InitMarker(Bench.Run.Map.StartingMapPoint.coord);
+        await Task.Delay(1200);
+        await Shot("map");
+        NMapScreen.Instance.Close();
     }
 
     /// <summary>Les cartes de la main telles qu'affichées, de gauche à droite.</summary>

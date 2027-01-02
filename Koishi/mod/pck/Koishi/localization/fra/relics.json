@@ -2,7 +2,7 @@
   "KOISHI_CLOSED_THIRD_EYE.title": "Troisième œil fermé",
   "KOISHI_CLOSED_THIRD_EYE.description": "Au début de chaque combat, mettez une carte [gold]Inconsciente[/gold] aléatoire de votre pioche dans votre main.",
   "KOISHI_CLOSED_THIRD_EYE.flavor": "Il ne lit plus dans les cœurs, et plus personne ne lit dans le sien.",
-  "KOISHI_DREAMING_THIRD_EYE.title": "Troisième oeil rêveur",
+  "KOISHI_DREAMING_THIRD_EYE.title": "Troisième œil rêveur",
   "KOISHI_DREAMING_THIRD_EYE.description": "Au début de chaque combat, mettez [blue]{Cards}[/blue] cartes [gold]Inconscientes[/gold] aléatoires de votre pioche dans votre main et gagnez [blue]{Instinct}[/blue] d'[gold]Instinct[/gold] pour le premier tour.",
   "KOISHI_DREAMING_THIRD_EYE.flavor": "Sous la paupière, quelque chose bouge encore.",
   "KOISHI_RIBBONED_HAT.title": "Chapeau à ruban jaune",
@@ -22,9 +22,9 @@
   "KOISHI_PEBBLE_JAR.flavor": "Chacun a un nom. Elle les a tous oubliés.",
   "KOISHI_RIBBON_KNOT.title": "Ruban noué",
   "KOISHI_RIBBON_KNOT.description": "Chaque tour, votre première Attaque [gold]Inconsciente[/gold] inflige [blue]{Damage}[/blue] dégâts de plus.",
-  "KOISHI_RIBBON_KNOT.flavor": "Un noeud pour ne pas oublier. Oublier quoi, au juste ?",
+  "KOISHI_RIBBON_KNOT.flavor": "Un nœud pour ne pas oublier. Oublier quoi, au juste ?",
   "KOISHI_FAMILY_PORTRAIT.title": "Portrait de famille",
   "KOISHI_FAMILY_PORTRAIT.description": "Au début de chaque combat, choisissez une carte [gold]Inconsciente[/gold] de votre pioche et mettez-la dans votre main.",
-  "KOISHI_FAMILY_PORTRAIT.flavor": "Sa soeur y sourit. À côté d'elle, une place semble vide.",
+  "KOISHI_FAMILY_PORTRAIT.flavor": "Sa sœur y sourit. À côté d'elle, une place semble vide.",
   "KOISHI_FAMILY_PORTRAIT.selectionScreenPrompt": "Choisissez une carte [gold]Inconsciente[/gold] à mettre dans votre [gold]Main[/gold]."
 }
